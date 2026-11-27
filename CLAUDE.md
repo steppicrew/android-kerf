@@ -1,0 +1,163 @@
+# Kerf – Lossless Video Cutter for Android
+
+Kerf is a simple, fast Android video editor that cuts **without re-encoding**.
+Core idea: cuts happen at keyframes (I-frames), so the output is a stream copy –
+no quality loss, export runs in seconds.
+
+## Product scope
+
+### MVP (v1)
+- Open a video (system picker / share intent)
+- Preview with smooth scrubbing and frame-exact positioning
+- Timeline with keyframe ticks and thumbnail strip
+- Set in/out points; **start snaps to keyframes**, end can be at any frame
+- Remove parts of a video (keep/remove segments)
+- Concatenate videos with identical stream parameters
+- Preview the edit result before export
+- Export as MP4 via stream copy (no re-encode)
+
+### Later
+- **Smart cut**: if a start point is not a keyframe, re-encode only the frames
+  up to the next keyframe, stream-copy the rest
+- Track handling (remove audio, keep selected tracks)
+- Additional containers (MKV, MOV)
+
+### Non-goals
+- Effects, filters, transitions, text, music – Kerf is a cutter, not a creative editor
+- Full re-encoding / format conversion
+
+## Monetization
+
+### Model: free app + one-time "Kerf Pro" in-app purchase
+- **No subscription.** Kerf is an offline tool with no servers, no cloud and no ongoing
+  costs. A subscription is hard to justify for that, power users (our target group)
+  dislike them, and reviews for utilities with subscriptions suffer.
+  Revisit only if a feature with real running costs appears (e.g. cloud processing) –
+  then subscribe *that* feature only, never the core cutter.
+- **No ads.** Ads slow down a "fast" app, require EU consent dialogs (GDPR/TCF) and
+  third-party SDKs that conflict with a privacy-friendly, offline-only app.
+- **No watermark.** Technically impossible anyway with stream copy (it would require
+  re-encoding), and it contradicts the lossless promise.
+- Price range: roughly €3–6 one-time. Optional: a later "supporter" tip product.
+
+### Free vs Pro
+The free version must be genuinely useful – a crippled free tier leads to bad reviews
+(competitors get 1-star reviews for e.g. duration limits).
+
+| Feature                                   | Free | Pro |
+|-------------------------------------------|:----:|:---:|
+| Open, preview, frame-exact positioning     |  ✓   |  ✓  |
+| Single trim (one start/end), keyframe cut  |  ✓   |  ✓  |
+| Export via stream copy, no length limit    |  ✓   |  ✓  |
+| Remove multiple parts (multi-segment edit) |  –   |  ✓  |
+| Concatenate videos                         |  –   |  ✓  |
+| Smart cut (once implemented)               |  –   |  ✓  |
+| Track handling (remove/select audio)       |  –   |  ✓  |
+| Future: batch processing, presets          |  –   |  ✓  |
+
+Open question: alternatively allow multi-segment / concatenation in free with a small
+cap (e.g. 3 exports per day) as a trial. Decide after first user feedback.
+
+### Implementation rules
+- Google Play Billing Library (latest), **one-time non-consumable** product `kerf_pro`
+- No backend: entitlement comes from `queryPurchasesAsync()` on app start, cached locally
+  (DataStore); app must work offline with the cached entitlement
+- Always **acknowledge** purchases (otherwise Google refunds them after 3 days)
+- Handle `PENDING` purchases (cash/bank payment methods) – unlock only on `PURCHASED`
+- "Restore purchase" happens automatically via the Play account; still offer a visible
+  "Restore" action in settings
+- Gating lives in one place (`billing/Entitlement`), the UI asks `isPro` – never scatter
+  checks through the code
+- Locked features stay visible with a small "Pro" badge; tapping opens a short paywall
+  explaining the one-time price. Never interrupt a running edit or export with a paywall.
+- Debug builds: a developer toggle to fake Pro; Play license testers for real purchase tests
+- Note: Google keeps 15% of the first $1M/year (Play service fee)
+
+## UX principles
+- One main screen: preview on top, zoomable timeline below, actions: **Keep / Remove / Export**
+- Everything else goes in an overflow menu
+- What the user sees is what gets cut: the UI shows only cut points the export can produce
+- Never block the UI thread; export runs in the background with progress and cancel
+
+## Tech stack
+- Kotlin, Jetpack Compose (Material 3)
+- Media3 ExoPlayer for preview
+- `MediaExtractor` + `MediaMuxer` for stream-copy export
+- `MediaMetadataRetriever.getScaledFrameAtTime(..., OPTION_CLOSEST_SYNC, ...)` for thumbnails
+- Coroutines + Flow; ViewModel per screen
+- minSdk 29, targetSdk latest stable
+- No FFmpeg in v1 (APK size, licensing). Revisit only if platform APIs can't cover a case.
+- For smart cut later: evaluate Media3 Transformer's trim optimization before building a custom pipeline
+
+## Architecture
+
+```
+app/
+  ui/          Compose screens, timeline, handles, thumbnail strip
+  player/      ExoPlayer wrapper, seek strategy
+  media/       Keyframe index, stream info, thumbnail loader
+  edit/        Edit model (segments), validation, undo/redo
+  export/      Stream-copy muxer pipeline, concatenation
+  billing/     Play Billing, entitlement (isPro), paywall
+```
+
+- `media`, `edit` and `export` contain no Android UI code and should be unit-testable
+- The edit model is the single source of truth; the player and export both derive from it
+
+## Key technical rules
+
+### Keyframe index
+- Build on file open. Preferred: parse the MP4 `stss` box directly (fast). Fallback:
+  `MediaExtractor.advance()` + `SAMPLE_FLAG_SYNC` **without** `readSampleData`
+- If a track has no `stss` box, every sample is a sync sample
+
+### Seeking
+- While dragging: `SeekParameters.CLOSEST_SYNC` (instant)
+- On release / frame step: `SeekParameters.EXACT`
+- Provide ±1 frame and ±1 keyframe step buttons
+
+### Edit model
+- An edit is an ordered list of segments: `Segment(sourceUri, startUs, endUs)`
+- `startUs` must always be a keyframe timestamp (until smart cut exists)
+- Removing a range splits a segment; concatenating appends segments
+- Undo/redo works on immutable snapshots of the segment list
+
+### Result preview
+- ExoPlayer playlist of `MediaItem`s with `ClippingConfiguration`, one per segment
+
+### Export
+- Copy samples in **decode order**. With B-frames, cutting the end at a non-keyframe
+  can require samples beyond the cut point; hide extra frames using an MP4 edit list (`elst`)
+- Keep audio in sync: cut audio at the nearest audio frame boundary; account for
+  encoder priming / edit lists in the source
+- Concatenation only when codec, profile/level, resolution, codec config (SPS/PPS/VPS),
+  sample rate and channel count match; otherwise show a clear error
+- Write to a temp file, then move to MediaStore on success; delete on cancel or failure
+
+### Known edge cases to test
+- HEVC and HDR (HLG/HDR10) phone recordings
+- Variable frame rate
+- Rotation metadata
+- Long files (> 1 h, > 4 GB)
+- Files with B-frames, files without audio, multiple audio tracks
+
+## Conventions
+- Kotlin official style; ktlint/detekt must pass
+- Timestamps are always `Long` microseconds (`…Us` suffix) – never mix with ms
+- No hard-coded user-facing strings; use `strings.xml` (English default, German translation)
+- Keep dependencies minimal; ask before adding new libraries
+
+## Commands
+```
+./gradlew assembleDebug        # build
+./gradlew test                 # unit tests
+./gradlew connectedAndroidTest # instrumented tests (device/emulator)
+./gradlew ktlintCheck detekt   # lint
+```
+
+## Testing
+- Unit tests for the keyframe parser, edit model and segment math
+- Instrumented tests for export with sample files in `androidTest/assets`
+  (H.264, HEVC, HDR, VFR, B-frames)
+- Verify exported files: duration, frame count, A/V sync, and that they play in
+  ExoPlayer, the system gallery and VLC

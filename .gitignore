@@ -1,0 +1,16 @@
+# Local settings
+.env
+local.properties
+
+# Gradle / build
+.gradle/
+build/
+.kotlin/
+captures/
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+.DS_Store
