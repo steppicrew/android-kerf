@@ -92,16 +92,20 @@ cap (e.g. 3 exports per day) as a trial. Decide after first user feedback.
 ## Architecture
 
 ```
-app/
+core/mp4/      Pure JVM: MP4 box parser, sample tables, keyframe index (edit-list aware)
+core/edit/     Pure JVM: Keyframes, Edit/Segment model, validation, History (undo/redo)
+app/           Android app, package de.steppicrew.kerf (debug: de.steppicrew.kerf.debug)
   ui/          Compose screens, timeline, handles, thumbnail strip
   player/      ExoPlayer wrapper, seek strategy
-  media/       Keyframe index, stream info, thumbnail loader
-  edit/        Edit model (segments), validation, undo/redo
+  media/       Android glue: content URI → core:mp4 (VideoIndexer), thumbnails
   export/      Stream-copy muxer pipeline, concatenation
   billing/     Play Billing, entitlement (isPro), paywall
 ```
 
-- `media`, `edit` and `export` contain no Android UI code and should be unit-testable
+- `core:*` are plain Kotlin/JVM modules, so the compiler keeps Android out of them; `export`
+  needs `MediaMuxer`, so its pure parts (sample selection, timing) belong in a core module
+- `core:mp4` reads only box headers and `stbl` tables, never `mdat`; keyframe times are mapped
+  through the edit list so they equal the player's timestamps
 - The edit model is the single source of truth; the player and export both derive from it
 
 ## Key technical rules
@@ -148,12 +152,18 @@ app/
 - Keep dependencies minimal; ask before adding new libraries
 
 ## Commands
+`./gw` is `./gradlew` with `.env` loaded (JDK 21, SDK path; see `.env.sample`). Use it, not
+`./gradlew` directly – the system default JDK is too new for AGP.
+
 ```
-./gradlew assembleDebug        # build
-./gradlew test                 # unit tests
-./gradlew connectedAndroidTest # instrumented tests (device/emulator)
-./gradlew ktlintCheck detekt   # lint
+./gw assembleDebug                                   # build
+./gw test                                            # all unit tests
+./gw :core:mp4:test --tests '*KeyframeIndexTest'     # one test class
+./gw connectedAndroidTest                            # instrumented tests (device/emulator)
+./gw ktlintCheck detekt :app:lintDebug               # lint (ktlintFormat fixes style)
 ```
+
+MP4 test fixtures live in `core/mp4/src/test/resources` (FFmpeg commands in its README).
 
 ## Testing
 - Unit tests for the keyframe parser, edit model and segment math

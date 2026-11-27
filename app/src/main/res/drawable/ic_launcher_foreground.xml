@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A film strip with a clean vertical cut through it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M28,40h22v28h-22z M58,40h22v28h-22z" />
+    <path
+        android:fillColor="#FFB300"
+        android:pathData="M52,30h4v48h-4z" />
+</vector>

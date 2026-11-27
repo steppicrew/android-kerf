@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="open_video">Video öffnen</string>
+    <string name="open_other_video">Anderes Video öffnen</string>
+    <string name="error_unsupported">Dieses Video kann nicht geöffnet werden. Kerf unterstützt MP4- und MOV-Dateien, die nicht fragmentiert sind.</string>
+    <string name="error_unreadable">Die Datei konnte nicht gelesen werden.</string>
+    <plurals name="keyframe_count">
+        <item quantity="one">%d Keyframe</item>
+        <item quantity="other">%d Keyframes</item>
+    </plurals>
+    <string name="previous_keyframe">Vorheriger Keyframe</string>
+    <string name="next_keyframe">Nächster Keyframe</string>
+    <string name="play">Abspielen</string>
+    <string name="pause">Pause</string>
 </resources>
