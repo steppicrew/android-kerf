@@ -1,0 +1,143 @@
+package de.steppicrew.kerf.edit
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+private const val S = 1_000_000L
+
+/** 10 s video with a keyframe every 2 s. */
+private val clip = Source("a.mp4", 10 * S, Keyframes(longArrayOf(0, 2 * S, 4 * S, 6 * S, 8 * S)))
+private val other = Source("b.mp4", 5 * S, Keyframes(longArrayOf(0)))
+
+class KeyframesTest {
+    private val k = clip.keyframes
+
+    @Test
+    fun `floor and ceil`() {
+        assertEquals(2 * S, k.floor(3 * S))
+        assertEquals(2 * S, k.floor(2 * S))
+        assertEquals(4 * S, k.ceil(3 * S))
+        assertEquals(2 * S, k.ceil(2 * S))
+        assertNull(k.floor(-1))
+        assertNull(k.ceil(9 * S))
+    }
+
+    @Test
+    fun `nearest prefers the earlier keyframe on a tie`() {
+        assertEquals(2 * S, k.nearest(3 * S))
+        assertEquals(4 * S, k.nearest(3 * S + 1))
+        assertEquals(8 * S, k.nearest(20 * S))
+    }
+
+    @Test
+    fun `step moves strictly and clamps`() {
+        assertEquals(4 * S, k.step(2 * S, 1))
+        assertEquals(4 * S, k.step(3 * S, 1))
+        assertEquals(0L, k.step(2 * S, -1))
+        assertEquals(2 * S, k.step(3 * S, -1))
+        assertEquals(8 * S, k.step(7 * S, 5))
+        assertEquals(0L, k.step(1, -5))
+    }
+}
+
+class EditTest {
+    private val edit = Edit.of(clip)
+
+    @Test
+    fun `a new edit keeps the whole source`() {
+        assertEquals(listOf(Segment("a.mp4", 0, 10 * S)), edit.segments)
+        assertEquals(10 * S, edit.durationUs)
+    }
+
+    @Test
+    fun `trim requires a keyframe start but allows any end`() {
+        val trimmed = edit.trim(0, 2 * S, 7 * S + 123)
+        assertEquals(Segment("a.mp4", 2 * S, 7 * S + 123), trimmed.segments.single())
+        assertThrows(IllegalArgumentException::class.java) { edit.trim(0, 3 * S, 7 * S) }
+        assertThrows(IllegalArgumentException::class.java) { edit.trim(0, 0, 11 * S) }
+    }
+
+    @Test
+    fun `removing a middle range splits the segment`() {
+        val cut = edit.remove(0, 3 * S, 6 * S)
+        assertEquals(listOf(Segment("a.mp4", 0, 3 * S), Segment("a.mp4", 6 * S, 10 * S)), cut.segments)
+        assertEquals(7 * S, cut.durationUs)
+    }
+
+    @Test
+    fun `the tail after a removed range must start at a keyframe`() {
+        assertThrows(IllegalArgumentException::class.java) { edit.remove(0, 3 * S, 5 * S) }
+    }
+
+    @Test
+    fun `removing up to the end needs no keyframe`() {
+        val cut = edit.remove(0, 7 * S, 10 * S)
+        assertEquals(listOf(Segment("a.mp4", 0, 7 * S)), cut.segments)
+    }
+
+    @Test
+    fun `removing from the start leaves a keyframe-aligned segment`() {
+        val cut = edit.remove(0, 0, 4 * S)
+        assertEquals(listOf(Segment("a.mp4", 4 * S, 10 * S)), cut.segments)
+    }
+
+    @Test
+    fun `the whole video cannot be removed`() {
+        assertThrows(IllegalArgumentException::class.java) { edit.remove(0, 0, 10 * S) }
+        assertThrows(IllegalArgumentException::class.java) { edit.removeSegment(0) }
+    }
+
+    @Test
+    fun `append concatenates sources`() {
+        val joined = edit.append(other)
+        assertEquals(listOf(Segment("a.mp4", 0, 10 * S), Segment("b.mp4", 0, 5 * S)), joined.segments)
+        assertEquals(15 * S, joined.durationUs)
+        assertEquals(other, joined.source(joined.segments[1]))
+        assertEquals(listOf(Segment("b.mp4", 0, 5 * S)), joined.removeSegment(0).segments)
+    }
+
+    @Test
+    fun `locate maps output time to source time`() {
+        val cut = edit.remove(0, 3 * S, 6 * S) // [0,3) + [6,10)
+        assertEquals(Position(0, 1 * S), cut.locate(1 * S))
+        assertEquals(Position(1, 6 * S), cut.locate(3 * S))
+        assertEquals(Position(1, 8 * S), cut.locate(5 * S))
+        assertEquals(Position(1, 10 * S), cut.locate(99 * S))
+        assertEquals(3 * S, cut.outputStartUs(1))
+    }
+}
+
+class HistoryTest {
+    @Test
+    fun `undo and redo walk the snapshots`() {
+        var h = History("a").push("b").push("c")
+        h = h.undo()
+        assertEquals("b", h.present)
+        h = h.undo()
+        assertEquals("a", h.present)
+        assertFalse(h.canUndo)
+        h = h.redo()
+        assertEquals("b", h.present)
+        assertTrue(h.canRedo)
+    }
+
+    @Test
+    fun `push after undo drops the redo branch`() {
+        val h = History("a").push("b").undo().push("x")
+        assertEquals("x", h.present)
+        assertFalse(h.canRedo)
+        assertEquals("a", h.undo().present)
+    }
+
+    @Test
+    fun `history is bounded`() {
+        var h = History(0, limit = 3)
+        for (i in 1..10) h = h.push(i)
+        repeat(10) { h = h.undo() }
+        assertEquals(7, h.present)
+    }
+}
