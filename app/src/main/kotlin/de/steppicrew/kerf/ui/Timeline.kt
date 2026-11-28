@@ -14,18 +14,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
-import de.steppicrew.kerf.edit.Keyframes
 import de.steppicrew.kerf.edit.Segment
 
 /**
- * Source timeline: kept segments on a solid track, removed parts left empty, a tick per keyframe,
- * the In/Out selection and the playhead. Dragging calls [onScrub] continuously and [onScrubEnd]
+ * Timeline: kept segments on a solid track, removed parts left empty, a tick at each of [ticksUs]
+ * (keyframes of a source, cuts of a result), the In/Out selection and the playhead. Dragging calls [onScrub] continuously and [onScrubEnd]
  * on release; a tap seeks directly with [onScrubEnd].
  */
 @Composable
 fun Timeline(
     durationUs: Long,
-    keyframes: Keyframes,
+    ticksUs: LongArray,
     keptSegments: List<Segment>,
     markInUs: Long?,
     markOutUs: Long?,
@@ -72,8 +71,8 @@ fun Timeline(
                 size = Size(xOf(segment.endUs) - left, trackHeight),
             )
         }
-        for (i in 0 until keyframes.size) {
-            val x = xOf(keyframes[i])
+        for (tick in ticksUs) {
+            val x = xOf(tick)
             drawLine(colors.outline, Offset(x, trackTop), Offset(x, size.height - trackTop), strokeWidth = 1.dp.toPx())
         }
 

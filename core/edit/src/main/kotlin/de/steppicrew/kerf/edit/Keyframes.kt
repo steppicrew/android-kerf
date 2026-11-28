@@ -15,6 +15,8 @@ class Keyframes(
 
     operator fun get(index: Int): Long = timesUs[index]
 
+    fun toLongArray(): LongArray = timesUs.copyOf()
+
     fun isKeyframe(us: Long): Boolean = timesUs.binarySearch(us) >= 0
 
     /** The last keyframe at or before [us], or `null` if [us] is before the first one. */

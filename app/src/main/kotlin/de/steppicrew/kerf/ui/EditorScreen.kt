@@ -6,11 +6,9 @@ package de.steppicrew.kerf.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,26 +18,29 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
 import de.steppicrew.kerf.R
+import de.steppicrew.kerf.edit.Segment
+import de.steppicrew.kerf.edit.cutPointsUs
 
 private val VIDEO_TYPES = arrayOf("video/mp4", "video/quicktime")
 
@@ -85,33 +86,36 @@ private fun Editor(
     onOpen: () -> Unit,
 ) {
     val positionUs by viewModel.positionUs.collectAsStateWithLifecycle()
+    val editing = state.mode == ViewMode.EDIT
+    val edit = state.edit
     val source = state.source
+    val keyframeTicks = remember(source) { source.keyframes.toLongArray() }
 
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = onOpen) { Text(stringResource(R.string.open_other_video)) }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ModeSwitch(state.mode, viewModel::setMode, Modifier.weight(1f))
+            IconButton(onClick = onOpen) {
+                Icon(painterResource(R.drawable.ic_open), stringResource(R.string.open_other_video))
+            }
         }
         VideoView(viewModel.preview.player, Modifier.weight(1f).fillMaxWidth())
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Timeline(
-                durationUs = source.durationUs,
-                keyframes = source.keyframes,
-                keptSegments = state.edit.segments.filter { it.sourceUri == source.uri },
-                markInUs = state.markInUs,
-                markOutUs = state.markOutUs,
-                positionUs = positionUs,
-                onScrub = viewModel::scrubTo,
-                onScrubEnd = viewModel::seekExact,
-            )
+            EditorTimeline(viewModel, state, positionUs, keyframeTicks)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                val total = if (editing) source.durationUs else edit.durationUs
                 Text(
-                    stringResource(R.string.position, formatUs(positionUs), formatUs(source.durationUs)),
+                    stringResource(R.string.position, formatUs(positionUs), formatUs(total)),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                Text(
-                    stringResource(R.string.result_duration, formatUs(state.edit.durationUs)),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                if (editing) {
+                    Text(
+                        stringResource(R.string.result_duration, formatUs(edit.durationUs)),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
             }
             EditActions(viewModel, state)
             state.message?.let {
@@ -122,46 +126,81 @@ private fun Editor(
     }
 }
 
+/** The source with its keyframes and removed parts, or the result with its cuts. */
+@Composable
+private fun EditorTimeline(
+    viewModel: EditorViewModel,
+    state: EditorState.Ready,
+    positionUs: Long,
+    keyframeTicks: LongArray,
+) {
+    val edit = state.edit
+    val source = state.source
+    if (state.mode == ViewMode.EDIT) {
+        Timeline(
+            durationUs = source.durationUs,
+            ticksUs = keyframeTicks,
+            keptSegments = edit.segments.filter { it.sourceUri == source.uri },
+            markInUs = state.markInUs,
+            markOutUs = state.markOutUs,
+            positionUs = positionUs,
+            onScrub = viewModel::scrubTo,
+            onScrubEnd = viewModel::seekExact,
+        )
+    } else {
+        Timeline(
+            durationUs = edit.durationUs,
+            ticksUs = edit.cutPointsUs(),
+            keptSegments = listOf(Segment(source.uri, 0, edit.durationUs)),
+            markInUs = null,
+            markOutUs = null,
+            positionUs = positionUs,
+            onScrub = viewModel::scrubTo,
+            onScrubEnd = viewModel::seekExact,
+        )
+    }
+}
+
+@Composable
+private fun ModeSwitch(
+    mode: ViewMode,
+    onSelect: (ViewMode) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val labels = mapOf(ViewMode.EDIT to R.string.mode_edit, ViewMode.RESULT to R.string.mode_result)
+    SingleChoiceSegmentedButtonRow(modifier) {
+        ViewMode.entries.forEachIndexed { index, entry ->
+            SegmentedButton(
+                selected = mode == entry,
+                onClick = { onSelect(entry) },
+                shape = SegmentedButtonDefaults.itemShape(index, ViewMode.entries.size),
+            ) { Text(stringResource(labels.getValue(entry)), maxLines = 1) }
+        }
+    }
+}
+
+/** In/Out and Keep/Remove. Disabled in the result view: edits apply to the source. */
 @Composable
 private fun EditActions(
     viewModel: EditorViewModel,
     state: EditorState.Ready,
 ) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = viewModel::markIn, modifier = Modifier.weight(1f), contentPadding = ActionPadding) {
-            ActionLabel(R.string.mark_in)
+    val editing = state.mode == ViewMode.EDIT
+    val canCut = editing && state.selection != null
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+        OutlinedIconButton(onClick = viewModel::markIn, enabled = editing) {
+            Icon(painterResource(R.drawable.ic_mark_in), stringResource(R.string.mark_in))
         }
-        OutlinedButton(onClick = viewModel::markOut, modifier = Modifier.weight(1f), contentPadding = ActionPadding) {
-            ActionLabel(R.string.mark_out)
+        OutlinedIconButton(onClick = viewModel::markOut, enabled = editing) {
+            Icon(painterResource(R.drawable.ic_mark_out), stringResource(R.string.mark_out))
         }
-        val hasSelection = state.selection != null
-        FilledTonalButton(
-            onClick = viewModel::keep,
-            enabled = hasSelection,
-            modifier = Modifier.weight(1f),
-            contentPadding = ActionPadding,
-        ) {
-            ActionLabel(R.string.keep)
+        FilledTonalIconButton(onClick = viewModel::keep, enabled = canCut) {
+            Icon(painterResource(R.drawable.ic_keep), stringResource(R.string.keep))
         }
-        FilledTonalButton(
-            onClick = viewModel::remove,
-            enabled = hasSelection,
-            modifier = Modifier.weight(1f),
-            contentPadding = ActionPadding,
-        ) {
-            ActionLabel(R.string.remove)
+        FilledTonalIconButton(onClick = viewModel::remove, enabled = canCut) {
+            Icon(painterResource(R.drawable.ic_remove), stringResource(R.string.remove))
         }
     }
-}
-
-// Four buttons share a phone's width; the default 24 dp side padding wraps German labels mid-word.
-private val ActionPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
-
-@Composable
-private fun ActionLabel(
-    @StringRes text: Int,
-) {
-    Text(stringResource(text), maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 @Composable
@@ -170,17 +209,20 @@ private fun Transport(
     state: EditorState.Ready,
 ) {
     val playPause = rememberPlayPauseButtonState(viewModel.preview.player)
+    val editing = state.mode == ViewMode.EDIT
+    val previous = if (editing) R.string.previous_keyframe else R.string.previous_cut
+    val next = if (editing) R.string.next_keyframe else R.string.next_cut
 
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = viewModel::undo, enabled = state.history.canUndo) {
+        IconButton(onClick = viewModel::undo, enabled = editing && state.history.canUndo) {
             Icon(painterResource(R.drawable.ic_undo), stringResource(R.string.undo))
         }
-        FilledTonalIconButton(onClick = { viewModel.stepKeyframe(-1) }) {
-            Icon(painterResource(R.drawable.ic_previous_keyframe), stringResource(R.string.previous_keyframe))
+        FilledTonalIconButton(onClick = { viewModel.step(-1) }) {
+            Icon(painterResource(R.drawable.ic_previous_keyframe), stringResource(previous))
         }
         FilledIconButton(onClick = playPause::onClick, enabled = playPause.isEnabled, modifier = Modifier.size(56.dp)) {
             if (playPause.showPlay) {
@@ -189,10 +231,10 @@ private fun Transport(
                 Icon(painterResource(R.drawable.ic_pause), stringResource(R.string.pause))
             }
         }
-        FilledTonalIconButton(onClick = { viewModel.stepKeyframe(1) }) {
-            Icon(painterResource(R.drawable.ic_next_keyframe), stringResource(R.string.next_keyframe))
+        FilledTonalIconButton(onClick = { viewModel.step(1) }) {
+            Icon(painterResource(R.drawable.ic_next_keyframe), stringResource(next))
         }
-        IconButton(onClick = viewModel::redo, enabled = state.history.canRedo) {
+        IconButton(onClick = viewModel::redo, enabled = editing && state.history.canRedo) {
             Icon(painterResource(R.drawable.ic_redo), stringResource(R.string.redo))
         }
     }
