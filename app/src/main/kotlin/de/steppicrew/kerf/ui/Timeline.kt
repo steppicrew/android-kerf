@@ -3,23 +3,33 @@ package de.steppicrew.kerf.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import de.steppicrew.kerf.edit.Segment
@@ -34,6 +44,8 @@ import kotlin.math.abs
  * Gestures: a tap seeks ([onScrubEnd]); a drag scrubs ([onScrub] while moving, [onScrubEnd] on
  * release). On a mark, a tap selects it ([onMarkTap]) and a drag moves it ([onMarkDrag]). Holding
  * still, then dragging, selects a range from where it was held ([onSelect]; without it, it scrubs).
+ * Two fingers zoom and pan; the visible part follows the playhead, and a bar at the bottom shows
+ * where it lies while zoomed.
  */
 @Composable
 fun Timeline(
@@ -54,41 +66,107 @@ fun Timeline(
     val colors = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
     val gestures by rememberUpdatedState(TimelineGestures(marks, onScrub, onScrubEnd, onMarkTap, onMarkDrag, onSelect))
+    var window by remember(durationUs) { mutableStateOf(TimeWindow(0, durationUs)) }
+    // Playing, stepping or jumping to a mark off screen brings the playhead back into view.
+    LaunchedEffect(positionUs, durationUs) { window = window.showing(positionUs, durationUs) }
 
     Canvas(
         modifier
             .fillMaxWidth()
             .height(56.dp)
+            .clipToBounds()
             .pointerInput(durationUs) {
                 awaitEachGesture {
                     val handler = gestures
-                    val scale = TimeScale(size.width.toFloat(), durationUs)
+                    val width = size.width.toFloat()
+                    val scale = TimeScale(width, window)
                     val down = awaitFirstDown()
                     val grabbed = handler.markNear(scale, down.position.x, MARK_GRAB_RADIUS.dp.toPx())
                     val (gesture, at) = classify(down)
-                    if (gesture == Gesture.HOLD) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    with(handler) { handle(gesture, grabbed, scale, down, at) }
+                    when (gesture) {
+                        Gesture.ZOOM ->
+                            pinch {
+                                zoom,
+                                panX,
+                                focusX,
+                                ->
+                                window = window.zoomed(zoom, panX / width, focusX / width, durationUs)
+                            }
+                        Gesture.HOLD -> haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        else -> Unit
+                    }
+                    if (gesture != Gesture.ZOOM) with(handler) { handle(gesture, grabbed, scale, down, at) }
                 }
             },
     ) {
-        val scale = TimeScale(size.width, durationUs)
+        val scale = TimeScale(size.width, window)
         drawTrack(scale, keptSegments, ticksUs, colors)
         drawSelection(scale, selection, marks, attachedMark, colors)
         val x = scale.x(positionUs)
         drawLine(colors.primary, Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx())
+        if (window.spanUs < durationUs) drawOverview(window, durationUs, colors)
     }
 }
 
-private enum class Gesture { TAP, DRAG, HOLD }
+/** The part of the timeline on screen: [spanUs] from [startUs]. */
+private data class TimeWindow(
+    val startUs: Long,
+    val spanUs: Long,
+) {
+    /**
+     * Scaled by [zoom] around the time under [focus] and moved by [pan] (fractions of the width),
+     * so the frame between the fingers stays between them.
+     */
+    fun zoomed(
+        zoom: Float,
+        pan: Float,
+        focus: Float,
+        durationUs: Long,
+    ): TimeWindow {
+        val focusUs = startUs + focus * spanUs.toDouble()
+        val span = (spanUs / zoom.toDouble()).toLong().coerceIn(minOf(MIN_SPAN_US, durationUs), durationUs)
+        val start = (focusUs - (focus + pan) * span).toLong()
+        return TimeWindow(start.coerceIn(0, durationUs - span), span)
+    }
 
-/** Lifted (tap), moved past the touch slop (drag) or held still for a long press (hold), and where. */
+    /** This window if it shows [us], else one of the same size centred on it. */
+    fun showing(
+        us: Long,
+        durationUs: Long,
+    ): TimeWindow =
+        if (us in startUs..startUs + spanUs) {
+            this
+        } else {
+            TimeWindow((us - spanUs / 2).coerceIn(0, durationUs - spanUs), spanUs)
+        }
+}
+
+private enum class Gesture { TAP, DRAG, HOLD, ZOOM }
+
+/** Follows two fingers until all are lifted, reporting each change of zoom, pan and focus (x). */
+private suspend fun AwaitPointerEventScope.pinch(onChange: (zoom: Float, panX: Float, focusX: Float) -> Unit) {
+    do {
+        val event = awaitPointerEvent()
+        if (event.changes.count { it.pressed } > 1) {
+            onChange(event.calculateZoom(), event.calculatePan().x, event.calculateCentroid().x)
+            event.changes.filter { it.positionChanged() }.forEach { it.consume() }
+        }
+    } while (event.changes.any { it.pressed })
+}
+
+/**
+ * Lifted (tap), moved past the touch slop (drag), held still for a long press (hold) or joined by
+ * a second finger (zoom), and where.
+ */
 private suspend fun AwaitPointerEventScope.classify(down: PointerInputChange): Pair<Gesture, Float> {
     var result: Pair<Gesture, Float>? = null
     withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
         while (result == null) {
-            val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
+            val event = awaitPointerEvent()
+            val change = event.changes.firstOrNull { it.id == down.id }
             result =
                 when {
+                    event.changes.count { it.pressed } > 1 -> Gesture.ZOOM to down.position.x
                     change == null || !change.pressed -> Gesture.TAP to (change?.position ?: down.position).x
                     abs(change.position.x - down.position.x) > viewConfiguration.touchSlop -> Gesture.DRAG to change.position.x
                     else -> null
@@ -162,11 +240,24 @@ private class TimelineGestures(
 
 private class TimeScale(
     private val width: Float,
-    private val durationUs: Long,
+    private val window: TimeWindow,
 ) {
-    fun x(us: Long): Float = (width * us.toDouble() / durationUs).toFloat()
+    fun x(us: Long): Float = (width * (us - window.startUs).toDouble() / window.spanUs).toFloat()
 
-    fun us(x: Float): Long = ((x.toDouble() / width).coerceIn(0.0, 1.0) * durationUs).toLong()
+    fun us(x: Float): Long = window.startUs + ((x.toDouble() / width).coerceIn(0.0, 1.0) * window.spanUs).toLong()
+}
+
+/** While zoomed: a thin bar along the bottom, the visible part highlighted. */
+private fun DrawScope.drawOverview(
+    window: TimeWindow,
+    durationUs: Long,
+    colors: ColorScheme,
+) {
+    val height = OVERVIEW_HEIGHT.dp.toPx()
+    val top = size.height - height
+    drawRect(colors.outlineVariant, Offset(0f, top), Size(size.width, height))
+    val left = size.width * window.startUs / durationUs
+    drawRect(colors.primary, Offset(left, top), Size(maxOf(size.width * window.spanUs / durationUs, height), height))
 }
 
 /** Removed parts tinted over the full height, kept segments as a solid track, then the ticks. */
@@ -199,11 +290,11 @@ private fun DrawScope.drawSelection(
 ) {
     if (selection != null) {
         val left = scale.x(selection.startUs)
-        drawRect(
-            colors.tertiary.copy(alpha = SELECTION_ALPHA),
-            Offset(left, 0f),
-            Size(scale.x(selection.endUs) - left, size.height),
-        )
+        val selected = Size(scale.x(selection.endUs) - left, size.height)
+        // With one of its marks selected, the selection is the block being worked on: stronger, framed.
+        val active = attachedMark != null
+        drawRect(colors.tertiary.copy(alpha = if (active) SELECTION_ALPHA_ACTIVE else SELECTION_ALPHA), Offset(left, 0f), selected)
+        if (active) drawRect(colors.tertiary, Offset(left, 0f), selected, style = Stroke(SELECTION_FRAME.dp.toPx()))
     }
     for ((mark, us) in marks) {
         val x = scale.x(us)
@@ -223,9 +314,15 @@ private fun DrawScope.drawSelection(
 }
 
 private const val TRACK_TOP = 0.2f
-private const val SELECTION_ALPHA = 0.25f
+private const val SELECTION_ALPHA = 0.2f
+private const val SELECTION_ALPHA_ACTIVE = 0.4f
+private const val SELECTION_FRAME = 2
 private const val HANDLE_HALF_WIDTH = 7
 private const val HANDLE_HALF_WIDTH_SMALL = 4
+
+// Zooming in stops at half a second across the timeline, a dozen or so frames.
+private const val MIN_SPAN_US = 500_000L
+private const val OVERVIEW_HEIGHT = 3
 
 // Half a fingertip: within this a touch grabs a mark instead of scrubbing.
 private const val MARK_GRAB_RADIUS = 20
