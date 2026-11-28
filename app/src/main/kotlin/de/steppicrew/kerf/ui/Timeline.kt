@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -12,22 +13,27 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import de.steppicrew.kerf.edit.Segment
+import de.steppicrew.kerf.edit.Selection
 
 /**
- * Timeline: kept segments on a solid track, removed parts left empty, a tick at each of [ticksUs]
- * (keyframes of a source, cuts of a result), the In/Out selection and the playhead. Dragging calls [onScrub] continuously and [onScrubEnd]
- * on release; a tap seeks directly with [onScrubEnd].
+ * Timeline: kept segments on a solid track, removed parts tinted over the full height, a tick at
+ * each of [ticksUs] (keyframes of a source, cuts of a result), the selection with its set [marksUs]
+ * (the one at [attachedMarkUs] drawn as a handle) and the playhead. Dragging calls [onScrub]
+ * continuously and [onScrubEnd] on release; a tap seeks directly with [onScrubEnd].
  */
 @Composable
 fun Timeline(
     durationUs: Long,
     ticksUs: LongArray,
     keptSegments: List<Segment>,
-    markInUs: Long?,
-    markOutUs: Long?,
+    selection: Selection?,
+    marksUs: List<Long>,
+    attachedMarkUs: Long?,
     positionUs: Long,
     onScrub: (Long) -> Unit,
     onScrubEnd: (Long) -> Unit,
@@ -57,42 +63,77 @@ fun Timeline(
                 ) { change, _ -> dragUs = usAt(change.position.x, size.width).also(scrub) }
             },
     ) {
-        fun xOf(us: Long) = (size.width * us.toDouble() / durationUs).toFloat()
-        val trackTop = size.height * TRACK_TOP
-        val trackHeight = size.height - 2 * trackTop
-
-        // Removed parts show only a thin baseline; kept parts the full track.
-        drawLine(colors.outlineVariant, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 1.dp.toPx())
-        for (segment in keptSegments) {
-            val left = xOf(segment.startUs)
-            drawRect(
-                colors.secondaryContainer,
-                topLeft = Offset(left, trackTop),
-                size = Size(xOf(segment.endUs) - left, trackHeight),
-            )
-        }
-        for (tick in ticksUs) {
-            val x = xOf(tick)
-            drawLine(colors.outline, Offset(x, trackTop), Offset(x, size.height - trackTop), strokeWidth = 1.dp.toPx())
-        }
-
-        if (markInUs != null && markOutUs != null) {
-            val left = xOf(minOf(markInUs, markOutUs))
-            drawRect(
-                colors.tertiary.copy(alpha = SELECTION_ALPHA),
-                topLeft = Offset(left, 0f),
-                size = Size(xOf(maxOf(markInUs, markOutUs)) - left, size.height),
-            )
-        }
-        for (mark in listOfNotNull(markInUs, markOutUs)) {
-            val x = xOf(mark)
-            drawLine(colors.tertiary, Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx())
-        }
-
-        val x = xOf(positionUs)
+        val scale = TimeScale(size.width, durationUs)
+        drawTrack(scale, keptSegments, ticksUs, colors)
+        drawSelection(scale, selection, marksUs, attachedMarkUs, colors)
+        val x = scale.x(positionUs)
         drawLine(colors.primary, Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx())
+    }
+}
+
+private class TimeScale(
+    private val width: Float,
+    private val durationUs: Long,
+) {
+    fun x(us: Long): Float = (width * us.toDouble() / durationUs).toFloat()
+}
+
+/** Removed parts tinted over the full height, kept segments as a solid track, then the ticks. */
+private fun DrawScope.drawTrack(
+    scale: TimeScale,
+    keptSegments: List<Segment>,
+    ticksUs: LongArray,
+    colors: ColorScheme,
+) {
+    val trackTop = size.height * TRACK_TOP
+    val trackHeight = size.height - 2 * trackTop
+    drawRect(colors.errorContainer)
+    for (segment in keptSegments) {
+        val left = scale.x(segment.startUs)
+        drawRect(colors.surface, Offset(left, 0f), Size(scale.x(segment.endUs) - left, size.height))
+        drawRect(colors.secondaryContainer, Offset(left, trackTop), Size(scale.x(segment.endUs) - left, trackHeight))
+    }
+    for (tick in ticksUs) {
+        val x = scale.x(tick)
+        drawLine(colors.outline, Offset(x, trackTop), Offset(x, size.height - trackTop), strokeWidth = 1.dp.toPx())
+    }
+}
+
+private fun DrawScope.drawSelection(
+    scale: TimeScale,
+    selection: Selection?,
+    marksUs: List<Long>,
+    attachedMarkUs: Long?,
+    colors: ColorScheme,
+) {
+    if (selection != null) {
+        val left = scale.x(selection.startUs)
+        drawRect(
+            colors.tertiary.copy(alpha = SELECTION_ALPHA),
+            Offset(left, 0f),
+            Size(scale.x(selection.endUs) - left, size.height),
+        )
+    }
+    for (mark in marksUs) {
+        val x = scale.x(mark)
+        val attached = mark == attachedMarkUs
+        drawLine(colors.tertiary, Offset(x, 0f), Offset(x, size.height), strokeWidth = (if (attached) 3 else 2).dp.toPx())
+        if (attached) {
+            // A downward triangle on top: this mark follows the frame and keyframe steps.
+            val half = HANDLE_HALF_WIDTH.dp.toPx()
+            val handle =
+                Path().apply {
+                    moveTo(x - half, 0f)
+                    lineTo(x + half, 0f)
+                    lineTo(x, half * HANDLE_ASPECT)
+                    close()
+                }
+            drawPath(handle, colors.tertiary)
+        }
     }
 }
 
 private const val TRACK_TOP = 0.2f
 private const val SELECTION_ALPHA = 0.25f
+private const val HANDLE_HALF_WIDTH = 6
+private const val HANDLE_ASPECT = 1.5f

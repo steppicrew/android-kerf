@@ -14,4 +14,6 @@ complexity:
     ignoreAnnotated: ['Composable']
   TooManyFunctions:
     # A screen ViewModel has one function per UI action; 11 would force splitting it artificially.
+    # Private helpers are implementation detail, not API surface.
     thresholdInClasses: 15
+    ignorePrivate: true

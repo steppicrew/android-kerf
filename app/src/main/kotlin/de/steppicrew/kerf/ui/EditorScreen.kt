@@ -141,22 +141,29 @@ private fun EditorTimeline(
             durationUs = source.durationUs,
             ticksUs = keyframeTicks,
             keptSegments = edit.segments.filter { it.sourceUri == source.uri },
-            markInUs = state.markInUs,
-            markOutUs = state.markOutUs,
+            selection = state.selection,
+            marksUs = listOfNotNull(state.markInUs, state.markOutUs),
+            attachedMarkUs =
+                when (state.attachedMark) {
+                    Mark.IN -> state.markInUs
+                    Mark.OUT -> state.markOutUs
+                    null -> null
+                },
             positionUs = positionUs,
             onScrub = viewModel::scrubTo,
-            onScrubEnd = viewModel::seekExact,
+            onScrubEnd = viewModel::seekTo,
         )
     } else {
         Timeline(
             durationUs = edit.durationUs,
             ticksUs = edit.cutPointsUs(),
             keptSegments = listOf(Segment(source.uri, 0, edit.durationUs)),
-            markInUs = null,
-            markOutUs = null,
+            selection = null,
+            marksUs = emptyList(),
+            attachedMarkUs = null,
             positionUs = positionUs,
             onScrub = viewModel::scrubTo,
-            onScrubEnd = viewModel::seekExact,
+            onScrubEnd = viewModel::seekTo,
         )
     }
 }
@@ -188,10 +195,10 @@ private fun EditActions(
     val editing = state.mode == ViewMode.EDIT
     val canCut = editing && state.selection != null
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-        OutlinedIconButton(onClick = viewModel::markIn, enabled = editing) {
+        OutlinedIconButton(onClick = { viewModel.mark(Mark.IN) }, enabled = editing) {
             Icon(painterResource(R.drawable.ic_mark_in), stringResource(R.string.mark_in))
         }
-        OutlinedIconButton(onClick = viewModel::markOut, enabled = editing) {
+        OutlinedIconButton(onClick = { viewModel.mark(Mark.OUT) }, enabled = editing) {
             Icon(painterResource(R.drawable.ic_mark_out), stringResource(R.string.mark_out))
         }
         FilledTonalIconButton(onClick = viewModel::keep, enabled = canCut) {
@@ -224,12 +231,18 @@ private fun Transport(
         FilledTonalIconButton(onClick = { viewModel.step(-1) }) {
             Icon(painterResource(R.drawable.ic_previous_keyframe), stringResource(previous))
         }
+        IconButton(onClick = { viewModel.stepFrame(-1) }, enabled = editing) {
+            Icon(painterResource(R.drawable.ic_previous_frame), stringResource(R.string.previous_frame))
+        }
         FilledIconButton(onClick = playPause::onClick, enabled = playPause.isEnabled, modifier = Modifier.size(56.dp)) {
             if (playPause.showPlay) {
                 Icon(painterResource(R.drawable.ic_play), stringResource(R.string.play))
             } else {
                 Icon(painterResource(R.drawable.ic_pause), stringResource(R.string.pause))
             }
+        }
+        IconButton(onClick = { viewModel.stepFrame(1) }, enabled = editing) {
+            Icon(painterResource(R.drawable.ic_next_frame), stringResource(R.string.next_frame))
         }
         FilledTonalIconButton(onClick = { viewModel.step(1) }) {
             Icon(painterResource(R.drawable.ic_next_keyframe), stringResource(next))

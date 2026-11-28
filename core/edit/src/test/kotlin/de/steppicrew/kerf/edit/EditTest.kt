@@ -11,10 +11,10 @@ import org.junit.Test
 private const val S = 1_000_000L
 
 /** 10 s video with a keyframe every 2 s. */
-private val clip = Source("a.mp4", 10 * S, Keyframes(longArrayOf(0, 2 * S, 4 * S, 6 * S, 8 * S)))
-private val other = Source("b.mp4", 5 * S, Keyframes(longArrayOf(0)))
+private val clip = Source("a.mp4", 10 * S, Timestamps(longArrayOf(0, 2 * S, 4 * S, 6 * S, 8 * S)))
+private val other = Source("b.mp4", 5 * S, Timestamps(longArrayOf(0)))
 
-class KeyframesTest {
+class TimestampsTest {
     private val k = clip.keyframes
 
     @Test

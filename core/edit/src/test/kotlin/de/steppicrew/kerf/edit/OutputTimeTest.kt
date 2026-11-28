@@ -7,7 +7,7 @@ import org.junit.Test
 private const val S = 1_000_000L
 
 class OutputTimeTest {
-    private val clip = Source("a.mp4", 10 * S, Keyframes(longArrayOf(0, 2 * S, 4 * S, 6 * S, 8 * S)))
+    private val clip = Source("a.mp4", 10 * S, Timestamps(longArrayOf(0, 2 * S, 4 * S, 6 * S, 8 * S)))
 
     // [0,3) + [6,8): output 0..3 s is source 0..3 s, output 3..5 s is source 6..8 s.
     private val edit = Edit.of(clip).removeRange("a.mp4", 3 * S, 6 * S).removeRange("a.mp4", 8 * S, 10 * S)

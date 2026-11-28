@@ -10,15 +10,17 @@ import de.steppicrew.kerf.R
 import de.steppicrew.kerf.edit.CutResult
 import de.steppicrew.kerf.edit.Edit
 import de.steppicrew.kerf.edit.History
-import de.steppicrew.kerf.edit.Keyframes
 import de.steppicrew.kerf.edit.Selection
 import de.steppicrew.kerf.edit.Source
+import de.steppicrew.kerf.edit.Timestamps
 import de.steppicrew.kerf.edit.cutPointsUs
+import de.steppicrew.kerf.edit.frameAt
 import de.steppicrew.kerf.edit.keep
 import de.steppicrew.kerf.edit.locate
 import de.steppicrew.kerf.edit.outputStartUs
 import de.steppicrew.kerf.edit.outputUsOf
 import de.steppicrew.kerf.edit.remove
+import de.steppicrew.kerf.edit.selection
 import de.steppicrew.kerf.media.VideoIndexer
 import de.steppicrew.kerf.mp4.Mp4FormatException
 import de.steppicrew.kerf.player.PreviewPlayer
@@ -45,17 +47,20 @@ sealed interface EditorState {
         val source: Source,
         val history: History<Edit>,
         val mode: ViewMode = ViewMode.EDIT,
-        /** Selection ends in source time, set from the playhead; either may be unset. */
+        /** Selection marks: source frames set from the playhead; either may be unset. */
         val markInUs: Long? = null,
         val markOutUs: Long? = null,
+        /** The mark just set, which follows the playhead through frame and keyframe steps until a scrub. */
+        val attachedMark: Mark? = null,
         /** Feedback for the last action, e.g. why a cut was refused. */
         @param:StringRes val message: Int? = null,
     ) : EditorState {
         val edit: Edit get() = history.present
-        val selection: Selection?
-            get() = if (markInUs != null && markOutUs != null && markInUs != markOutUs) Selection(markInUs, markOutUs) else null
+        val selection: Selection? get() = source.selection(markInUs, markOutUs)
     }
 }
+
+enum class Mark { IN, OUT }
 
 /** EDIT shows the source, with removed parts, and allows cutting; RESULT plays what export will write. */
 enum class ViewMode { EDIT, RESULT }
@@ -85,10 +90,10 @@ private fun EditorState.Ready.positionOf(
     }
 
 /** Where the step buttons stop: keyframes of the source, or the cuts of the result. */
-private fun EditorState.Ready.stepStops(): Keyframes =
+private fun EditorState.Ready.stepStops(): Timestamps =
     when (mode) {
         ViewMode.EDIT -> source.keyframes
-        ViewMode.RESULT -> Keyframes(longArrayOf(0) + edit.cutPointsUs())
+        ViewMode.RESULT -> Timestamps(longArrayOf(0) + edit.cutPointsUs())
     }
 
 class EditorViewModel(
@@ -159,31 +164,65 @@ class EditorViewModel(
         _state.value = next
     }
 
+    /** Dragging on the timeline: fast keyframe seeks; lets go of an attached mark. */
     fun scrubTo(us: Long) {
-        val ready = _state.value as? EditorState.Ready ?: return
-        scrubbing = true
-        _positionUs.value = us
-        val (index, itemUs) = ready.playerTarget(us)
-        preview.scrubTo(index, itemUs)
+        updateEditing { it.copy(attachedMark = null) }
+        seek(us, exact = false)
     }
 
-    fun seekExact(us: Long) {
-        val ready = _state.value as? EditorState.Ready ?: return
-        scrubbing = false
-        _positionUs.value = us
-        val (index, itemUs) = ready.playerTarget(us)
-        preview.seekExact(index, itemUs)
+    /** A tap or release on the timeline: an exact seek; lets go of an attached mark. */
+    fun seekTo(us: Long) {
+        updateEditing { it.copy(attachedMark = null) }
+        seek(us, exact = true)
     }
 
     /** Jumps to the previous (negative) or next (positive) keyframe, or cut in the result. */
     fun step(steps: Int) {
         val ready = _state.value as? EditorState.Ready ?: return
-        seekExact(ready.stepStops().step(_positionUs.value, steps))
+        val from = if (ready.mode == ViewMode.EDIT) ready.source.frameAt(_positionUs.value) else _positionUs.value
+        moveTo(ready.stepStops().step(from, steps))
     }
 
-    fun markIn() = updateEditing { it.copy(markInUs = _positionUs.value, message = null) }
+    /** Steps by single frames; only in the source view, where marks are set. */
+    fun stepFrame(steps: Int) {
+        val ready = _state.value as? EditorState.Ready ?: return
+        if (ready.mode != ViewMode.EDIT) return
+        moveTo(ready.source.frames.step(ready.source.frameAt(_positionUs.value), steps))
+    }
 
-    fun markOut() = updateEditing { it.copy(markOutUs = _positionUs.value, message = null) }
+    /** Sets a mark on the frame shown; it stays attached to the playhead for fine-tuning by steps. */
+    fun mark(mark: Mark) =
+        updateEditing {
+            val frame = it.source.frameAt(_positionUs.value)
+            when (mark) {
+                Mark.IN -> it.copy(markInUs = frame, attachedMark = mark, message = null)
+                Mark.OUT -> it.copy(markOutUs = frame, attachedMark = mark, message = null)
+            }
+        }
+
+    /** Seeks exactly to a step target; an attached mark moves along, so marks can be adjusted frame by frame. */
+    private fun moveTo(us: Long) {
+        updateEditing {
+            when (it.attachedMark) {
+                Mark.IN -> it.copy(markInUs = us)
+                Mark.OUT -> it.copy(markOutUs = us)
+                null -> it
+            }
+        }
+        seek(us, exact = true)
+    }
+
+    private fun seek(
+        us: Long,
+        exact: Boolean,
+    ) {
+        val ready = _state.value as? EditorState.Ready ?: return
+        // During a drag the UI's position leads; an exact seek ends the drag.
+        scrubbing = !exact
+        _positionUs.value = us
+        val (index, itemUs) = ready.playerTarget(us)
+        if (exact) preview.seekExact(index, itemUs) else preview.scrubTo(index, itemUs)
+    }
 
     fun keep() = cut { edit, source, selection -> edit.keep(source, selection) }
 
@@ -198,7 +237,13 @@ class EditorViewModel(
             val selection = ready.selection ?: return@updateEditing ready.copy(message = R.string.select_range_first)
             when (val result = operation(ready.edit, ready.source, selection)) {
                 is CutResult.Done ->
-                    ready.copy(history = ready.history.push(result.edit), markInUs = null, markOutUs = null, message = null)
+                    ready.copy(
+                        history = ready.history.push(result.edit),
+                        markInUs = null,
+                        markOutUs = null,
+                        attachedMark = null,
+                        message = null,
+                    )
                 CutResult.Unchanged -> ready.copy(message = R.string.cut_unchanged)
                 CutResult.NoKeyframe -> ready.copy(message = R.string.cut_no_keyframe)
                 CutResult.NothingLeft -> ready.copy(message = R.string.cut_nothing_left)

@@ -15,7 +15,7 @@
     <string name="remove">Auswahl entfernen</string>
     <string name="undo">Rückgängig</string>
     <string name="redo">Wiederholen</string>
-    <string name="select_range_first">Setze zuerst Anfang und Ende der Auswahl an der Abspielposition.</string>
+    <string name="select_range_first">Setze zuerst einen Anfang oder ein Ende der Auswahl an der Abspielposition.</string>
     <string name="cut_unchanged">Dieser Teil ist schon entfernt – nichts geändert.</string>
     <string name="cut_no_keyframe">In der Auswahl liegt kein Keyframe, an dem das Video weitergehen könnte. Wähle mehr aus.</string>
     <string name="cut_nothing_left">Vom Video würde nichts übrig bleiben.</string>
@@ -23,4 +23,6 @@
     <string name="mode_result">Ergebnis</string>
     <string name="previous_cut">Vorheriger Schnitt</string>
     <string name="next_cut">Nächster Schnitt</string>
+    <string name="previous_frame">Vorheriges Bild</string>
+    <string name="next_frame">Nächstes Bild</string>
 </resources>

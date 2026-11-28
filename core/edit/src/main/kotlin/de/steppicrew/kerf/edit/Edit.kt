@@ -1,10 +1,11 @@
 package de.steppicrew.kerf.edit
 
-/** An opened video. [keyframes] decide where segments of it may start. */
+/** An opened video. [keyframes] decide where segments of it may start; [frames] are what stepping visits. */
 class Source(
     val uri: String,
     val durationUs: Long,
-    val keyframes: Keyframes,
+    val keyframes: Timestamps,
+    val frames: Timestamps = keyframes,
 ) {
     init {
         require(durationUs > 0) { "Source $uri has no duration" }
