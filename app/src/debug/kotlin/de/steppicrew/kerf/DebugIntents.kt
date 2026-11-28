@@ -54,6 +54,7 @@ object DebugIntents {
             intent.getStringExtra("kerf.debug.position")?.let { editor.seekTo(it.toLong()) }
             if (intent.getStringExtra("kerf.debug.mode") == "result") editor.setMode(ViewMode.RESULT)
             intent.getStringExtra("kerf.debug.keep")?.let { keepAndExport(editor, export, it) }
+            Log.i("Kerf", "debug scene ready") // scripts/store-screenshots.sh waits for this line
         }
     }
 
