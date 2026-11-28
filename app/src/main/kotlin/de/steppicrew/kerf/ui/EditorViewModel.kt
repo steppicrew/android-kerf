@@ -7,6 +7,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.steppicrew.kerf.R
+import de.steppicrew.kerf.edit.CutEdge
 import de.steppicrew.kerf.edit.CutResult
 import de.steppicrew.kerf.edit.Edit
 import de.steppicrew.kerf.edit.History
@@ -17,6 +18,7 @@ import de.steppicrew.kerf.edit.cutPointsUs
 import de.steppicrew.kerf.edit.frameAt
 import de.steppicrew.kerf.edit.keep
 import de.steppicrew.kerf.edit.locate
+import de.steppicrew.kerf.edit.moveCut
 import de.steppicrew.kerf.edit.outputStartUs
 import de.steppicrew.kerf.edit.outputUsOf
 import de.steppicrew.kerf.edit.remove
@@ -124,6 +126,9 @@ class EditorViewModel(
 
     private var openJob: Job? = null
 
+    // The history before the cut being dragged was moved; null when no cut is dragged.
+    private var cutDragBase: History<Edit>? = null
+
     // While dragging, the UI's position leads; polling the lagging player would make the playhead jump back.
     private var scrubbing = false
 
@@ -219,6 +224,23 @@ class EditorViewModel(
         val frame = ready.source.frameAt(us)
         _state.value = ready.withMark(mark, frame).copy(attachedMark = mark, message = null)
         seek(frame, exact = done)
+    }
+
+    /**
+     * Drags a cut on the timeline. The whole drag is one undo step: each move replaces the edit from
+     * the drag's start, and the player shows the frame the cut lands on.
+     */
+    fun dragCut(
+        edge: CutEdge,
+        us: Long,
+        done: Boolean,
+    ) {
+        val ready = editing() ?: return
+        val base = cutDragBase ?: ready.history.also { cutDragBase = it }
+        val move = base.present.moveCut(ready.source, edge, us)
+        _state.value = ready.copy(history = base.push(move.edit), message = null)
+        if (done) cutDragBase = null
+        seek(move.shownUs, exact = done)
     }
 
     /** Holding and dragging on the timeline selects from where it was held to the finger. */

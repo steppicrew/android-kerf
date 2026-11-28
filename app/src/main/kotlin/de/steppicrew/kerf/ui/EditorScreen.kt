@@ -40,6 +40,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
 import de.steppicrew.kerf.R
 import de.steppicrew.kerf.edit.Segment
+import de.steppicrew.kerf.edit.cutEdges
 import de.steppicrew.kerf.edit.cutPointsUs
 import de.steppicrew.kerf.export.ExportViewModel
 
@@ -158,6 +159,8 @@ private fun EditorTimeline(
             onMarkTap = viewModel::selectMark,
             onMarkDrag = viewModel::dragMark,
             onSelect = viewModel::selectRange,
+            cuts = remember(edit, source) { edit.cutEdges(source) },
+            onCutDrag = viewModel::dragCut,
             onScrubEnd = viewModel::seekTo,
         )
     } else {
