@@ -19,3 +19,5 @@ PRIVATE BY DESIGN
 Kerf has no internet permission at all. Your videos never leave your device, and there are no ads, no tracking and no account. Kerf asks for no access to your photo library: it reads only the videos you choose.
 
 Kerf works with MP4 videos, including H.264 and HEVC recordings from phones.
+
+Screenshots show "Big Buck Bunny" © 2008 Blender Foundation | www.bigbuckbunny.org, licensed under CC BY 3.0.

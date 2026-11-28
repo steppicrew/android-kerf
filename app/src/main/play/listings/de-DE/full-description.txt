@@ -19,3 +19,5 @@ PRIVAT VON GRUND AUF
 Kerf hat überhaupt keine Internet-Berechtigung. Deine Videos verlassen nie dein Gerät, es gibt keine Werbung, kein Tracking und kein Konto. Kerf fragt nach keinem Zugriff auf deine Mediathek: Es liest nur die Videos, die du auswählst.
 
 Kerf verarbeitet MP4-Videos, auch H.264- und HEVC-Aufnahmen von Smartphones.
+
+Die Screenshots zeigen „Big Buck Bunny“ © 2008 Blender Foundation | www.bigbuckbunny.org, lizenziert unter CC BY 3.0.
