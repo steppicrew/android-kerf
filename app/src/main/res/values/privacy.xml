@@ -26,5 +26,5 @@
     <string name="privacy_changes_body">If the app ever handles your data differently, for example when it lets you buy Kerf Pro through Google Play, this page will say so first, with a new date.</string>
 
     <string name="privacy_contact_title">Source and contact</string>
-    <string name="privacy_contact_body">The source code is public, so every claim on this page can be checked. Questions can be asked at github.com/steppicrew/android-kerf/issues.</string>
+    <string name="privacy_contact_body">The source code is public, so every claim on this page can be checked. Questions can be sent by email to kerf@steppicrew.de.</string>
 </resources>

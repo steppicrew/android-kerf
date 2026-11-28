@@ -28,4 +28,4 @@ If the app ever handles your data differently, for example when it lets you buy 
 
 ## Source and contact
 
-The source code is public, so every claim on this page can be checked. Questions can be asked at github.com/steppicrew/android-kerf/issues.
+The source code is public, so every claim on this page can be checked. Questions can be sent by email to kerf@steppicrew.de.
