@@ -3,6 +3,7 @@ package de.steppicrew.kerf.edit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -63,31 +64,31 @@ class EditTest {
 
     @Test
     fun `removing a middle range splits the segment`() {
-        val cut = edit.remove(0, 3 * S, 6 * S)
+        val cut = edit.removeRange("a.mp4", 3 * S, 6 * S)
         assertEquals(listOf(Segment("a.mp4", 0, 3 * S), Segment("a.mp4", 6 * S, 10 * S)), cut.segments)
         assertEquals(7 * S, cut.durationUs)
     }
 
     @Test
     fun `the tail after a removed range must start at a keyframe`() {
-        assertThrows(IllegalArgumentException::class.java) { edit.remove(0, 3 * S, 5 * S) }
+        assertThrows(IllegalArgumentException::class.java) { edit.removeRange("a.mp4", 3 * S, 5 * S) }
     }
 
     @Test
     fun `removing up to the end needs no keyframe`() {
-        val cut = edit.remove(0, 7 * S, 10 * S)
+        val cut = edit.removeRange("a.mp4", 7 * S, 10 * S)
         assertEquals(listOf(Segment("a.mp4", 0, 7 * S)), cut.segments)
     }
 
     @Test
     fun `removing from the start leaves a keyframe-aligned segment`() {
-        val cut = edit.remove(0, 0, 4 * S)
+        val cut = edit.removeRange("a.mp4", 0, 4 * S)
         assertEquals(listOf(Segment("a.mp4", 4 * S, 10 * S)), cut.segments)
     }
 
     @Test
     fun `the whole video cannot be removed`() {
-        assertThrows(IllegalArgumentException::class.java) { edit.remove(0, 0, 10 * S) }
+        assertThrows(IllegalArgumentException::class.java) { edit.removeRange("a.mp4", 0, 10 * S) }
         assertThrows(IllegalArgumentException::class.java) { edit.removeSegment(0) }
     }
 
@@ -102,12 +103,52 @@ class EditTest {
 
     @Test
     fun `locate maps output time to source time`() {
-        val cut = edit.remove(0, 3 * S, 6 * S) // [0,3) + [6,10)
+        val cut = edit.removeRange("a.mp4", 3 * S, 6 * S) // [0,3) + [6,10)
         assertEquals(Position(0, 1 * S), cut.locate(1 * S))
         assertEquals(Position(1, 6 * S), cut.locate(3 * S))
         assertEquals(Position(1, 8 * S), cut.locate(5 * S))
         assertEquals(Position(1, 10 * S), cut.locate(99 * S))
         assertEquals(3 * S, cut.outputStartUs(1))
+    }
+
+    @Test
+    fun `removeRange spans several segments`() {
+        val cut = edit.removeRange("a.mp4", 3 * S, 4 * S) // [0,3) + [4,10)
+        val again = cut.removeRange("a.mp4", 1 * S, 6 * S) // across the gap
+        assertEquals(listOf(Segment("a.mp4", 0, 1 * S), Segment("a.mp4", 6 * S, 10 * S)), again.segments)
+    }
+
+    @Test
+    fun `removeRange inside a removed gap changes nothing`() {
+        val cut = edit.removeRange("a.mp4", 3 * S, 6 * S)
+        assertSame(cut, cut.removeRange("a.mp4", 4 * S, 5 * S))
+    }
+
+    @Test
+    fun `removeRange leaves other sources alone`() {
+        val joined = edit.append(other).removeRange("a.mp4", 0, 10 * S)
+        assertEquals(listOf(Segment("b.mp4", 0, 5 * S)), joined.segments)
+    }
+
+    @Test
+    fun `keepRange clips every segment of the source`() {
+        val cut = edit.removeRange("a.mp4", 3 * S, 6 * S) // [0,3) + [6,10)
+        val kept = cut.keepRange("a.mp4", 2 * S, 7 * S)
+        assertEquals(listOf(Segment("a.mp4", 2 * S, 3 * S), Segment("a.mp4", 6 * S, 7 * S)), kept.segments)
+    }
+
+    @Test
+    fun `keepRange needs a keyframe where it clips a start`() {
+        assertThrows(IllegalArgumentException::class.java) { edit.keepRange("a.mp4", 1 * S, 5 * S) }
+        // Starting inside a removed gap: the next segment keeps its own keyframe start.
+        val cut = edit.removeRange("a.mp4", 3 * S, 6 * S)
+        assertEquals(listOf(Segment("a.mp4", 6 * S, 9 * S)), cut.keepRange("a.mp4", 5 * S, 9 * S).segments)
+    }
+
+    @Test
+    fun `keepRange of a removed part is rejected`() {
+        val cut = edit.removeRange("a.mp4", 3 * S, 6 * S)
+        assertThrows(IllegalArgumentException::class.java) { cut.keepRange("a.mp4", 4 * S, 5 * S) }
     }
 }
 

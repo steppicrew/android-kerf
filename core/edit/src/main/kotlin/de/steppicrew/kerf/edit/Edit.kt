@@ -50,52 +50,67 @@ class Edit private constructor(
         endUs: Long,
     ): Edit = replace(index, listOf(validSegment(segments[index].sourceUri, startUs, endUs)))
 
-    /**
-     * Removes the source range `[fromUs, toUs)` from segment [index], splitting it if the range lies
-     * inside. [toUs] becomes the start of the remaining tail, so it must be a keyframe unless the
-     * range reaches the segment's end.
-     */
-    fun remove(
-        index: Int,
-        fromUs: Long,
-        toUs: Long,
-    ): Edit {
-        val segment = segments[index]
-        val from = fromUs.coerceAtLeast(segment.startUs)
-        val to = toUs.coerceAtMost(segment.endUs)
-        require(from < to) { "Nothing to remove in [$fromUs, $toUs)" }
-        val pieces =
-            listOfNotNull(
-                if (from > segment.startUs) segment.copy(endUs = from) else null,
-                if (to < segment.endUs) validSegment(segment.sourceUri, to, segment.endUs) else null,
-            )
-        require(segments.size > 1 || pieces.isNotEmpty()) { "Cannot remove the whole video" }
-        return replace(index, pieces)
-    }
-
     /** Removes segment [index] completely. */
     fun removeSegment(index: Int): Edit {
         require(segments.size > 1) { "Cannot remove the only segment" }
         return replace(index, emptyList())
     }
 
-    /** Appends all of [source]. Whether the streams can be joined is checked by the exporter, not here. */
-    fun append(source: Source): Edit = Edit(segments + wholeSource(source), sources + (source.uri to source))
-
-    /** Resolves an output time; times at or beyond the end resolve to the end of the last segment. */
-    fun locate(outputUs: Long): Position {
-        var segmentStart = 0L
-        segments.forEachIndexed { i, segment ->
-            if (outputUs < segmentStart + segment.durationUs) {
-                return Position(i, segment.startUs + (outputUs - segmentStart).coerceAtLeast(0))
-            }
-            segmentStart += segment.durationUs
-        }
-        return Position(segments.lastIndex, segments.last().endUs)
+    /**
+     * Removes the source range `[fromUs, toUs)` of [sourceUri] from every segment it overlaps.
+     * Where a segment continues after the range, [toUs] becomes a segment start and must be a keyframe.
+     * Returns this edit unchanged if the range only covers already removed parts.
+     */
+    fun removeRange(
+        sourceUri: String,
+        fromUs: Long,
+        toUs: Long,
+    ): Edit {
+        require(fromUs < toUs) { "Empty range [$fromUs, $toUs)" }
+        val result = segments.flatMap { if (it.sourceUri == sourceUri) cut(it, fromUs, toUs) else listOf(it) }
+        require(result.isNotEmpty()) { "Cannot remove the whole video" }
+        return if (result == segments) this else Edit(result, sources)
     }
 
-    /** Output time at which segment [index] starts. */
-    fun outputStartUs(index: Int): Long = segments.take(index).sumOf { it.durationUs }
+    /**
+     * Keeps only the source range `[fromUs, toUs)` of [sourceUri]; segments of other sources stay.
+     * Where the range clips a segment's start, [fromUs] becomes a segment start and must be a keyframe.
+     */
+    fun keepRange(
+        sourceUri: String,
+        fromUs: Long,
+        toUs: Long,
+    ): Edit {
+        require(fromUs < toUs) { "Empty range [$fromUs, $toUs)" }
+        val result =
+            segments.flatMap { segment ->
+                val start = maxOf(segment.startUs, fromUs)
+                val end = minOf(segment.endUs, toUs)
+                when {
+                    segment.sourceUri != sourceUri -> listOf(segment)
+                    start < end -> listOf(validSegment(sourceUri, start, end))
+                    else -> emptyList()
+                }
+            }
+        require(result.isNotEmpty()) { "Nothing left to keep" }
+        return if (result == segments) this else Edit(result, sources)
+    }
+
+    /** What remains of [segment] after removing `[fromUs, toUs)`: zero, one or two pieces. */
+    private fun cut(
+        segment: Segment,
+        fromUs: Long,
+        toUs: Long,
+    ): List<Segment> {
+        if (toUs <= segment.startUs || fromUs >= segment.endUs) return listOf(segment)
+        return listOfNotNull(
+            if (fromUs > segment.startUs) segment.copy(endUs = fromUs) else null,
+            if (toUs < segment.endUs) validSegment(segment.sourceUri, toUs, segment.endUs) else null,
+        )
+    }
+
+    /** Appends all of [source]. Whether the streams can be joined is checked by the exporter, not here. */
+    fun append(source: Source): Edit = Edit(segments + wholeSource(source), sources + (source.uri to source))
 
     private fun replace(
         index: Int,
