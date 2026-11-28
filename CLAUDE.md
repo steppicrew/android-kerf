@@ -178,6 +178,19 @@ app/           Android app, package de.steppicrew.kerf (debug: de.steppicrew.ker
 
 MP4 test fixtures live in `core/mp4/src/test/resources` (FFmpeg commands in its README).
 
+## Release and secrets
+- `.env` (gitignored, template `.env.sample`) holds the upload keystore path/alias/password and
+  the Play service account path. Both files live in `~/.android-keys/`, never in the repo.
+  Never print or commit their contents; pass passwords to tools via env vars
+  (`keytool -storepass:env`), never argv.
+- `./scripts/check-keystore.sh` before a release: without a keystore the release build silently
+  falls back to debug signing (so fresh clones build), which Play rejects.
+- `./gw bundleRelease` builds the signed AAB; `./gw publishReleaseBundle` uploads it with
+  gradle-play-publisher to the **internal** track (`-Pplay.track=…` to change).
+  `versionCode` must increase for every upload.
+- The repo is public: commit as `steppicrew <kerf@steppicrew.de>` (set repo-locally), never with
+  a real name, personal email or absolute `/home/...` paths.
+
 ## Testing
 - Unit tests for the keyframe parser, edit model and segment math
 - Instrumented tests for export with sample files in `androidTest/assets`
