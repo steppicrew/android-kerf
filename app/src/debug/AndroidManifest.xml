@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug build installs beside the release one (.debug suffix); make it unmistakable on the home screen.
+     A debug strings.xml would not work: main's values-de/app_name would win on a German phone. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:label="[D] Kerf"
+        tools:replace="android:label">
+        <activity
+            android:name=".MainActivity"
+            android:label="[D] Kerf"
+            tools:replace="android:label" />
+    </application>
+</manifest>
