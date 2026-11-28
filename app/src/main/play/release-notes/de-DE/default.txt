@@ -1,0 +1,1 @@
+Erste interne Testversion: Öffnen, Vorschau mit Keyframe-Zeitleiste, Bildschritte, Behalten/Entfernen mit Rückgängig, Ergebnisvorschau und verlustfreier Export nach Movies/Kerf.

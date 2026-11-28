@@ -8,19 +8,25 @@ import de.steppicrew.kerf.edit.Edit
 import de.steppicrew.kerf.export.ExportViewModel
 import de.steppicrew.kerf.ui.EditorState
 import de.steppicrew.kerf.ui.EditorViewModel
+import de.steppicrew.kerf.ui.Mark
+import de.steppicrew.kerf.ui.ViewMode
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
  * Debug builds only (the release twin does nothing): test hooks driven by `am start`, since input
- * cannot be injected on the test phone.
+ * cannot be injected on the test phone. Add extras to the VIEW intent that opens a video:
  *
  *     adb shell am start -a android.intent.action.VIEW -t video/mp4 -d <content uri> \
  *       --grant-read-uri-permission -n de.steppicrew.kerf.debug/de.steppicrew.kerf.MainActivity \
- *       --es kerf.debug.keep 2000000:9000000,30000000:40000000
+ *       --es kerf.debug.remove 2000000:5000000 --es kerf.debug.marks 9000000:12000000
  *
- * keeps those source ranges (µs; starts snapped back to keyframes) and exports the result.
+ * - `kerf.debug.remove a:b,…`  removes those source ranges (µs) through the Remove button's path
+ * - `kerf.debug.marks a:b`     sets the selection marks, either may be empty (`:b`)
+ * - `kerf.debug.position us`   moves the playhead
+ * - `kerf.debug.mode result`   switches to the result preview
+ * - `kerf.debug.keep a:b,…`    keeps those ranges (starts snapped back to keyframes) and exports
  */
 object DebugIntents {
     fun handle(
@@ -29,19 +35,56 @@ object DebugIntents {
         editor: EditorViewModel,
         export: ExportViewModel,
     ) {
-        val keep = intent.getStringExtra("kerf.debug.keep") ?: return
+        val extras = intent.extras ?: return
+        if (extras.keySet().none { it.startsWith("kerf.debug.") }) return
         activity.lifecycleScope.launch {
-            val ready = editor.state.filterIsInstance<EditorState.Ready>().first()
-            val source = ready.source
-            val ranges =
-                keep.split(',').map { range ->
-                    val (from, to) = range.split(':').map { it.trim().toLong() }
-                    (source.keyframes.floor(from) ?: source.keyframes.first) to minOf(to, source.durationUs)
+            editor.state.filterIsInstance<EditorState.Ready>().first()
+            intent.getStringExtra("kerf.debug.remove")?.let { ranges ->
+                ranges(ranges).forEach { (from, to) ->
+                    from?.let { mark(editor, Mark.IN, it) }
+                    to?.let { mark(editor, Mark.OUT, it) }
+                    editor.remove()
                 }
-            var edit = Edit.of(source).keepRange(source.uri, ranges.first().first, ranges.last().second)
-            ranges.zipWithNext().forEach { (a, b) -> edit = edit.removeRange(source.uri, a.second, b.first) }
-            Log.i("Kerf", "debug export of ${edit.segments}")
-            export.export(edit)
+            }
+            intent.getStringExtra("kerf.debug.marks")?.let { marks ->
+                val (from, to) = ranges(marks).single()
+                from?.let { mark(editor, Mark.IN, it) }
+                to?.let { mark(editor, Mark.OUT, it) }
+            }
+            intent.getStringExtra("kerf.debug.position")?.let { editor.seekTo(it.toLong()) }
+            if (intent.getStringExtra("kerf.debug.mode") == "result") editor.setMode(ViewMode.RESULT)
+            intent.getStringExtra("kerf.debug.keep")?.let { keepAndExport(editor, export, it) }
         }
+    }
+
+    private fun mark(
+        editor: EditorViewModel,
+        mark: Mark,
+        us: Long,
+    ) {
+        editor.seekTo(us)
+        editor.mark(mark)
+    }
+
+    private fun ranges(text: String): List<Pair<Long?, Long?>> =
+        text.split(',').map { range ->
+            val (from, to) = range.split(':').map { it.trim().toLongOrNull() }
+            from to to
+        }
+
+    private fun keepAndExport(
+        editor: EditorViewModel,
+        export: ExportViewModel,
+        keep: String,
+    ) {
+        val source = (editor.state.value as EditorState.Ready).source
+        val ranges =
+            ranges(keep).map { (from, to) ->
+                (source.keyframes.floor(from ?: 0) ?: source.keyframes.first) to minOf(to ?: source.durationUs, source.durationUs)
+            }
+        var edit = Edit.of(source).keepRange(source.uri, ranges.first().first, ranges.last().second)
+        ranges.zipWithNext().forEach { (a, b) -> edit = edit.removeRange(source.uri, a.second, b.first) }
+        Log.i("Kerf", "debug export of ${edit.segments}")
+        export.export(edit)
     }
 }

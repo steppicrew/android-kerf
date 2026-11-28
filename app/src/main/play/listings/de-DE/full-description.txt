@@ -1,0 +1,21 @@
+Kerf schneidet Videos, ohne sie neu zu kodieren. Die Teile, die du behältst, werden Bit für Bit aus dem Original kopiert – ohne jeden Qualitätsverlust, und das Speichern dauert Sekunden statt Minuten.
+
+WAS DU TUN KANNST
+• Ein Video über die Dateiauswahl öffnen oder es aus der Galerie mit Kerf teilen
+• Flüssig durchs Video scrollen und Bild für Bild oder Keyframe für Keyframe springen
+• Jeden Keyframe auf der Zeitleiste sehen – die Stellen, an denen ein verlustfreier Schnitt beginnen kann
+• Einen Teil markieren und nur ihn behalten oder ihn entfernen; beliebig viele Teile entfernen
+• Jeden Schritt rückgängig machen und wiederholen
+• Das Ergebnis genau so ansehen, wie es gespeichert wird
+• Den Schnitt als neues Video in Movies/Kerf speichern – das Original bleibt unverändert
+
+VERLUSTFREI – UND EHRLICH DABEI
+Ein verlustfreier Schnitt kann nur an einem Keyframe beginnen. Kerf zeigt dir, wo diese liegen, und schneidet nie etwas weg, das du behalten wolltest: Muss ein Schnitt zu einem Keyframe rücken, behält Kerf lieber etwas mehr als weniger. Das Ende eines Schnitts kann auf jedem Bild liegen.
+
+BEHÄLT, WAS ZÄHLT
+Das neue Video behält die Codec-Einstellungen, HDR-Informationen, die Drehung und Metadaten des Originals wie Aufnahmedatum und -ort.
+
+PRIVAT VON GRUND AUF
+Kerf hat überhaupt keine Internet-Berechtigung. Deine Videos verlassen nie dein Gerät, es gibt keine Werbung, kein Tracking und kein Konto. Kerf fragt nach keinem Zugriff auf deine Mediathek: Es liest nur die Videos, die du auswählst.
+
+Kerf verarbeitet MP4-Videos, auch H.264- und HEVC-Aufnahmen von Smartphones.

@@ -1,0 +1,1 @@
+Cut videos in seconds without re-encoding: no quality loss, offline, no ads.

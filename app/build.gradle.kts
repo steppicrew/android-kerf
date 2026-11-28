@@ -1,3 +1,4 @@
+import com.github.triplet.gradle.androidpublisher.ReleaseStatus
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
@@ -42,6 +43,10 @@ play {
     defaultToAppBundles.set(true)
     // Internal unless overridden (-Pplay.track=production), so a bare publish never goes public.
     track.set(providers.gradleProperty("play.track").orElse("internal"))
+    // A Play app that was never published only takes drafts: -Pplay.releaseStatus=draft.
+    releaseStatus.set(
+        providers.gradleProperty("play.releaseStatus").map { ReleaseStatus.valueOf(it.uppercase()) }.orElse(ReleaseStatus.COMPLETED),
+    )
 }
 
 android {

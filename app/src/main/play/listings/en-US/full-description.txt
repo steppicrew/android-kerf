@@ -1,0 +1,21 @@
+Kerf cuts videos without re-encoding them. The parts you keep are copied bit for bit from the original, so there is no quality loss, and saving takes seconds instead of minutes.
+
+WHAT YOU CAN DO
+• Open a video from the file picker, or share it to Kerf from your gallery
+• Scrub smoothly through it and step frame by frame or keyframe by keyframe
+• See every keyframe on the timeline – the points where a lossless cut can start
+• Mark a part and keep only it, or remove it; remove as many parts as you like
+• Undo and redo every step
+• Preview the result exactly as it will be saved
+• Save the cut as a new video in Movies/Kerf – the original stays untouched
+
+LOSSLESS, AND HONEST ABOUT IT
+A lossless cut can only start at a keyframe. Kerf shows you where those are and never cuts away anything you selected to keep: when a cut has to move to a keyframe, Kerf keeps a little more rather than less. The end of a cut can be at any frame.
+
+KEEPS WHAT MATTERS
+The new video keeps the original's codec settings, HDR information, rotation and metadata such as the recording date and location.
+
+PRIVATE BY DESIGN
+Kerf has no internet permission at all. Your videos never leave your device, and there are no ads, no tracking and no account. Kerf asks for no access to your photo library: it reads only the videos you choose.
+
+Kerf works with MP4 videos, including H.264 and HEVC recordings from phones.
