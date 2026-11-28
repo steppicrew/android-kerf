@@ -52,7 +52,24 @@ internal data class TestTrack(
     val stss: List<Int>? = null,
     /** (duration in movie timescale, media time) entries, or null for no `edts`. */
     val elst: List<Pair<Long, Long>>? = null,
+    /** Per-sample sizes; null: 100 bytes each. */
+    val sizes: List<Int>? = null,
+    /** `stsc` as (first chunk, samples per chunk); null: one chunk with all samples. */
+    val stsc: List<Pair<Int, Int>>? = null,
+    /** Chunk offsets; null: one chunk at 1000. */
+    val chunkOffsets: List<Long>? = null,
+    /** Write `co64` instead of `stco`. */
+    val co64: Boolean = false,
 )
+
+internal val TestTrack.sampleCount: Int get() = stts.sumOf { it.first }
+
+/** Opaque sample description: a remux copies it byte for byte. */
+internal val testStsd: ByteArray =
+    fullBox("stsd", 0) {
+        writeInt(1)
+        write(box("avc1", ByteArray(8) { it.toByte() }))
+    }
 
 internal fun trak(t: TestTrack): ByteArray {
     val tkhd =
@@ -105,7 +122,33 @@ private fun stbl(t: TestTrack): ByteArray {
                 }
             },
         )
-    return box("stbl", *tables.toTypedArray())
+    return box("stbl", *(tables + layoutBoxes(t)).toTypedArray())
+}
+
+private fun layoutBoxes(t: TestTrack): List<ByteArray> {
+    val sizes = t.sizes ?: List(t.sampleCount) { 100 }
+    val stsc = t.stsc ?: listOf(1 to t.sampleCount)
+    val offsets = t.chunkOffsets ?: listOf(1000L)
+    return listOf(
+        testStsd,
+        fullBox("stsz", 0) {
+            writeInt(0)
+            writeInt(sizes.size)
+            sizes.forEach { writeInt(it) }
+        },
+        fullBox("stsc", 0) {
+            writeInt(stsc.size)
+            stsc.forEach { (first, count) ->
+                writeInt(first)
+                writeInt(count)
+                writeInt(1)
+            }
+        },
+        fullBox(if (t.co64) "co64" else "stco", 0) {
+            writeInt(offsets.size)
+            offsets.forEach { if (t.co64) writeLong(it) else writeInt(it.toInt()) }
+        },
+    )
 }
 
 private fun mdia(t: TestTrack): ByteArray {
@@ -125,7 +168,12 @@ private fun mdia(t: TestTrack): ByteArray {
             repeat(3) { writeInt(0) }
             writeByte(0)
         },
-        box("minf", stbl(t)),
+        box(
+            "minf",
+            if (t.handler == "soun") fullBox("smhd", 0) { writeInt(0) } else fullBox("vmhd", 0) { writeLong(0) },
+            box("dinf", fullBox("dref", 0) { writeInt(0) }),
+            stbl(t),
+        ),
     )
 }
 

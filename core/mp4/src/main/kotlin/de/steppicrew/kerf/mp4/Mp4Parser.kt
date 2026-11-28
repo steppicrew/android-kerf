@@ -22,16 +22,40 @@ data class EditListEntry(
     val mediaTime: Long,
 )
 
-/** The timing parts of a track's `stbl`. */
+/** A track's `stbl`: timing, sync samples and where each sample's bytes are. */
 class SampleTable(
     val timeToSample: RunTable,
     /** `ctts` composition offsets, or `null` if decode order equals presentation order. */
     val compositionOffsets: RunTable?,
     /** 1-based sync sample numbers from `stss`, or `null` if every sample is a sync sample. */
     val syncSamples: IntArray?,
+    val layout: SampleLayout,
 ) {
     val sampleCount: Int get() = timeToSample.sampleCount.toInt()
 }
+
+/** Where each sample's bytes are in the file, from `stsz`, `stsc` and `stco`/`co64`. */
+class SampleLayout(
+    val sizes: IntArray,
+    val offsets: LongArray,
+)
+
+/**
+ * Boxes a remux copies unchanged (whole boxes, header included): they carry what Kerf must not
+ * lose, e.g. the codec configuration and HDR metadata in `stsd`, the rotation matrix and creation
+ * time in `tkhd`, and the track's own metadata.
+ */
+class TrackBoxes(
+    val tkhd: ByteArray,
+    val mdhd: ByteArray,
+    val hdlr: ByteArray,
+    /** `vmhd`, `smhd` or another media header from `minf`. */
+    val mediaHeader: ByteArray,
+    val dinf: ByteArray,
+    val stsd: ByteArray,
+    /** Other `trak` children, e.g. `udta` and `meta`; not `edts` (rebuilt) or `tref` (may point at dropped tracks). */
+    val extras: List<ByteArray>,
+)
 
 class Mp4Track(
     val trackId: Int,
@@ -41,6 +65,7 @@ class Mp4Track(
     val durationUs: Long,
     val samples: SampleTable,
     val editList: EditList,
+    val boxes: TrackBoxes,
 ) {
     val isVideo: Boolean get() = handler == "vide"
     val isAudio: Boolean get() = handler == "soun"
@@ -51,6 +76,13 @@ class Mp4Movie(
     val timescale: Long,
     val durationUs: Long,
     val tracks: List<Mp4Track>,
+    /** The source's `ftyp` and `mvhd` boxes, for a remux to start from. */
+    val ftyp: ByteArray,
+    val mvhd: ByteArray,
+    /** Movie-level metadata a remux keeps: `moov` children like `udta` and `meta` (location, camera, …). */
+    val moovExtras: List<ByteArray>,
+    /** Top-level boxes besides `ftyp`, `moov`, `mdat` and padding, e.g. an XMP `uuid` or a `meta`. */
+    val fileExtras: List<ByteArray>,
 ) {
     val videoTrack: Mp4Track? get() = tracks.firstOrNull { it.isVideo }
 }
@@ -60,15 +92,28 @@ class Mp4Movie(
  * so the cost does not depend on the size of the media data.
  */
 object Mp4Parser {
+    private val MOOV_REBUILT = setOf("mvhd", "trak", "mvex")
+    private val FILE_REBUILT = setOf("ftyp", "moov", "mdat", "free", "skip", "wide")
+    private val TRAK_REBUILT = setOf("tkhd", "edts", "mdia", "tref")
+
     fun parse(source: SeekableSource): Mp4Movie {
         val top = source.boxes(0, source.size)
         if (top.find("moof") != null) throw Mp4FormatException("Fragmented MP4 is not supported")
         val moov = source.children(top.require("moov"))
         if (moov.find("mvex") != null) throw Mp4FormatException("Fragmented MP4 is not supported")
 
-        val (movieTimescale, movieDuration) = source.body(moov.require("mvhd")).timescaleAndDuration()
+        val mvhd = moov.require("mvhd")
+        val (movieTimescale, movieDuration) = source.body(mvhd).timescaleAndDuration()
         val tracks = moov.filter { it.type == "trak" }.map { parseTrack(source, it, movieTimescale) }
-        return Mp4Movie(movieTimescale, ticksToUs(movieDuration, movieTimescale), tracks)
+        return Mp4Movie(
+            timescale = movieTimescale,
+            durationUs = ticksToUs(movieDuration, movieTimescale),
+            tracks = tracks,
+            ftyp = top.find("ftyp")?.let { source.whole(it) } ?: ByteArray(0),
+            mvhd = source.whole(mvhd),
+            moovExtras = moov.filter { it.type !in MOOV_REBUILT }.map { source.whole(it) },
+            fileExtras = top.filter { it.type !in FILE_REBUILT }.map { source.whole(it) },
+        )
     }
 
     private fun parseTrack(
@@ -77,7 +122,8 @@ object Mp4Parser {
         movieTimescale: Long,
     ): Mp4Track {
         val trakChildren = source.children(trak)
-        val trackId = source.body(trakChildren.require("tkhd")).trackId()
+        val tkhd = trakChildren.require("tkhd")
+        val trackId = source.body(tkhd).trackId()
         val editList =
             trakChildren
                 .find("edts")
@@ -89,7 +135,10 @@ object Mp4Parser {
         val mdia = source.children(trakChildren.require("mdia"))
         val (timescale, duration) = source.body(mdia.require("mdhd")).timescaleAndDuration()
         val handler = source.body(mdia.require("hdlr")).handlerType()
-        val stbl = source.children(source.children(mdia.require("minf")).require("stbl"))
+        val minf = source.children(mdia.require("minf"))
+        val stbl = source.children(minf.require("stbl"))
+        val timeToSample = source.body(stbl.require("stts")).runTable(signed = false)
+        val sampleCount = timeToSample.sampleCount.toInt()
 
         return Mp4Track(
             trackId = trackId,
@@ -98,12 +147,51 @@ object Mp4Parser {
             durationUs = ticksToUs(duration, timescale),
             samples =
                 SampleTable(
-                    timeToSample = source.body(stbl.require("stts")).runTable(signed = false),
+                    timeToSample = timeToSample,
                     compositionOffsets = stbl.find("ctts")?.let { source.body(it).runTable(signed = true) },
                     syncSamples = stbl.find("stss")?.let { source.body(it).syncSamples() },
+                    layout = sampleLayout(source, stbl, sampleCount),
                 ),
             editList = editList,
+            boxes =
+                TrackBoxes(
+                    tkhd = source.whole(tkhd),
+                    mdhd = source.whole(mdia.require("mdhd")),
+                    hdlr = source.whole(mdia.require("hdlr")),
+                    mediaHeader = source.whole(minf.firstOrNull { it.type.endsWith("mhd") } ?: minf.require("vmhd")),
+                    dinf = source.whole(minf.require("dinf")),
+                    stsd = source.whole(stbl.require("stsd")),
+                    extras = trakChildren.filter { it.type !in TRAK_REBUILT }.map { source.whole(it) },
+                ),
         )
+    }
+
+    private fun sampleLayout(
+        source: SeekableSource,
+        stbl: List<Box>,
+        sampleCount: Int,
+    ): SampleLayout {
+        val stsz = stbl.find("stsz")
+        mp4Require(stsz != null) { "No stsz (stz2 is not supported)" }
+        val sizes = source.body(stsz!!).sampleSizes()
+        mp4Require(sizes.size == sampleCount) { "stsz has ${sizes.size} samples, stts $sampleCount" }
+        val chunkOffsets =
+            stbl.find("co64")?.let { source.body(it).chunkOffsets(wide = true) }
+                ?: source.body(stbl.require("stco")).chunkOffsets(wide = false)
+        val samplesPerChunk = source.body(stbl.require("stsc")).samplesPerChunk(chunkOffsets.size)
+        val offsets = LongArray(sampleCount)
+        var sample = 0
+        for (chunk in chunkOffsets.indices) {
+            var offset = chunkOffsets[chunk]
+            repeat(samplesPerChunk[chunk]) {
+                mp4Require(sample < sampleCount) { "stsc describes more samples than stsz" }
+                offsets[sample] = offset
+                offset += sizes[sample]
+                sample++
+            }
+        }
+        mp4Require(sample == sampleCount) { "stsc describes $sample samples, stsz $sampleCount" }
+        return SampleLayout(sizes, offsets)
     }
 }
 
@@ -172,4 +260,35 @@ private fun ByteBuffer.editList(): List<EditListEntry> {
         int // media_rate
         entry
     }
+}
+
+private fun ByteBuffer.sampleSizes(): IntArray {
+    fullBoxVersion()
+    val uniformSize = int
+    val count = int
+    return if (uniformSize != 0) IntArray(count) { uniformSize } else IntArray(count) { int }
+}
+
+private fun ByteBuffer.chunkOffsets(wide: Boolean): LongArray {
+    fullBoxVersion()
+    return LongArray(int) { if (wide) long else uint32() }
+}
+
+/** Expands `stsc` runs to a sample count per chunk. */
+private fun ByteBuffer.samplesPerChunk(chunkCount: Int): IntArray {
+    fullBoxVersion()
+    val entries = int
+    val firstChunks = IntArray(entries)
+    val counts = IntArray(entries)
+    for (i in 0 until entries) {
+        firstChunks[i] = int
+        counts[i] = int
+        int // sample_description_index; a remux keeps one stsd, which it requires to have one entry
+    }
+    val result = IntArray(chunkCount)
+    for (i in 0 until entries) {
+        val until = if (i + 1 < entries) firstChunks[i + 1] - 1 else chunkCount
+        for (chunk in firstChunks[i] - 1 until until.coerceAtMost(chunkCount)) result[chunk] = counts[i]
+    }
+    return result
 }

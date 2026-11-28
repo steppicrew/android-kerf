@@ -28,6 +28,13 @@ class RealFileTest {
         // 25 fps for 4 s: 100 frames, 40 ms apart, starting at 0 after the edit list.
         assertArrayEquals(LongArray(100) { it * 40_000L }, video.frameTimesUs())
         assertEquals(listOf("vide", "soun"), movie.tracks.map { it.handler })
+        // Every sample lies inside the file, after the moov/ftyp of a faststart-less FFmpeg file.
+        val file = File(requireNotNull(javaClass.classLoader.getResource("h264_bframes_aac.mp4")).toURI())
+        for (track in movie.tracks) {
+            for (i in 0 until track.sampleCount) {
+                assert(track.samples.layout.offsets[i] + track.samples.layout.sizes[i] <= file.length())
+            }
+        }
     }
 
     @Test

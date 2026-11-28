@@ -6,6 +6,14 @@ class Mp4FormatException(
     message: String,
 ) : Exception(message)
 
+/** Like `require`, for malformed or unsupported files. */
+internal inline fun mp4Require(
+    value: Boolean,
+    lazyMessage: () -> String,
+) {
+    if (!value) throw Mp4FormatException(lazyMessage())
+}
+
 /** An ISO BMFF box header. [end] is exclusive; the body is `[bodyStart, end)`. */
 internal data class Box(
     val type: String,
@@ -62,6 +70,13 @@ internal fun SeekableSource.body(box: Box): ByteBuffer {
         throw Mp4FormatException("Box '${box.type}' too large to read: ${box.bodySize} bytes")
     }
     return read(box.bodyStart, box.bodySize.toInt())
+}
+
+/** A whole box, header included, for boxes copied unchanged into a remux. */
+internal fun SeekableSource.whole(box: Box): ByteArray {
+    val size = box.end - box.start
+    if (size > MAX_TABLE_BYTES) throw Mp4FormatException("Box '${box.type}' too large to copy: $size bytes")
+    return ByteArray(size.toInt()).also { read(box.start, size.toInt()).get(it) }
 }
 
 private const val FULL_BOX_FLAG_BITS = 24

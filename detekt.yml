@@ -12,6 +12,8 @@ style:
 complexity:
   LongParameterList:
     ignoreAnnotated: ['Composable']
+    # MP4 models mirror their boxes field by field; grouping them further only hides the format.
+    constructorThreshold: 10
   TooManyFunctions:
     # A screen ViewModel has one function per UI action; 11 would force splitting it artificially.
     # Private helpers are implementation detail, not API surface.
