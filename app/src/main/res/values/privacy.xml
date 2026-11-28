@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The privacy policy. scripts/privacy-page.py builds the public page (GitHub Pages, linked from
+  Play) and PRIVACY.md from these strings, one page per language. Every sentence is a claim
+  about what the app does: change the text in the same commit as the behaviour it describes.
+-->
+<resources>
+    <string name="privacy_title">Privacy policy</string>
+    <string name="privacy_summary">Kerf is a video cutter that works entirely on your device. Your videos are never uploaded, and Kerf collects no data about you.</string>
+    <string name="privacy_updated">Last updated: %1$s</string>
+    <string name="privacy_language">Language</string>
+
+    <string name="privacy_no_network_title">Your videos never leave your device</string>
+    <string name="privacy_no_network_body">The app has no internet permission at all. This is not just a promise: Android itself prevents the app from making any network connection. There is no server that could receive your videos, and no analytics, tracking, crash reporting or advertising code of any kind. Opening, previewing and cutting a video all happen on your device.</string>
+
+    <string name="privacy_access_title">Only the videos you choose</string>
+    <string name="privacy_access_body">Kerf asks for no permission to your photos or videos. It can read only a video that you pick in Android\'s file picker, share with Kerf, or open with Kerf from another app. It never browses your library on its own.</string>
+
+    <string name="privacy_storage_title">Nothing is stored about you</string>
+    <string name="privacy_storage_body">Kerf keeps no record of the videos you open or how you edit them: an edit exists only while the app is open. Android backup to the cloud is turned off for the app, so nothing is copied to an online backup.</string>
+
+    <string name="privacy_sharing_title">No sharing</string>
+    <string name="privacy_sharing_body">Your videos and your use of the app are never shared with anyone, including the developer. The app contains no third-party code that receives them.</string>
+
+    <string name="privacy_changes_title">Changes</string>
+    <string name="privacy_changes_body">If the app ever handles your data differently, for example when it lets you buy Kerf Pro through Google Play, this page will say so first, with a new date.</string>
+
+    <string name="privacy_contact_title">Source and contact</string>
+    <string name="privacy_contact_body">The source code is public, so every claim on this page can be checked. Questions can be asked at github.com/steppicrew/android-kerf/issues.</string>
+</resources>

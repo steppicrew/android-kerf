@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German privacy policy; see values/privacy.xml. -->
+<resources>
+    <string name="privacy_title">Datenschutzerklärung</string>
+    <string name="privacy_summary">Kerf ist ein Videoschnitt-Programm, das vollständig auf deinem Gerät arbeitet. Deine Videos werden nie hochgeladen, und Kerf erhebt keine Daten über dich.</string>
+    <string name="privacy_updated">Zuletzt geändert: %1$s</string>
+    <string name="privacy_language">Sprache</string>
+
+    <string name="privacy_no_network_title">Deine Videos verlassen nie dein Gerät</string>
+    <string name="privacy_no_network_body">Die App hat überhaupt keine Internet-Berechtigung. Das ist nicht nur ein Versprechen: Android selbst verhindert, dass die App eine Netzwerkverbindung aufbaut. Es gibt keinen Server, der deine Videos empfangen könnte, und keinerlei Code für Analyse, Tracking, Absturzberichte oder Werbung. Öffnen, Vorschau und Schneiden eines Videos geschehen auf deinem Gerät.</string>
+
+    <string name="privacy_access_title">Nur die Videos, die du auswählst</string>
+    <string name="privacy_access_body">Kerf fragt nach keiner Berechtigung für deine Fotos oder Videos. Es kann nur ein Video lesen, das du in der Dateiauswahl von Android auswählst, mit Kerf teilst oder aus einer anderen App mit Kerf öffnest. Es durchsucht deine Mediathek nie von sich aus.</string>
+
+    <string name="privacy_storage_title">Über dich wird nichts gespeichert</string>
+    <string name="privacy_storage_body">Kerf merkt sich weder, welche Videos du öffnest, noch wie du sie bearbeitest: Ein Schnitt besteht nur, solange die App geöffnet ist. Die Android-Sicherung in die Cloud ist für die App abgeschaltet, es landet also nichts in einer Online-Sicherung.</string>
+
+    <string name="privacy_sharing_title">Keine Weitergabe</string>
+    <string name="privacy_sharing_body">Deine Videos und deine Nutzung der App werden an niemanden weitergegeben, auch nicht an den Entwickler. Die App enthält keinen Fremdcode, der sie empfängt.</string>
+
+    <string name="privacy_changes_title">Änderungen</string>
+    <string name="privacy_changes_body">Falls die App jemals anders mit deinen Daten umgeht, etwa wenn du Kerf Pro über Google Play kaufen kannst, steht das zuerst hier, mit neuem Datum.</string>
+
+    <string name="privacy_contact_title">Quellcode und Kontakt</string>
+    <string name="privacy_contact_body">Der Quellcode ist öffentlich, jede Aussage auf dieser Seite lässt sich also prüfen. Fragen kannst du unter github.com/steppicrew/android-kerf/issues stellen.</string>
+</resources>

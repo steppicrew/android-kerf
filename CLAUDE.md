@@ -73,6 +73,19 @@ cap (e.g. 3 exports per day) as a trial. Decide after first user feedback.
 - Debug builds: a developer toggle to fake Pro; Play license testers for real purchase tests
 - Note: Google keeps 15% of the first $1M/year (Play service fee)
 
+## Privacy policy
+
+Public page (linked from Play): https://steppicrew.github.io/android-kerf/
+- Only source: `app/src/main/res/values*/privacy.xml` (English, German). `scripts/privacy-page.py`
+  builds `index.html` / `index.de.html`; `.github/workflows/pages.yml` publishes them on every push
+  to `main` that touches them. `PRIVACY.md` is generated: `./scripts/privacy-page.py --markdown PRIVACY.md`.
+  **Never redirect** on the page: Play rejects a policy URL that doesn't land on the text.
+- Every sentence is a claim about the shipped build – **change the text in the same commit as
+  the behaviour.** It currently promises: no `INTERNET` permission (Media3 adds only
+  `ACCESS_NETWORK_STATE`), no analytics/crash reporting/ads, no media permission (videos only
+  via picker/share/open-with), nothing persisted, `allowBackup="false"`.
+- Export (saving files) and Play Billing (Kerf Pro) each need a policy update when they land.
+
 ## UX principles
 - One main screen: preview on top, zoomable timeline below, actions: **Keep / Remove / Export**
 - Everything else goes in an overflow menu
