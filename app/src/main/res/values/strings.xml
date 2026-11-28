@@ -6,12 +6,19 @@
     <string name="error_unsupported">This video can\'t be opened. Kerf supports MP4 and MOV files that aren\'t fragmented.</string>
     <string name="error_unreadable">The file couldn\'t be read.</string>
     <string name="position" translatable="false">%1$s / %2$s</string>
-    <plurals name="keyframe_count">
-        <item quantity="one">%d keyframe</item>
-        <item quantity="other">%d keyframes</item>
-    </plurals>
     <string name="previous_keyframe">Previous keyframe</string>
     <string name="next_keyframe">Next keyframe</string>
     <string name="play">Play</string>
     <string name="pause">Pause</string>
+    <string name="result_duration">Result: %1$s</string>
+    <string name="mark_in">In</string>
+    <string name="mark_out">Out</string>
+    <string name="keep">Keep</string>
+    <string name="remove">Remove</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="select_range_first">Set In and Out at the playhead first.</string>
+    <string name="cut_unchanged">That part is already removed – nothing changed.</string>
+    <string name="cut_no_keyframe">The selection contains no keyframe where the video could continue. Make it longer.</string>
+    <string name="cut_nothing_left">Nothing would be left of the video.</string>
 </resources>

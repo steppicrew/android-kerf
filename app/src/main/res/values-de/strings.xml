@@ -4,12 +4,19 @@
     <string name="open_other_video">Anderes Video öffnen</string>
     <string name="error_unsupported">Dieses Video kann nicht geöffnet werden. Kerf unterstützt MP4- und MOV-Dateien, die nicht fragmentiert sind.</string>
     <string name="error_unreadable">Die Datei konnte nicht gelesen werden.</string>
-    <plurals name="keyframe_count">
-        <item quantity="one">%d Keyframe</item>
-        <item quantity="other">%d Keyframes</item>
-    </plurals>
     <string name="previous_keyframe">Vorheriger Keyframe</string>
     <string name="next_keyframe">Nächster Keyframe</string>
     <string name="play">Abspielen</string>
     <string name="pause">Pause</string>
+    <string name="result_duration">Ergebnis: %1$s</string>
+    <string name="mark_in">Anfang</string>
+    <string name="mark_out">Ende</string>
+    <string name="keep">Behalten</string>
+    <string name="remove">Entfernen</string>
+    <string name="undo">Rückgängig</string>
+    <string name="redo">Wiederholen</string>
+    <string name="select_range_first">Setze zuerst Anfang und Ende an der Abspielposition.</string>
+    <string name="cut_unchanged">Dieser Teil ist schon entfernt – nichts geändert.</string>
+    <string name="cut_no_keyframe">In der Auswahl liegt kein Keyframe, an dem das Video weitergehen könnte. Wähle mehr aus.</string>
+    <string name="cut_nothing_left">Vom Video würde nichts übrig bleiben.</string>
 </resources>

@@ -6,28 +6,35 @@ package de.steppicrew.kerf.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
@@ -89,6 +96,9 @@ private fun Editor(
             Timeline(
                 durationUs = source.durationUs,
                 keyframes = source.keyframes,
+                keptSegments = state.edit.segments.filter { it.sourceUri == source.uri },
+                markInUs = state.markInUs,
+                markOutUs = state.markOutUs,
                 positionUs = positionUs,
                 onScrub = viewModel::scrubTo,
                 onScrubEnd = viewModel::seekExact,
@@ -99,35 +109,91 @@ private fun Editor(
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Text(
-                    pluralStringResource(R.plurals.keyframe_count, source.keyframes.size, source.keyframes.size),
+                    stringResource(R.string.result_duration, formatUs(state.edit.durationUs)),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            Transport(viewModel)
+            EditActions(viewModel, state)
+            state.message?.let {
+                Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            }
+            Transport(viewModel, state)
         }
     }
 }
 
 @Composable
-private fun Transport(viewModel: EditorViewModel) {
-    val playPause = rememberPlayPauseButtonState(viewModel.preview.player)
-    val previousKeyframe = stringResource(R.string.previous_keyframe)
-    val nextKeyframe = stringResource(R.string.next_keyframe)
-    val playPauseLabel = stringResource(if (playPause.showPlay) R.string.play else R.string.pause)
+private fun EditActions(
+    viewModel: EditorViewModel,
+    state: EditorState.Ready,
+) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = viewModel::markIn, modifier = Modifier.weight(1f), contentPadding = ActionPadding) {
+            ActionLabel(R.string.mark_in)
+        }
+        OutlinedButton(onClick = viewModel::markOut, modifier = Modifier.weight(1f), contentPadding = ActionPadding) {
+            ActionLabel(R.string.mark_out)
+        }
+        val hasSelection = state.selection != null
+        FilledTonalButton(
+            onClick = viewModel::keep,
+            enabled = hasSelection,
+            modifier = Modifier.weight(1f),
+            contentPadding = ActionPadding,
+        ) {
+            ActionLabel(R.string.keep)
+        }
+        FilledTonalButton(
+            onClick = viewModel::remove,
+            enabled = hasSelection,
+            modifier = Modifier.weight(1f),
+            contentPadding = ActionPadding,
+        ) {
+            ActionLabel(R.string.remove)
+        }
+    }
+}
 
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-        FilledTonalButton(
-            onClick = { viewModel.stepKeyframe(-1) },
-            modifier = Modifier.semantics { contentDescription = previousKeyframe },
-        ) { Text("⇤") }
-        Button(
-            onClick = playPause::onClick,
-            enabled = playPause.isEnabled,
-            modifier = Modifier.semantics { contentDescription = playPauseLabel },
-        ) { Text(if (playPause.showPlay) "▶" else "⏸") }
-        FilledTonalButton(
-            onClick = { viewModel.stepKeyframe(1) },
-            modifier = Modifier.semantics { contentDescription = nextKeyframe },
-        ) { Text("⇥") }
+// Four buttons share a phone's width; the default 24 dp side padding wraps German labels mid-word.
+private val ActionPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+
+@Composable
+private fun ActionLabel(
+    @StringRes text: Int,
+) {
+    Text(stringResource(text), maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
+@Composable
+private fun Transport(
+    viewModel: EditorViewModel,
+    state: EditorState.Ready,
+) {
+    val playPause = rememberPlayPauseButtonState(viewModel.preview.player)
+
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = viewModel::undo, enabled = state.history.canUndo) {
+            Icon(painterResource(R.drawable.ic_undo), stringResource(R.string.undo))
+        }
+        FilledTonalIconButton(onClick = { viewModel.stepKeyframe(-1) }) {
+            Icon(painterResource(R.drawable.ic_previous_keyframe), stringResource(R.string.previous_keyframe))
+        }
+        FilledIconButton(onClick = playPause::onClick, enabled = playPause.isEnabled, modifier = Modifier.size(56.dp)) {
+            if (playPause.showPlay) {
+                Icon(painterResource(R.drawable.ic_play), stringResource(R.string.play))
+            } else {
+                Icon(painterResource(R.drawable.ic_pause), stringResource(R.string.pause))
+            }
+        }
+        FilledTonalIconButton(onClick = { viewModel.stepKeyframe(1) }) {
+            Icon(painterResource(R.drawable.ic_next_keyframe), stringResource(R.string.next_keyframe))
+        }
+        IconButton(onClick = viewModel::redo, enabled = state.history.canRedo) {
+            Icon(painterResource(R.drawable.ic_redo), stringResource(R.string.redo))
+        }
     }
 }

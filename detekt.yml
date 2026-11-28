@@ -12,3 +12,6 @@ style:
 complexity:
   LongParameterList:
     ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    # A screen ViewModel has one function per UI action; 11 would force splitting it artificially.
+    thresholdInClasses: 15
