@@ -25,4 +25,15 @@
     <string name="next_cut">Nächster Schnitt</string>
     <string name="previous_frame">Vorheriges Bild</string>
     <string name="next_frame">Nächstes Bild</string>
+    <string name="export">Exportieren</string>
+    <string name="export_running">Exportiere …</string>
+    <string name="export_done">Video gespeichert</string>
+    <string name="export_saved_to">Das geschnittene Video liegt in Movies/Kerf. Das Original bleibt unverändert.</string>
+    <string name="export_open">Öffnen</string>
+    <string name="export_failed">Export fehlgeschlagen</string>
+    <string name="export_error_unsupported">Kerf kann diese Datei noch nicht verlustfrei schneiden (sie ist ungewöhnlich aufgebaut).</string>
+    <string name="export_error_incompatible">Diese Videos lassen sich nicht verbinden: Ihre Datenströme unterscheiden sich.</string>
+    <string name="export_error_write">Das Video konnte nicht geschrieben werden. Ist der Speicher voll?</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="ok">OK</string>
 </resources>

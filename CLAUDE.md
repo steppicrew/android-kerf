@@ -83,8 +83,9 @@ Public page (linked from Play): https://steppicrew.github.io/android-kerf/
 - Every sentence is a claim about the shipped build – **change the text in the same commit as
   the behaviour.** It currently promises: no `INTERNET` permission (Media3 adds only
   `ACCESS_NETWORK_STATE`), no analytics/crash reporting/ads, no media permission (videos only
-  via picker/share/open-with), nothing persisted, `allowBackup="false"`.
-- Export (saving files) and Play Billing (Kerf Pro) each need a policy update when they land.
+  via picker/share/open-with), nothing persisted, `allowBackup="false"`, exports go to
+  Movies/Kerf with the original's metadata (incl. location) and never change the original.
+- Saving projects and Play Billing (Kerf Pro) each need a policy update when they land.
 
 ## UX principles
 - One main screen: preview on top, zoomable timeline below, actions: **Keep / Remove / Export**
@@ -95,7 +96,8 @@ Public page (linked from Play): https://steppicrew.github.io/android-kerf/
 ## Tech stack
 - Kotlin, Jetpack Compose (Material 3)
 - Media3 ExoPlayer for preview
-- `MediaExtractor` + `MediaMuxer` for stream-copy export
+- Own MP4 remuxer in `core:mp4` for stream-copy export (decided 2026-11-28 instead of
+  `MediaExtractor` + `MediaMuxer`, which cannot write edit lists or keep the source's metadata)
 - `MediaMetadataRetriever.getScaledFrameAtTime(..., OPTION_CLOSEST_SYNC, ...)` for thumbnails
 - Coroutines + Flow; ViewModel per screen
 - minSdk 29, targetSdk latest stable
@@ -116,7 +118,7 @@ app/           Android app, package de.steppicrew.kerf (debug: de.steppicrew.ker
 ```
 
 - `core:*` are plain Kotlin/JVM modules, so the compiler keeps Android out of them; `export`
-  needs `MediaMuxer`, so its pure parts (sample selection, timing) belong in a core module
+  needs Android only for file access and MediaStore; planning and writing live in `core:mp4`
 - `core:mp4` reads only box headers and `stbl` tables, never `mdat`; keyframe times are mapped
   through the edit list so they equal the player's timestamps
 - The edit model is the single source of truth; the player and export both derive from it
@@ -143,13 +145,22 @@ app/           Android app, package de.steppicrew.kerf (debug: de.steppicrew.ker
 - ExoPlayer playlist of `MediaItem`s with `ClippingConfiguration`, one per segment
 
 ### Export
-- Copy samples in **decode order**. With B-frames, cutting the end at a non-keyframe
-  can require samples beyond the cut point; hide extra frames using an MP4 edit list (`elst`)
-- Keep audio in sync: cut audio at the nearest audio frame boundary; account for
-  encoder priming / edit lists in the source
-- Concatenation only when codec, profile/level, resolution, codec config (SPS/PPS/VPS),
-  sample rate and channel count match; otherwise show a clear error
-- Write to a temp file, then move to MediaStore on success; delete on cancel or failure
+- `Remuxer.plan` picks samples, `Mp4Writer` writes ftyp + moov (faststart) + kept metadata + one
+  64-bit mdat, copying sample bytes with `transferTo`. Boxes are copied verbatim (stsd, tkhd,
+  mdhd, hdlr, udta/meta at every level, XMP uuid); only sample tables, edts and tref are rebuilt.
+- Copy samples in **decode order**. Each output track has a **single** edit list entry (the only
+  form Android's own player honours), so the last segment's end is exact (the elst hides extra
+  frames) while inner segment ends move to the next *clean* point (exact without B-frames, a few
+  frames later with them). A keyframe with a longer decode delay gets lowered ctts, never a gap.
+- Audio stays contiguous, cut at the frame nearest each boundary against the running total
+  (drift < half an audio frame). Timed-metadata tracks are re-timed; hint tracks are dropped.
+- Concatenation needs identical `stsd` bytes and timescales (`IncompatibleSourcesException`).
+  Sources with multi-part edit lists are rejected for now.
+- Written straight into a pending MediaStore entry (`IS_PENDING`, Movies/Kerf), deleted on cancel
+  or failure: no half-written file is ever visible, and no temp copy doubles the disk usage.
+- Debug builds: `--es kerf.debug.keep startUs:endUs,...` on the `am start` VIEW intent keeps those
+  ranges and exports (`src/debug/.../DebugIntents.kt`; the `src/release` twin is a no-op). Use it
+  to test exports on the phone, check with ffprobe, then delete the file from Movies/Kerf.
 
 ### Known edge cases to test
 - HEVC and HDR (HLG/HDR10) phone recordings

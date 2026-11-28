@@ -27,4 +27,16 @@
     <string name="next_cut">Next cut</string>
     <string name="previous_frame">Previous frame</string>
     <string name="next_frame">Next frame</string>
+    <string name="export">Export</string>
+    <string name="export_running">Exporting…</string>
+    <string name="export_percent" translatable="false">%1$d %%</string>
+    <string name="export_done">Video saved</string>
+    <string name="export_saved_to">The cut video is in Movies/Kerf. The original is unchanged.</string>
+    <string name="export_open">Open</string>
+    <string name="export_failed">Export failed</string>
+    <string name="export_error_unsupported">Kerf can\'t cut this file losslessly yet (it has an unusual structure).</string>
+    <string name="export_error_incompatible">These videos can\'t be joined: their streams differ.</string>
+    <string name="export_error_write">The video couldn\'t be written. Is the storage full?</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
 </resources>

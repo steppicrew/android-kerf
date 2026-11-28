@@ -8,23 +8,29 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.core.content.IntentCompat
+import de.steppicrew.kerf.export.ExportViewModel
 import de.steppicrew.kerf.ui.EditorViewModel
 import de.steppicrew.kerf.ui.KerfApp
 
 class MainActivity : ComponentActivity() {
     private val viewModel: EditorViewModel by viewModels()
+    private val exportViewModel: ExportViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // Only on a fresh start: after a configuration change the ViewModel already has the video.
-        if (savedInstanceState == null) intent.videoUri()?.let(viewModel::open)
-        setContent { KerfApp(viewModel) }
+        if (savedInstanceState == null) {
+            intent.videoUri()?.let(viewModel::open)
+            DebugIntents.handle(this, intent, viewModel, exportViewModel)
+        }
+        setContent { KerfApp(viewModel, exportViewModel) }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         intent.videoUri()?.let(viewModel::open)
+        DebugIntents.handle(this, intent, viewModel, exportViewModel)
     }
 
     private fun Intent.videoUri(): Uri? =

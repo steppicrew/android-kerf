@@ -18,6 +18,10 @@ Kerf asks for no permission to your photos or videos. It can read only a video t
 
 Kerf keeps no record of the videos you open or how you edit them: an edit exists only while the app is open. Android backup to the cloud is turned off for the app, so nothing is copied to an online backup.
 
+## Saving your cut
+
+When you export, Kerf saves the cut video as a new file in the Movies/Kerf folder on your device. It copies the original's metadata, such as the recording date and, if the original has one, the location, so the new file is described like the original. The original file is never changed.
+
 ## No sharing
 
 Your videos and your use of the app are never shared with anyone, including the developer. The app contains no third-party code that receives them.

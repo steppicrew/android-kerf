@@ -15,6 +15,9 @@
     <string name="privacy_storage_title">Über dich wird nichts gespeichert</string>
     <string name="privacy_storage_body">Kerf merkt sich weder, welche Videos du öffnest, noch wie du sie bearbeitest: Ein Schnitt besteht nur, solange die App geöffnet ist. Die Android-Sicherung in die Cloud ist für die App abgeschaltet, es landet also nichts in einer Online-Sicherung.</string>
 
+    <string name="privacy_export_title">Speichern deines Schnitts</string>
+    <string name="privacy_export_body">Beim Exportieren speichert Kerf das geschnittene Video als neue Datei im Ordner Movies/Kerf auf deinem Gerät. Es übernimmt die Metadaten des Originals, etwa das Aufnahmedatum und, falls das Original einen hat, den Aufnahmeort, damit die neue Datei wie das Original beschrieben ist. Die Originaldatei wird nie verändert.</string>
+
     <string name="privacy_sharing_title">Keine Weitergabe</string>
     <string name="privacy_sharing_body">Deine Videos und deine Nutzung der App werden an niemanden weitergegeben, auch nicht an den Entwickler. Die App enthält keinen Fremdcode, der sie empfängt.</string>
 

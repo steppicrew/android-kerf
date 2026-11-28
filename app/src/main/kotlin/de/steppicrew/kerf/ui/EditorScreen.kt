@@ -41,11 +41,15 @@ import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
 import de.steppicrew.kerf.R
 import de.steppicrew.kerf.edit.Segment
 import de.steppicrew.kerf.edit.cutPointsUs
+import de.steppicrew.kerf.export.ExportViewModel
 
 private val VIDEO_TYPES = arrayOf("video/mp4", "video/quicktime")
 
 @Composable
-fun EditorScreen(viewModel: EditorViewModel) {
+fun EditorScreen(
+    viewModel: EditorViewModel,
+    exportViewModel: ExportViewModel,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -58,9 +62,10 @@ fun EditorScreen(viewModel: EditorViewModel) {
             EditorState.Empty -> Button(onClick = openVideo) { Text(stringResource(R.string.open_video)) }
             EditorState.Loading -> CircularProgressIndicator()
             is EditorState.Failed -> FailedMessage(s.reason, openVideo)
-            is EditorState.Ready -> Editor(viewModel, s, openVideo)
+            is EditorState.Ready -> Editor(viewModel, s, openVideo) { exportViewModel.export(s.edit) }
         }
     }
+    ExportDialogs(exportViewModel)
 }
 
 @Composable
@@ -84,6 +89,7 @@ private fun Editor(
     viewModel: EditorViewModel,
     state: EditorState.Ready,
     onOpen: () -> Unit,
+    onExport: () -> Unit,
 ) {
     val positionUs by viewModel.positionUs.collectAsStateWithLifecycle()
     val editing = state.mode == ViewMode.EDIT
@@ -99,6 +105,9 @@ private fun Editor(
             ModeSwitch(state.mode, viewModel::setMode, Modifier.weight(1f))
             IconButton(onClick = onOpen) {
                 Icon(painterResource(R.drawable.ic_open), stringResource(R.string.open_other_video))
+            }
+            FilledTonalIconButton(onClick = onExport) {
+                Icon(painterResource(R.drawable.ic_export), stringResource(R.string.export))
             }
         }
         VideoView(viewModel.preview.player, Modifier.weight(1f).fillMaxWidth())

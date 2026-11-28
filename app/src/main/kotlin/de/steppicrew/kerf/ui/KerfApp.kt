@@ -12,9 +12,13 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import de.steppicrew.kerf.export.ExportViewModel
 
 @Composable
-fun KerfApp(viewModel: EditorViewModel) {
+fun KerfApp(
+    viewModel: EditorViewModel,
+    exportViewModel: ExportViewModel,
+) {
     val dark = isSystemInDarkTheme()
     val context = LocalContext.current
     val colors =
@@ -26,7 +30,7 @@ fun KerfApp(viewModel: EditorViewModel) {
         }
     MaterialTheme(colorScheme = colors) {
         Surface(modifier = Modifier.fillMaxSize()) {
-            EditorScreen(viewModel)
+            EditorScreen(viewModel, exportViewModel)
         }
     }
 }

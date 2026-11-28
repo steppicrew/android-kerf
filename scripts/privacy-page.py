@@ -39,6 +39,7 @@ SECTIONS = [
     "no_network",
     "access",
     "storage",
+    "export",
     "sharing",
     "changes",
     "contact",

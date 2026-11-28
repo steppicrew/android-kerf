@@ -19,6 +19,9 @@
     <string name="privacy_storage_title">Nothing is stored about you</string>
     <string name="privacy_storage_body">Kerf keeps no record of the videos you open or how you edit them: an edit exists only while the app is open. Android backup to the cloud is turned off for the app, so nothing is copied to an online backup.</string>
 
+    <string name="privacy_export_title">Saving your cut</string>
+    <string name="privacy_export_body">When you export, Kerf saves the cut video as a new file in the Movies/Kerf folder on your device. It copies the original\'s metadata, such as the recording date and, if the original has one, the location, so the new file is described like the original. The original file is never changed.</string>
+
     <string name="privacy_sharing_title">No sharing</string>
     <string name="privacy_sharing_body">Your videos and your use of the app are never shared with anyone, including the developer. The app contains no third-party code that receives them.</string>
 
