@@ -74,9 +74,15 @@ internal val testStsd: ByteArray =
 internal fun trak(t: TestTrack): ByteArray {
     val tkhd =
         fullBox("tkhd", 0) {
-            writeInt(0)
-            writeInt(0)
+            writeInt(0) // creation
+            writeInt(0) // modification
             writeInt(t.trackId)
+            writeInt(0) // reserved
+            writeInt(0) // duration
+            write(ByteArray(8 + 2 + 2 + 2 + 2)) // reserved, layer, alternate group, volume, reserved
+            write(ByteArray(36)) // matrix
+            writeInt(0) // width
+            writeInt(0) // height
         }
     return box("trak", *listOfNotNull(tkhd, edts(t), mdia(t)).toTypedArray())
 }
@@ -184,10 +190,12 @@ internal fun moov(
     box(
         "moov",
         fullBox("mvhd", 0) {
-            writeInt(0)
-            writeInt(0)
+            writeInt(0) // creation
+            writeInt(0) // modification
             writeInt(movieTimescale)
-            writeInt(0)
+            writeInt(0) // duration
+            write(ByteArray(4 + 2 + 10 + 36 + 24)) // rate, volume, reserved, matrix, pre_defined
+            writeInt(tracks.size + 1) // next_track_ID
         },
         *tracks.map { trak(it) }.toTypedArray(),
     )

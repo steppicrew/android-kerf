@@ -6,6 +6,7 @@ import java.io.File
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
+import java.nio.channels.WritableByteChannel
 
 /** Random-access byte source. The parser only reads box headers and sample tables, never `mdat`. */
 interface SeekableSource {
@@ -16,6 +17,16 @@ interface SeekableSource {
         position: Long,
         length: Int,
     ): ByteBuffer
+
+    /** Copies [length] bytes at [position] to [target]; sources backed by a file override this to avoid copies. */
+    fun copyTo(
+        position: Long,
+        length: Int,
+        target: WritableByteChannel,
+    ) {
+        val buffer = read(position, length)
+        while (buffer.hasRemaining()) target.write(buffer)
+    }
 }
 
 /** Source backed by a [FileChannel], e.g. from a `ParcelFileDescriptor` on Android. */
@@ -26,6 +37,20 @@ class FileChannelSource(
     override val size: Long get() = channel.size()
 
     override fun close() = channel.close()
+
+    override fun copyTo(
+        position: Long,
+        length: Int,
+        target: WritableByteChannel,
+    ) {
+        // transferTo lets the kernel move the bytes file to file, which matters for multi-GB exports.
+        var done = 0L
+        while (done < length) {
+            val n = channel.transferTo(position + done, length - done, target)
+            if (n <= 0) throw EOFException("EOF at ${position + done}, wanted $length bytes from $position")
+            done += n
+        }
+    }
 
     override fun read(
         position: Long,
