@@ -39,4 +39,6 @@
     <string name="export_error_write">The video couldn\'t be written. Is the storage full?</string>
     <string name="cancel">Cancel</string>
     <string name="ok">OK</string>
+    <string name="next_mark">Select the other selection mark</string>
+    <string name="delete_mark">Delete the selected mark (both if none is selected)</string>
 </resources>

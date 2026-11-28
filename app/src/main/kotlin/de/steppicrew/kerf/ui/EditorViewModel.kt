@@ -89,6 +89,21 @@ private fun EditorState.Ready.positionOf(
         ViewMode.RESULT -> edit.outputStartUs(itemIndex.coerceAtMost(edit.segments.lastIndex)) + itemUs
     }
 
+private fun EditorState.Ready.markUs(mark: Mark): Long? =
+    when (mark) {
+        Mark.IN -> markInUs
+        Mark.OUT -> markOutUs
+    }
+
+private fun EditorState.Ready.withMark(
+    mark: Mark,
+    us: Long,
+): EditorState.Ready =
+    when (mark) {
+        Mark.IN -> copy(markInUs = us)
+        Mark.OUT -> copy(markOutUs = us)
+    }
+
 /** Where the step buttons stop: keyframes of the source, or the cuts of the result. */
 private fun EditorState.Ready.stepStops(): Timestamps =
     when (mode) {
@@ -192,23 +207,74 @@ class EditorViewModel(
 
     /** Sets a mark on the frame shown; it stays attached to the playhead for fine-tuning by steps. */
     fun mark(mark: Mark) =
+        updateEditing { it.withMark(mark, it.source.frameAt(_positionUs.value)).copy(attachedMark = mark, message = null) }
+
+    /** Drags a mark on the timeline onto the frame under the finger, which the player shows. */
+    fun dragMark(
+        mark: Mark,
+        us: Long,
+        done: Boolean,
+    ) {
+        val ready = editing() ?: return
+        val frame = ready.source.frameAt(us)
+        _state.value = ready.withMark(mark, frame).copy(attachedMark = mark, message = null)
+        seek(frame, exact = done)
+    }
+
+    /** Holding and dragging on the timeline selects from where it was held to the finger. */
+    fun selectRange(
+        fromUs: Long,
+        toUs: Long,
+        done: Boolean,
+    ) {
+        val ready = editing() ?: return
+        val from = ready.source.frameAt(fromUs)
+        val to = ready.source.frameAt(toUs)
+        // The edge under the finger stays attached, so the step buttons fine-tune it afterwards.
+        val follows = if (to >= from) Mark.OUT else Mark.IN
+        _state.value = ready.copy(markInUs = minOf(from, to), markOutUs = maxOf(from, to), attachedMark = follows, message = null)
+        seek(to, exact = done)
+    }
+
+    /** Jumps to [mark] and attaches it, so the steps move it and [deleteMark] removes it. */
+    fun selectMark(mark: Mark) {
+        val ready = editing() ?: return
+        val us = ready.markUs(mark) ?: return
+        _state.value = ready.copy(attachedMark = mark, message = null)
+        seek(us, exact = true)
+    }
+
+    /** Selects the other mark, or with none selected the next one after the playhead (wrapping). */
+    fun nextMark() {
+        val ready = editing() ?: return
+        val marks = Mark.entries.mapNotNull { mark -> ready.markUs(mark)?.let { mark to it } }.sortedBy { it.second }
+        if (marks.isEmpty()) return
+        val current = marks.indexOfFirst { it.first == ready.attachedMark }
+        val position = ready.source.frameAt(_positionUs.value)
+        val next =
+            if (current >= 0) {
+                marks[(current + 1) % marks.size]
+            } else {
+                marks.firstOrNull { it.second > position } ?: marks.first()
+            }
+        selectMark(next.first)
+    }
+
+    /** Deletes the selected mark, or both marks when none is selected. */
+    fun deleteMark() =
         updateEditing {
-            val frame = it.source.frameAt(_positionUs.value)
-            when (mark) {
-                Mark.IN -> it.copy(markInUs = frame, attachedMark = mark, message = null)
-                Mark.OUT -> it.copy(markOutUs = frame, attachedMark = mark, message = null)
+            when (it.attachedMark) {
+                Mark.IN -> it.copy(markInUs = null, attachedMark = null, message = null)
+                Mark.OUT -> it.copy(markOutUs = null, attachedMark = null, message = null)
+                null -> it.copy(markInUs = null, markOutUs = null, message = null)
             }
         }
 
+    private fun editing(): EditorState.Ready? = (_state.value as? EditorState.Ready)?.takeIf { it.mode == ViewMode.EDIT }
+
     /** Seeks exactly to a step target; an attached mark moves along, so marks can be adjusted frame by frame. */
     private fun moveTo(us: Long) {
-        updateEditing {
-            when (it.attachedMark) {
-                Mark.IN -> it.copy(markInUs = us)
-                Mark.OUT -> it.copy(markOutUs = us)
-                null -> it
-            }
-        }
+        updateEditing { ready -> ready.attachedMark?.let { ready.withMark(it, us) } ?: ready }
         seek(us, exact = true)
     }
 

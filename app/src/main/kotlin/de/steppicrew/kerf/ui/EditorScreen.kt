@@ -151,15 +151,13 @@ private fun EditorTimeline(
             ticksUs = keyframeTicks,
             keptSegments = edit.segments.filter { it.sourceUri == source.uri },
             selection = state.selection,
-            marksUs = listOfNotNull(state.markInUs, state.markOutUs),
-            attachedMarkUs =
-                when (state.attachedMark) {
-                    Mark.IN -> state.markInUs
-                    Mark.OUT -> state.markOutUs
-                    null -> null
-                },
+            marks = listOfNotNull(state.markInUs?.let { Mark.IN to it }, state.markOutUs?.let { Mark.OUT to it }).toMap(),
+            attachedMark = state.attachedMark,
             positionUs = positionUs,
             onScrub = viewModel::scrubTo,
+            onMarkTap = viewModel::selectMark,
+            onMarkDrag = viewModel::dragMark,
+            onSelect = viewModel::selectRange,
             onScrubEnd = viewModel::seekTo,
         )
     } else {
@@ -168,8 +166,8 @@ private fun EditorTimeline(
             ticksUs = edit.cutPointsUs(),
             keptSegments = listOf(Segment(source.uri, 0, edit.durationUs)),
             selection = null,
-            marksUs = emptyList(),
-            attachedMarkUs = null,
+            marks = emptyMap(),
+            attachedMark = null,
             positionUs = positionUs,
             onScrub = viewModel::scrubTo,
             onScrubEnd = viewModel::seekTo,
@@ -195,7 +193,7 @@ private fun ModeSwitch(
     }
 }
 
-/** In/Out and Keep/Remove. Disabled in the result view: edits apply to the source. */
+/** In/Out, selecting or deleting a mark, and Keep/Remove. Disabled in the result view: edits apply to the source. */
 @Composable
 private fun EditActions(
     viewModel: EditorViewModel,
@@ -209,6 +207,13 @@ private fun EditActions(
         }
         OutlinedIconButton(onClick = { viewModel.mark(Mark.OUT) }, enabled = editing) {
             Icon(painterResource(R.drawable.ic_mark_out), stringResource(R.string.mark_out))
+        }
+        val hasMarks = editing && (state.markInUs != null || state.markOutUs != null)
+        IconButton(onClick = viewModel::nextMark, enabled = hasMarks) {
+            Icon(painterResource(R.drawable.ic_next_mark), stringResource(R.string.next_mark))
+        }
+        IconButton(onClick = viewModel::deleteMark, enabled = hasMarks) {
+            Icon(painterResource(R.drawable.ic_delete_mark), stringResource(R.string.delete_mark))
         }
         FilledTonalIconButton(onClick = viewModel::keep, enabled = canCut) {
             Icon(painterResource(R.drawable.ic_keep), stringResource(R.string.keep))
