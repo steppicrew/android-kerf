@@ -118,3 +118,21 @@ class KeyframeIndexTest {
         assertEquals(30L * 24 * 3600 * 1_000_000 * 1_000, ticksToUs(ticks, 90_000))
     }
 }
+
+class FrameTimesTest {
+    private fun frames(track: TestTrack): LongArray = Mp4Parser.parse(ByteArraySource(ftyp + moov(track))).videoTrack!!.frameTimesUs()
+
+    @Test
+    fun `every sample is a frame, in presentation order`() {
+        val track = TestTrack(stts = listOf(4 to 40), ctts = listOf(1 to 80, 1 to 0, 1 to 40, 1 to 80), stss = listOf(1))
+        // pts: 80, 40, 120, 200 → sorted.
+        assertArrayEquals(longArrayOf(40_000, 80_000, 120_000, 200_000), frames(track))
+    }
+
+    @Test
+    fun `frames hidden by the edit list are dropped, the edit start is a frame`() {
+        val track = TestTrack(stts = listOf(10 to 40), stss = listOf(1), elst = listOf(200L to 100L))
+        // Media [100, 300): frame 80 is shown from the edit start, then 120..280.
+        assertArrayEquals(longArrayOf(0, 20_000, 60_000, 100_000, 140_000, 180_000), frames(track))
+    }
+}

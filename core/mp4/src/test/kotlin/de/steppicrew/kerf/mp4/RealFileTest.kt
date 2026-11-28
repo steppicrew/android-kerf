@@ -25,6 +25,8 @@ class RealFileTest {
         assertEquals(1, video.editList.entries.size)
         assertEquals(100, video.sampleCount)
         assertArrayEquals(longArrayOf(0, 1_000_000, 2_000_000, 3_000_000), video.keyframeTimesUs())
+        // 25 fps for 4 s: 100 frames, 40 ms apart, starting at 0 after the edit list.
+        assertArrayEquals(LongArray(100) { it * 40_000L }, video.frameTimesUs())
         assertEquals(listOf("vide", "soun"), movie.tracks.map { it.handler })
     }
 

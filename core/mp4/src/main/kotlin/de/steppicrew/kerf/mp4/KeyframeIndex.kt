@@ -9,7 +9,20 @@ package de.steppicrew.kerf.mp4
  * the frames before it.
  */
 fun Mp4Track.keyframeTimesUs(): LongArray {
-    val ptsTicks = syncPresentationTicks()
+    val sync = samples.syncSamples?.let { numbers -> IntArray(numbers.size) { numbers[it] - 1 }.apply { sort() } }
+    return presentationTimesUs(sync ?: IntArray(sampleCount) { it })
+}
+
+/**
+ * Presentation timestamps (µs, ascending, distinct) of every frame a player shows, for frame
+ * stepping. Frames hidden by the edit list are left out; where an edit starts between two frames,
+ * the earlier one is shown from the edit's start, so that start is a frame time too.
+ */
+fun Mp4Track.frameTimesUs(): LongArray = presentationTimesUs(IntArray(sampleCount) { it })
+
+/** Presentation times (µs, after the edit list) of the given samples; [sampleIndices] ascending. */
+private fun Mp4Track.presentationTimesUs(sampleIndices: IntArray): LongArray {
+    val ptsTicks = presentationTicks(sampleIndices)
     val times =
         if (editList.entries.isEmpty()) {
             ptsTicks.map { ticksToUs(it, timescale) }
@@ -19,14 +32,12 @@ fun Mp4Track.keyframeTimesUs(): LongArray {
     return times.distinct().sorted().toLongArray()
 }
 
-/** Presentation time (track timescale, before the edit list) of every sync sample. */
-private fun Mp4Track.syncPresentationTicks(): LongArray {
-    val sync = samples.syncSamples?.let { numbers -> IntArray(numbers.size) { numbers[it] - 1 }.apply { sort() } }
-    val indices = sync ?: IntArray(sampleCount) { it }
+/** Presentation time (track timescale, before the edit list) of each sample; indices ascending, 0-based. */
+private fun Mp4Track.presentationTicks(sampleIndices: IntArray): LongArray {
     val decode = RunCursor(samples.timeToSample, accumulate = true)
     val composition = samples.compositionOffsets?.let { RunCursor(it, accumulate = false) }
-    return LongArray(indices.size) { i ->
-        val sample = indices[i]
+    return LongArray(sampleIndices.size) { i ->
+        val sample = sampleIndices[i]
         decode.valueAt(sample) + (composition?.valueAt(sample) ?: 0L)
     }
 }
@@ -44,8 +55,8 @@ private fun Mp4Track.mapThroughEditList(sortedPtsTicks: List<Long>): List<Long> 
                 }
             val startUs = ticksToUs(presentationStart, editList.movieTimescale)
             val inEdit = sortedPtsTicks.filter { it >= edit.mediaTime && it < mediaEnd }
-            val hasEarlierKeyframe = sortedPtsTicks.any { it < edit.mediaTime }
-            if (inEdit.firstOrNull() != edit.mediaTime && hasEarlierKeyframe) result += startUs
+            val hasEarlierSample = sortedPtsTicks.any { it < edit.mediaTime }
+            if (inEdit.firstOrNull() != edit.mediaTime && hasEarlierSample) result += startUs
             inEdit.mapTo(result) { startUs + ticksToUs(it - edit.mediaTime, timescale) }
         }
         presentationStart += edit.duration
