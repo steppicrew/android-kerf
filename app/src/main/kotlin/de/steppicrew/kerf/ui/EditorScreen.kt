@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
 import de.steppicrew.kerf.R
+import de.steppicrew.kerf.billing.ProDialog
 import de.steppicrew.kerf.edit.Segment
 import de.steppicrew.kerf.edit.cutEdges
 import de.steppicrew.kerf.edit.cutPointsUs
@@ -110,6 +111,7 @@ private fun Editor(
             FilledTonalIconButton(onClick = onExport) {
                 Icon(painterResource(R.drawable.ic_export), stringResource(R.string.export))
             }
+            OverflowMenu(onShowPro = { viewModel.showPro(true) })
         }
         VideoView(viewModel.preview.player, Modifier.weight(1f).fillMaxWidth())
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -134,6 +136,7 @@ private fun Editor(
             Transport(viewModel, state)
         }
     }
+    if (state.showPro) ProDialog(onDismiss = { viewModel.showPro(false) })
 }
 
 /** The source with its keyframes and removed parts, or the result with its cuts. */

@@ -2,25 +2,29 @@
 
 # Kerf · Privacy policy
 
-*Last updated: 2026-11-28*
+*Last updated: 2026-11-29*
 
 Kerf is a video cutter that works entirely on your device. Your videos are never uploaded, and Kerf collects no data about you.
 
 ## Your videos never leave your device
 
-The app has no internet permission at all. This is not just a promise: Android itself prevents the app from making any network connection. There is no server that could receive your videos, and no analytics, tracking, crash reporting or advertising code of any kind. Opening, previewing and cutting a video all happen on your device.
+The app has no internet permission at all. This is not just a promise: Android itself prevents the app from making any network connection. There is no server that could receive your videos, and no analytics, tracking, crash reporting or advertising. Opening, previewing and cutting a video all happen on your device.
 
 ## Only the videos you choose
 
 Kerf asks for no permission to your photos or videos. It can read only a video that you pick in Android's file picker, share with Kerf, or open with Kerf from another app. It never browses your library on its own.
 
-## Nothing is stored about you
+## Almost nothing is stored
 
-Kerf keeps no record of the videos you open or how you edit them: an edit exists only while the app is open. Android backup to the cloud is turned off for the app, so nothing is copied to an online backup.
+Kerf keeps no record of the videos you open or how you edit them: an edit exists only while the app is open. The only thing it remembers, on your device, is whether you own Kerf Pro, so that Pro also works offline. Android backup to the cloud is turned off for the app, so nothing is copied to an online backup.
 
 ## Saving your cut
 
 When you export, Kerf saves the cut video as a new file in the Movies/Kerf folder on your device. It copies the original's metadata, such as the recording date and, if the original has one, the location, so the new file is described like the original. The original file is never changed.
+
+## Buying Kerf Pro
+
+Kerf Pro is a one-time purchase through Google Play. The purchase, including your payment details, is handled entirely by the Google Play app under Google's privacy policy; Kerf never sees your payment details, name or email address. Kerf only asks the Google Play app on your device whether your account owns Kerf Pro. Google's billing library would also send its own diagnostics to Google; Kerf removes that part along with the internet permission, so it cannot send anything.
 
 ## No sharing
 
@@ -28,7 +32,7 @@ Your videos and your use of the app are never shared with anyone, including the 
 
 ## Changes
 
-If the app ever handles your data differently, for example when it lets you buy Kerf Pro through Google Play, this page will say so first, with a new date.
+If the app ever handles your data differently, this page will say so first, with a new date.
 
 ## Source and contact
 

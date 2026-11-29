@@ -11,22 +11,25 @@
     <string name="privacy_language">Language</string>
 
     <string name="privacy_no_network_title">Your videos never leave your device</string>
-    <string name="privacy_no_network_body">The app has no internet permission at all. This is not just a promise: Android itself prevents the app from making any network connection. There is no server that could receive your videos, and no analytics, tracking, crash reporting or advertising code of any kind. Opening, previewing and cutting a video all happen on your device.</string>
+    <string name="privacy_no_network_body">The app has no internet permission at all. This is not just a promise: Android itself prevents the app from making any network connection. There is no server that could receive your videos, and no analytics, tracking, crash reporting or advertising. Opening, previewing and cutting a video all happen on your device.</string>
 
     <string name="privacy_access_title">Only the videos you choose</string>
     <string name="privacy_access_body">Kerf asks for no permission to your photos or videos. It can read only a video that you pick in Android\'s file picker, share with Kerf, or open with Kerf from another app. It never browses your library on its own.</string>
 
-    <string name="privacy_storage_title">Nothing is stored about you</string>
-    <string name="privacy_storage_body">Kerf keeps no record of the videos you open or how you edit them: an edit exists only while the app is open. Android backup to the cloud is turned off for the app, so nothing is copied to an online backup.</string>
+    <string name="privacy_storage_title">Almost nothing is stored</string>
+    <string name="privacy_storage_body">Kerf keeps no record of the videos you open or how you edit them: an edit exists only while the app is open. The only thing it remembers, on your device, is whether you own Kerf Pro, so that Pro also works offline. Android backup to the cloud is turned off for the app, so nothing is copied to an online backup.</string>
 
     <string name="privacy_export_title">Saving your cut</string>
     <string name="privacy_export_body">When you export, Kerf saves the cut video as a new file in the Movies/Kerf folder on your device. It copies the original\'s metadata, such as the recording date and, if the original has one, the location, so the new file is described like the original. The original file is never changed.</string>
+
+    <string name="privacy_pro_title">Buying Kerf Pro</string>
+    <string name="privacy_pro_body">Kerf Pro is a one-time purchase through Google Play. The purchase, including your payment details, is handled entirely by the Google Play app under Google\'s privacy policy; Kerf never sees your payment details, name or email address. Kerf only asks the Google Play app on your device whether your account owns Kerf Pro. Google\'s billing library would also send its own diagnostics to Google; Kerf removes that part along with the internet permission, so it cannot send anything.</string>
 
     <string name="privacy_sharing_title">No sharing</string>
     <string name="privacy_sharing_body">Your videos and your use of the app are never shared with anyone, including the developer. The app contains no third-party code that receives them.</string>
 
     <string name="privacy_changes_title">Changes</string>
-    <string name="privacy_changes_body">If the app ever handles your data differently, for example when it lets you buy Kerf Pro through Google Play, this page will say so first, with a new date.</string>
+    <string name="privacy_changes_body">If the app ever handles your data differently, this page will say so first, with a new date.</string>
 
     <string name="privacy_contact_title">Source and contact</string>
     <string name="privacy_contact_body">The source code is public, so every claim on this page can be checked. Questions can be sent by email to kerf@steppicrew.de.</string>

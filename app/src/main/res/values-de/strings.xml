@@ -38,4 +38,17 @@
     <string name="ok">OK</string>
     <string name="next_mark">Andere Auswahlmarke wählen</string>
     <string name="delete_mark">Gewählte Marke löschen (beide, wenn keine gewählt ist)</string>
+    <string name="more">Weitere Optionen</string>
+    <string name="menu_pro">Kerf Pro …</string>
+    <string name="menu_pro_unlocked">Kerf Pro (freigeschaltet)</string>
+    <string name="menu_restore">Kauf wiederherstellen</string>
+    <string name="restore_done">Kerf Pro ist freigeschaltet.</string>
+    <string name="restore_none">Für dieses Google-Konto wurde kein Kauf von Kerf Pro gefunden.</string>
+    <string name="restore_unavailable">Google Play ist gerade nicht erreichbar. Bitte später noch einmal versuchen.</string>
+    <string name="pro_explain">Kostenlos: ein Video kürzen, also Anfang und Ende abschneiden. Ohne Längenbegrenzung und mit verlustfreiem Export.\n\nKerf Pro: zusätzlich Teile aus der Mitte herausschneiden, so viele du willst.\n\nKerf Pro ist ein einmaliger Kauf für %1$s. Kein Abo, keine Werbung. Später hinzukommende Pro-Funktionen sind inklusive.</string>
+    <string name="pro_price_unknown">ein paar Euro (Google Play ist gerade nicht erreichbar)</string>
+    <string name="pro_unlocked">Kerf Pro ist freigeschaltet. Danke, dass du Kerf unterstützt!</string>
+    <string name="pro_pending">Dein Kauf wartet auf die Zahlung. Kerf Pro wird freigeschaltet, sobald sie eingegangen ist.</string>
+    <string name="pro_buy">Für %1$s kaufen</string>
+    <string name="pro_not_now">Nicht jetzt</string>
 </resources>

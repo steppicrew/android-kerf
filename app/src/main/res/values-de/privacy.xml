@@ -7,22 +7,25 @@
     <string name="privacy_language">Sprache</string>
 
     <string name="privacy_no_network_title">Deine Videos verlassen nie dein Gerät</string>
-    <string name="privacy_no_network_body">Die App hat überhaupt keine Internet-Berechtigung. Das ist nicht nur ein Versprechen: Android selbst verhindert, dass die App eine Netzwerkverbindung aufbaut. Es gibt keinen Server, der deine Videos empfangen könnte, und keinerlei Code für Analyse, Tracking, Absturzberichte oder Werbung. Öffnen, Vorschau und Schneiden eines Videos geschehen auf deinem Gerät.</string>
+    <string name="privacy_no_network_body">Die App hat überhaupt keine Internet-Berechtigung. Das ist nicht nur ein Versprechen: Android selbst verhindert, dass die App eine Netzwerkverbindung aufbaut. Es gibt keinen Server, der deine Videos empfangen könnte, und weder Analyse noch Tracking, Absturzberichte oder Werbung. Öffnen, Vorschau und Schneiden eines Videos geschehen auf deinem Gerät.</string>
 
     <string name="privacy_access_title">Nur die Videos, die du auswählst</string>
     <string name="privacy_access_body">Kerf fragt nach keiner Berechtigung für deine Fotos oder Videos. Es kann nur ein Video lesen, das du in der Dateiauswahl von Android auswählst, mit Kerf teilst oder aus einer anderen App mit Kerf öffnest. Es durchsucht deine Mediathek nie von sich aus.</string>
 
-    <string name="privacy_storage_title">Über dich wird nichts gespeichert</string>
-    <string name="privacy_storage_body">Kerf merkt sich weder, welche Videos du öffnest, noch wie du sie bearbeitest: Ein Schnitt besteht nur, solange die App geöffnet ist. Die Android-Sicherung in die Cloud ist für die App abgeschaltet, es landet also nichts in einer Online-Sicherung.</string>
+    <string name="privacy_storage_title">Fast nichts wird gespeichert</string>
+    <string name="privacy_storage_body">Kerf merkt sich weder, welche Videos du öffnest, noch wie du sie bearbeitest: Ein Schnitt besteht nur, solange die App geöffnet ist. Das Einzige, was es sich auf deinem Gerät merkt, ist, ob du Kerf Pro besitzt, damit Pro auch offline funktioniert. Die Android-Sicherung in die Cloud ist für die App abgeschaltet, es landet also nichts in einer Online-Sicherung.</string>
 
     <string name="privacy_export_title">Speichern deines Schnitts</string>
     <string name="privacy_export_body">Beim Exportieren speichert Kerf das geschnittene Video als neue Datei im Ordner Movies/Kerf auf deinem Gerät. Es übernimmt die Metadaten des Originals, etwa das Aufnahmedatum und, falls das Original einen hat, den Aufnahmeort, damit die neue Datei wie das Original beschrieben ist. Die Originaldatei wird nie verändert.</string>
+
+    <string name="privacy_pro_title">Kerf Pro kaufen</string>
+    <string name="privacy_pro_body">Kerf Pro ist ein einmaliger Kauf über Google Play. Der Kauf samt deiner Zahlungsdaten läuft vollständig über die Google-Play-App, nach der Datenschutzerklärung von Google; Kerf sieht weder deine Zahlungsdaten noch deinen Namen oder deine E-Mail-Adresse. Kerf fragt nur die Google-Play-App auf deinem Gerät, ob dein Konto Kerf Pro besitzt. Die Abrechnungsbibliothek von Google würde außerdem eigene Diagnosedaten an Google senden; Kerf entfernt diesen Teil samt der Internet-Berechtigung, sodass nichts gesendet werden kann.</string>
 
     <string name="privacy_sharing_title">Keine Weitergabe</string>
     <string name="privacy_sharing_body">Deine Videos und deine Nutzung der App werden an niemanden weitergegeben, auch nicht an den Entwickler. Die App enthält keinen Fremdcode, der sie empfängt.</string>
 
     <string name="privacy_changes_title">Änderungen</string>
-    <string name="privacy_changes_body">Falls die App jemals anders mit deinen Daten umgeht, etwa wenn du Kerf Pro über Google Play kaufen kannst, steht das zuerst hier, mit neuem Datum.</string>
+    <string name="privacy_changes_body">Falls die App jemals anders mit deinen Daten umgeht, steht das zuerst hier, mit neuem Datum.</string>
 
     <string name="privacy_contact_title">Quellcode und Kontakt</string>
     <string name="privacy_contact_body">Der Quellcode ist öffentlich, jede Aussage auf dieser Seite lässt sich also prüfen. Fragen kannst du per E-Mail an kerf@steppicrew.de schicken.</string>

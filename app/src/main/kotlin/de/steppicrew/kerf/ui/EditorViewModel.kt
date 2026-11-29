@@ -23,6 +23,7 @@ import de.steppicrew.kerf.edit.outputStartUs
 import de.steppicrew.kerf.edit.outputUsOf
 import de.steppicrew.kerf.edit.remove
 import de.steppicrew.kerf.edit.selection
+import de.steppicrew.kerf.entitlement
 import de.steppicrew.kerf.media.VideoIndexer
 import de.steppicrew.kerf.mp4.Mp4FormatException
 import de.steppicrew.kerf.player.PreviewPlayer
@@ -54,6 +55,8 @@ sealed interface EditorState {
         val markOutUs: Long? = null,
         /** The mark just set, which follows the playhead through frame and keyframe steps until a scrub. */
         val attachedMark: Mark? = null,
+        /** The Kerf Pro dialog is open: asked for from the menu, or a cut needs Pro. */
+        val showPro: Boolean = false,
         /** Feedback for the last action, e.g. why a cut was refused. */
         @param:StringRes val message: Int? = null,
     ) : EditorState {
@@ -316,6 +319,8 @@ class EditorViewModel(
 
     fun remove() = cut { edit, source, selection -> edit.remove(source, selection) }
 
+    fun showPro(show: Boolean) = _state.update { if (it is EditorState.Ready) it.copy(showPro = show) else it }
+
     fun undo() = updateEditing { it.copy(history = it.history.undo(), message = null) }
 
     fun redo() = updateEditing { it.copy(history = it.history.redo(), message = null) }
@@ -324,6 +329,7 @@ class EditorViewModel(
         updateEditing { ready ->
             val selection = ready.selection ?: return@updateEditing ready.copy(message = R.string.select_range_first)
             when (val result = operation(ready.edit, ready.source, selection)) {
+                is CutResult.Done if !getApplication<Application>().entitlement.allows(result.edit) -> ready.copy(showPro = true)
                 is CutResult.Done ->
                     ready.copy(
                         history = ready.history.push(result.edit),

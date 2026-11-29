@@ -70,7 +70,10 @@ cap (e.g. 3 exports per day) as a trial. Decide after first user feedback.
   checks through the code
 - Locked features stay visible with a small "Pro" badge; tapping opens a short paywall
   explaining the one-time price. Never interrupt a running edit or export with a paywall.
-- Debug builds: a developer toggle to fake Pro; Play license testers for real purchase tests
+- Debug builds: a developer toggle to fake Pro (menu; `DebugFlags.CAN_FAKE_PRO`, false in the
+  `src/release` twin); Play license testers for real purchase tests (the `.debug` package gets no
+  product details from Play, so the paywall shows no price there)
+- Free = one kept segment; `Entitlement.allows(edit)` decides, `EditorViewModel.cut` asks it
 - Note: Google keeps 15% of the first $1M/year (Play service fee)
 
 ## Privacy policy
@@ -85,7 +88,10 @@ Public page (linked from Play): https://steppicrew.github.io/android-kerf/
   `ACCESS_NETWORK_STATE`), no analytics/crash reporting/ads, no media permission (videos only
   via picker/share/open-with), nothing persisted, `allowBackup="false"`, exports go to
   Movies/Kerf with the original's metadata (incl. location) and never change the original.
-- Saving projects and Play Billing (Kerf Pro) each need a policy update when they land.
+- Play Billing pulls in Google's datatransport (diagnostics upload, adds `INTERNET`): the app manifest
+  removes the permission and the CCT backend. Check the release APK's permissions after dependency
+  updates (`aapt2 dump xmltree ... AndroidManifest.xml`). The policy has a Kerf Pro section.
+- Saving projects needs a policy update when it lands.
 
 ## UX principles
 - One main screen: preview on top, zoomable timeline below, actions: **Keep / Remove / Export**

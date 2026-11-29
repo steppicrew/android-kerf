@@ -40,6 +40,7 @@ SECTIONS = [
     "access",
     "storage",
     "export",
+    "pro",
     "sharing",
     "changes",
     "contact",
