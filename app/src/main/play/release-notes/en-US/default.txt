@@ -1,1 +1,1 @@
-Timeline: hold and drag to select, drag markers and existing cuts, pinch to zoom. New buttons to switch between and delete markers.
+Kerf Pro: a one-time purchase that unlocks cutting out parts from the middle. Trimming start and end stays free. New menu with Restore purchase.
