@@ -1,1 +1,1 @@
-Kerf Pro: a one-time purchase that unlocks cutting out parts from the middle. Trimming start and end stays free. New menu with Restore purchase.
+Recent videos: Kerf remembers your cuts, marks and position, so you can continue where you left off. Back or "Close video" returns to the list.
