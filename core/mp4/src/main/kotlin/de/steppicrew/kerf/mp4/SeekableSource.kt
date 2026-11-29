@@ -4,6 +4,7 @@ import java.io.Closeable
 import java.io.EOFException
 import java.io.File
 import java.io.RandomAccessFile
+import java.nio.Buffer
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 import java.nio.channels.WritableByteChannel
@@ -17,6 +18,14 @@ interface SeekableSource {
         position: Long,
         length: Int,
     ): ByteBuffer
+
+    /** Fills [buffer] from [position] up to its limit, or throws [EOFException]; lets a caller reuse one buffer. */
+    fun readInto(
+        position: Long,
+        buffer: ByteBuffer,
+    ) {
+        buffer.put(read(position, buffer.remaining()))
+    }
 
     /** Copies [length] bytes at [position] to [target]; sources backed by a file override this to avoid copies. */
     fun copyTo(
@@ -57,13 +66,23 @@ class FileChannelSource(
         length: Int,
     ): ByteBuffer {
         val buffer = ByteBuffer.allocate(length)
+        readInto(position, buffer)
+        // Through Buffer: ByteBuffer's own flip() only exists from Android 11 (API 30) on.
+        (buffer as Buffer).flip()
+        return buffer
+    }
+
+    override fun readInto(
+        position: Long,
+        buffer: ByteBuffer,
+    ) {
+        val wanted = buffer.remaining()
         var pos = position
         while (buffer.hasRemaining()) {
             val n = channel.read(buffer, pos)
-            if (n < 0) throw EOFException("EOF at $pos, wanted $length bytes from $position")
+            if (n < 0) throw EOFException("EOF at $pos, wanted $wanted bytes from $position")
             pos += n
         }
-        return buffer.flip()
     }
 
     companion object {

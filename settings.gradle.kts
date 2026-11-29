@@ -19,3 +19,4 @@ rootProject.name = "android-kerf"
 include(":app")
 include(":core:edit")
 include(":core:mp4")
+include(":core:mkv")
