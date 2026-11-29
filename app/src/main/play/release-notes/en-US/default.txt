@@ -1,1 +1,1 @@
-First internal test version: open, preview with keyframe timeline, frame stepping, keep/remove with undo, result preview and lossless export to Movies/Kerf.
+Timeline: hold and drag to select, drag markers and existing cuts, pinch to zoom. New buttons to switch between and delete markers.
