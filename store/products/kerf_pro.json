@@ -1,0 +1,17 @@
+{
+  "productId": "kerf_pro",
+  "purchaseOptionId": "buy",
+  "price": { "currencyCode": "EUR", "units": "3", "nanos": 990000000 },
+  "listings": [
+    {
+      "languageCode": "en-US",
+      "title": "Kerf Pro",
+      "description": "Cut out parts from the middle of a video, as many as you like. Later Pro features included."
+    },
+    {
+      "languageCode": "de-DE",
+      "title": "Kerf Pro",
+      "description": "Teile aus der Mitte eines Videos herausschneiden, so viele du willst. Spätere Pro-Funktionen inklusive."
+    }
+  ]
+}
