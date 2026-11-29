@@ -3,9 +3,10 @@
 
     ./scripts/play-product.py store/products/kerf_pro.json
 
-The product file gives the id, one price and the listings; Play converts the price into every
-region's currency (its own rounding, e.g. 3.99 EUR -> local "nice" prices), so all countries get
-it. Running it again with a new price updates every region. Existing buyers keep what they bought.
+The product file gives the id, the price buyers pay in the euro countries (VAT included) and the
+listings. Play converts a price into every region's currency, but treats it as net and adds each
+country's tax: so the script converts the net price that comes out at the given price in Germany,
+then sets every euro country to exactly the given price. Running it again with a new price updates every region. Existing buyers keep what they bought.
 Needs PLAY_SERVICE_ACCOUNT_JSON (from .env); the key is only read, never printed.
 """
 
@@ -32,6 +33,18 @@ def env(name: str) -> str:
     sys.exit(f"{name} is not set (environment or .env)")
 
 
+def micros(price: dict) -> int:
+    return int(price.get("units", "0")) * 1_000_000 + int(price.get("nanos", 0)) // 1000
+
+
+def money(currency: str, amount_micros: int) -> dict:
+    return {"currencyCode": currency, "units": str(amount_micros // 1_000_000), "nanos": amount_micros % 1_000_000 * 1000}
+
+
+def convert(monetization, price: dict) -> dict:
+    return monetization.convertRegionPrices(packageName=PACKAGE, body={"price": price}).execute()
+
+
 def main() -> None:
     spec = json.loads(Path(sys.argv[1]).read_text())
     credentials = service_account.Credentials.from_service_account_file(env("PLAY_SERVICE_ACCOUNT_JSON"), scopes=SCOPES)
@@ -39,12 +52,20 @@ def main() -> None:
     play = build("androidpublisher", "v3", credentials=credentials, static_discovery=False, cache_discovery=False)
     monetization = play.monetization()
 
-    converted = monetization.convertRegionPrices(packageName=PACKAGE, body={"price": spec["price"]}).execute()
+    gross = spec["price"]
+    converted = convert(monetization, gross)
+    # Germany's tax-inclusive result for the gross price gives the tax factor to divide out.
+    factor = micros(converted["convertedRegionPrices"]["DE"]["price"]) / micros(gross)
+    converted = convert(monetization, money(gross["currencyCode"], round(micros(gross) / factor)))
+    for region in converted["convertedRegionPrices"].values():
+        if region["price"]["currencyCode"] == gross["currencyCode"]:
+            region["price"] = gross
     regions = [
         {"regionCode": code, "price": region["price"], "availability": "AVAILABLE"}
         for code, region in sorted(converted["convertedRegionPrices"].items())
     ]
-    other = converted["convertedOtherRegionsPrice"]
+    # Countries Play adds later: the rounded prices of the euro countries and the US.
+    other = {"eurPrice": gross, "usdPrice": converted["convertedRegionPrices"]["US"]["price"]}
     product = {
         "packageName": PACKAGE,
         "productId": spec["productId"],
@@ -88,8 +109,9 @@ def main() -> None:
             ]
         },
     ).execute()
-    de = converted["convertedRegionPrices"].get("DE", {}).get("price", {})
-    print(f"{spec['productId']}: active (Germany: {de.get('units')}.{int(de.get('nanos', 0)) // 10_000_000:02d} {de.get('currencyCode')})")
+    prices = converted["convertedRegionPrices"]
+    sample = ", ".join(f"{code} {micros(prices[code]['price']) / 1e6:.2f} {prices[code]['price']['currencyCode']}" for code in ("DE", "AT", "US", "GB", "CH") if code in prices)
+    print(f"{spec['productId']}: active ({sample})")
 
 
 if __name__ == "__main__":
