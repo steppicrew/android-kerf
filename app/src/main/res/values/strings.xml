@@ -3,7 +3,7 @@
     <string name="app_name" translatable="false">Kerf</string>
     <string name="open_video">Open video</string>
     <string name="open_other_video">Open another video</string>
-    <string name="error_unsupported">This video can\'t be opened. Kerf supports MP4 and MOV files that aren\'t fragmented.</string>
+    <string name="error_unsupported">This video can\'t be opened. Kerf supports MP4, MOV, MKV and WebM files with a video track (MP4 and MOV not fragmented).</string>
     <string name="error_unreadable">The file couldn\'t be read.</string>
     <string name="position" translatable="false">%1$s / %2$s</string>
     <string name="previous_keyframe">Previous keyframe</string>

@@ -47,7 +47,7 @@ import de.steppicrew.kerf.edit.cutEdges
 import de.steppicrew.kerf.edit.cutPointsUs
 import de.steppicrew.kerf.export.ExportViewModel
 
-private val VIDEO_TYPES = arrayOf("video/mp4", "video/quicktime")
+private val VIDEO_TYPES = arrayOf("video/mp4", "video/quicktime", "video/x-matroska", "video/webm")
 
 @Composable
 fun EditorScreen(

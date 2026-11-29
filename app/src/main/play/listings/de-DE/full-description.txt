@@ -18,6 +18,6 @@ Das neue Video behält die Codec-Einstellungen, HDR-Informationen, die Drehung u
 PRIVAT VON GRUND AUF
 Kerf hat überhaupt keine Internet-Berechtigung. Deine Videos verlassen nie dein Gerät, es gibt keine Werbung, kein Tracking und kein Konto. Kerf fragt nach keinem Zugriff auf deine Mediathek: Es liest nur die Videos, die du auswählst.
 
-Kerf verarbeitet MP4-Videos, auch H.264- und HEVC-Aufnahmen von Smartphones.
+Kerf verarbeitet MP4- und MOV-Videos, auch H.264- und HEVC-Aufnahmen von Smartphones, sowie MKV- und WebM-Dateien mit allen Tonspuren, Untertiteln und Kapiteln. Ein geschnittenes Video bleibt in seinem ursprünglichen Format.
 
 Die Screenshots zeigen „Big Buck Bunny“ © 2008 Blender Foundation | www.bigbuckbunny.org, lizenziert unter CC BY 3.0.

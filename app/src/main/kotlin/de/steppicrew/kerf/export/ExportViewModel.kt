@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.steppicrew.kerf.edit.Edit
+import de.steppicrew.kerf.mkv.MkvFormatException
 import de.steppicrew.kerf.mp4.IncompatibleSourcesException
 import de.steppicrew.kerf.mp4.Mp4FormatException
 import kotlinx.coroutines.CancellationException
@@ -55,6 +56,9 @@ class ExportViewModel(
                         _state.value = ExportState.Idle
                         throw e
                     } catch (e: Mp4FormatException) {
+                        Log.w(TAG, "Export unsupported", e)
+                        ExportState.Failed(ExportError.UNSUPPORTED)
+                    } catch (e: MkvFormatException) {
                         Log.w(TAG, "Export unsupported", e)
                         ExportState.Failed(ExportError.UNSUPPORTED)
                     } catch (e: IncompatibleSourcesException) {

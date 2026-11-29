@@ -7,7 +7,10 @@ import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import de.steppicrew.kerf.edit.Edit
 import de.steppicrew.kerf.media.displayName
+import de.steppicrew.kerf.mkv.MkvParser
+import de.steppicrew.kerf.mkv.MkvRemuxer
 import de.steppicrew.kerf.mp4.FileChannelSource
+import de.steppicrew.kerf.mp4.IncompatibleSourcesException
 import de.steppicrew.kerf.mp4.Mp4Parser
 import de.steppicrew.kerf.mp4.Mp4WriteCancelledException
 import de.steppicrew.kerf.mp4.RemuxSegment
@@ -20,9 +23,11 @@ import kotlinx.coroutines.withContext
 import java.io.FileInputStream
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
+import java.nio.channels.WritableByteChannel
 
 /**
- * Saves an edit as a new video in Movies/Kerf by stream copy; the source is never changed. The file
+ * Saves an edit as a new video in Movies/Kerf by stream copy, in the source's container; the
+ * source is never changed. The file
  * is written as a pending MediaStore entry, invisible to other apps until it is complete, and
  * deleted if the export fails or is cancelled, so no half-written video is ever left behind.
  */
@@ -39,17 +44,16 @@ class Exporter(
             val descriptors = uris.map { open(Uri.parse(it), "r") }
             try {
                 val sources = descriptors.map { FileChannelSource(FileInputStream(it.fileDescriptor).channel) }
-                val movies = sources.map { Mp4Parser.parse(it) }
                 val segments = edit.segments.map { RemuxSegment(uris.indexOf(it.sourceUri), it.startUs, it.endUs) }
-                val plan = Remuxer.plan(movies, sources, segments)
-                val target = createPending(displayName(Uri.parse(uris.first())))
+                val plan = plan(sources, segments)
+                val target = createPending(displayName(Uri.parse(uris.first()), plan.extension), plan.mimeType)
                 var published = false
                 try {
                     val coroutine = currentCoroutineContext()
                     var reported = -1f
                     open(target, "w").use { out ->
                         FileOutputStream(out.fileDescriptor).channel.use { channel ->
-                            plan.writer.write(channel) { written, total ->
+                            plan.write(channel) { written, total ->
                                 // Per sample is hundreds of thousands of calls; the UI needs a few hundred.
                                 val progress = written.toFloat() / total
                                 if (progress - reported >= PROGRESS_STEP) {
@@ -79,11 +83,39 @@ class Exporter(
         mode: String,
     ): ParcelFileDescriptor = context.contentResolver.openFileDescriptor(uri, mode) ?: throw FileNotFoundException("Cannot open $uri")
 
-    private fun createPending(name: String): Uri {
+    /** A planned export in the sources' container: MP4 (and MOV) to MP4, Matroska to Matroska, WebM to WebM. */
+    private class Plan(
+        val mimeType: String,
+        val extension: String,
+        val write: (WritableByteChannel, (Long, Long) -> Boolean) -> Unit,
+    )
+
+    private fun plan(
+        sources: List<FileChannelSource>,
+        segments: List<RemuxSegment>,
+    ): Plan {
+        val matroska = sources.map { MkvParser.isMatroska(it) }
+        if (matroska.distinct().size > 1) throw IncompatibleSourcesException("MP4 and Matroska sources can't be joined")
+        if (!matroska.first()) {
+            val writer = Remuxer.plan(sources.map { Mp4Parser.parse(it) }, sources, segments).writer
+            return Plan("video/mp4", "mp4") { out, progress -> writer.write(out, progress) }
+        }
+        val writer = MkvRemuxer.plan(sources.map { MkvParser.parse(it) }, sources, segments).writer
+        return if (writer.docType == "webm") {
+            Plan("video/webm", "webm") { out, progress -> writer.write(out, progress) }
+        } else {
+            Plan("video/x-matroska", "mkv") { out, progress -> writer.write(out, progress) }
+        }
+    }
+
+    private fun createPending(
+        name: String,
+        mimeType: String,
+    ): Uri {
         val values =
             ContentValues().apply {
                 put(MediaStore.Video.Media.DISPLAY_NAME, name)
-                put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+                put(MediaStore.Video.Media.MIME_TYPE, mimeType)
                 put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/Kerf")
                 put(MediaStore.Video.Media.IS_PENDING, 1)
             }
@@ -96,10 +128,13 @@ class Exporter(
         context.contentResolver.update(uri, values, null, null)
     }
 
-    /** "<source name> (Kerf).mp4"; MediaStore adds a number if that name is taken. */
-    private fun displayName(source: Uri): String {
-        val name = context.displayName(source) ?: "video.mp4"
-        return name.substringBeforeLast('.') + " (Kerf).mp4"
+    /** "<source name> (Kerf).<extension>"; MediaStore adds a number if that name is taken. */
+    private fun displayName(
+        source: Uri,
+        extension: String,
+    ): String {
+        val name = context.displayName(source) ?: "video"
+        return name.substringBeforeLast('.') + " (Kerf).$extension"
     }
 
     private companion object {

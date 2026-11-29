@@ -2,7 +2,7 @@
 <resources>
     <string name="open_video">Video öffnen</string>
     <string name="open_other_video">Anderes Video öffnen</string>
-    <string name="error_unsupported">Dieses Video kann nicht geöffnet werden. Kerf unterstützt MP4- und MOV-Dateien, die nicht fragmentiert sind.</string>
+    <string name="error_unsupported">Dieses Video kann nicht geöffnet werden. Kerf unterstützt MP4-, MOV-, MKV- und WebM-Dateien mit einer Videospur (MP4 und MOV nicht fragmentiert).</string>
     <string name="error_unreadable">Die Datei konnte nicht gelesen werden.</string>
     <string name="previous_keyframe">Vorheriger Keyframe</string>
     <string name="next_keyframe">Nächster Keyframe</string>

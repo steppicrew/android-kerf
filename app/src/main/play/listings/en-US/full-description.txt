@@ -18,6 +18,6 @@ The new video keeps the original's codec settings, HDR information, rotation and
 PRIVATE BY DESIGN
 Kerf has no internet permission at all. Your videos never leave your device, and there are no ads, no tracking and no account. Kerf asks for no access to your photo library: it reads only the videos you choose.
 
-Kerf works with MP4 videos, including H.264 and HEVC recordings from phones.
+Kerf works with MP4 and MOV videos, including H.264 and HEVC recordings from phones, and with MKV and WebM files, keeping all their audio tracks, subtitles and chapters. A cut video stays in its original format.
 
 Screenshots show "Big Buck Bunny" © 2008 Blender Foundation | www.bigbuckbunny.org, licensed under CC BY 3.0.

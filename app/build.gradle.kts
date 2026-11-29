@@ -104,6 +104,7 @@ kotlin {
 dependencies {
     implementation(project(":core:edit"))
     implementation(project(":core:mp4"))
+    implementation(project(":core:mkv"))
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)

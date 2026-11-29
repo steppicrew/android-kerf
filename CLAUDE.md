@@ -14,13 +14,13 @@ no quality loss, export runs in seconds.
 - Remove parts of a video (keep/remove segments)
 - Concatenate videos with identical stream parameters
 - Preview the edit result before export
-- Export as MP4 via stream copy (no re-encode)
+- Export via stream copy (no re-encode), in the source's container: MP4/MOV → MP4, MKV → MKV,
+  WebM → WebM
 
 ### Later
 - **Smart cut**: if a start point is not a keyframe, re-encode only the frames
   up to the next keyframe, stream-copy the rest
 - Track handling (remove audio, keep selected tracks)
-- Additional containers (MKV, MOV)
 
 ### Non-goals
 - Effects, filters, transitions, text, music – Kerf is a cutter, not a creative editor
@@ -114,6 +114,8 @@ Public page (linked from Play): https://steppicrew.github.io/android-kerf/
 
 ```
 core/mp4/      Pure JVM: MP4 box parser, sample tables, keyframe index (edit-list aware)
+core/mkv/      Pure JVM: Matroska/WebM parser (block headers only), remux planner and writer;
+               uses core:mp4's SeekableSource and RemuxSegment
 core/edit/     Pure JVM: Keyframes, Edit/Segment model, validation, History (undo/redo)
 app/           Android app, package de.steppicrew.kerf (debug: de.steppicrew.kerf.debug)
   ui/          Compose screens, timeline, handles, thumbnail strip
@@ -176,6 +178,21 @@ app/           Android app, package de.steppicrew.kerf (debug: de.steppicrew.ker
   So a project also matches by display name + duration: picking the same video again restores it
   and moves the entry to the picker's URI. A saved edit that no longer fits the file is dropped.
 
+### Matroska (MKV, WebM)
+- Detected by the EBML magic (`MkvParser.isMatroska`), in `VideoIndexer` and `Exporter`. Keyframes and
+  frame times come from every block header (SimpleBlock key flag, BlockGroup without
+  ReferenceBlock); laced blocks are split into frames. Cues are not read. Small reads go through a
+  64 KB read-ahead window in `EbmlReader` (one reused buffer; the source size is asked once,
+  since `fstat` on shared storage is slow). Opening 10 min 1080p: ~0.7 s warm, release build.
+- Output keeps all audio, subtitle and metadata tracks (further video tracks are dropped), copies
+  Tracks, Attachments and Info verbatim (new Duration; SegmentUID and links dropped), moves
+  chapters with the content and drops statistics tags (DURATION, BPS, NUMBER_OF_*, `_STATISTICS_*`).
+- No edit lists in Matroska: **every** segment end, the last one too, moves to a clean point
+  (exact without B-frames). Open-GOP leading frames are dropped. Clusters start at each video
+  keyframe; Cues are written for them. Sizes are fixed 8-byte vints so the layout is planned first.
+- Never call `ByteBuffer.position(Int)` / `limit(Int)` in core code: those overloads only exist
+  from API 30; go through `Buffer` (`setPosition`/`setLimit` in `Ebml.kt`).
+
 ### Known edge cases to test
 - HEVC and HDR (HLG/HDR10) phone recordings
 - Variable frame rate
@@ -201,7 +218,8 @@ app/           Android app, package de.steppicrew.kerf (debug: de.steppicrew.ker
 ./gw ktlintCheck detekt :app:lintDebug               # lint (ktlintFormat fixes style)
 ```
 
-MP4 test fixtures live in `core/mp4/src/test/resources` (FFmpeg commands in its README).
+MP4 test fixtures live in `core/mp4/src/test/resources`, Matroska ones in `core/mkv/src/test/resources`
+(FFmpeg and mkvmerge commands in their READMEs).
 
 ## Release and secrets
 - `.env` (gitignored, template `.env.sample`) holds the upload keystore path/alias/password and

@@ -26,6 +26,7 @@ import de.steppicrew.kerf.edit.selection
 import de.steppicrew.kerf.entitlement
 import de.steppicrew.kerf.media.VideoIndexer
 import de.steppicrew.kerf.media.displayName
+import de.steppicrew.kerf.mkv.MkvFormatException
 import de.steppicrew.kerf.mp4.Mp4FormatException
 import de.steppicrew.kerf.player.PreviewPlayer
 import de.steppicrew.kerf.project.Project
@@ -204,6 +205,9 @@ class EditorViewModel(
                         _positionUs.value = positionUs
                         ready
                     } catch (e: Mp4FormatException) {
+                        Log.w(TAG, "Unsupported file $uri", e)
+                        EditorState.Failed(OpenError.UNSUPPORTED)
+                    } catch (e: MkvFormatException) {
                         Log.w(TAG, "Unsupported file $uri", e)
                         EditorState.Failed(OpenError.UNSUPPORTED)
                     } catch (e: IOException) {
