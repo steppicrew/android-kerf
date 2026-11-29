@@ -12,11 +12,11 @@ The app has no internet permission at all. This is not just a promise: Android i
 
 ## Only the videos you choose
 
-Kerf asks for no permission to your photos or videos. It can read only a video that you pick in Android's file picker, share with Kerf, or open with Kerf from another app. It never browses your library on its own.
+Kerf asks for no permission to your photos or videos. It can read only a video that you pick in Android's file picker, share with Kerf, or open with Kerf from another app. It never browses your library on its own. For a video picked in the file picker, Kerf keeps the permission to read that one file while it is on Kerf's list of recent videos, so you can continue editing it later.
 
-## Almost nothing is stored
+## What stays on your device
 
-Kerf keeps no record of the videos you open or how you edit them: an edit exists only while the app is open. The only thing it remembers, on your device, is whether you own Kerf Pro, so that Pro also works offline. Android backup to the cloud is turned off for the app, so nothing is copied to an online backup.
+So that you can continue where you left off, Kerf remembers your 20 most recent videos: the link to each file, its name and length, and your cuts. This stays in the app's private storage on your device, where no other app can read it. Removing a video from the list, or uninstalling Kerf, deletes what was stored about it and ends Kerf's permission to read it. Kerf also remembers whether you own Kerf Pro, so that Pro also works offline. Android backup to the cloud is turned off for the app, so nothing is copied to an online backup.
 
 ## Saving your cut
 

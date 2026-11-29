@@ -25,13 +25,19 @@ import de.steppicrew.kerf.edit.remove
 import de.steppicrew.kerf.edit.selection
 import de.steppicrew.kerf.entitlement
 import de.steppicrew.kerf.media.VideoIndexer
+import de.steppicrew.kerf.media.displayName
 import de.steppicrew.kerf.mp4.Mp4FormatException
 import de.steppicrew.kerf.player.PreviewPlayer
+import de.steppicrew.kerf.project.Project
+import de.steppicrew.kerf.projects
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -70,7 +76,7 @@ enum class Mark { IN, OUT }
 /** EDIT shows the source, with removed parts, and allows cutting; RESULT plays what export will write. */
 enum class ViewMode { EDIT, RESULT }
 
-enum class OpenError { UNSUPPORTED, UNREADABLE }
+enum class OpenError { UNSUPPORTED, UNREADABLE, NO_ACCESS }
 
 /**
  * The editor's position is source time in [ViewMode.EDIT] and output time in [ViewMode.RESULT];
@@ -116,6 +122,26 @@ private fun EditorState.Ready.stepStops(): Timestamps =
         ViewMode.RESULT -> Timestamps(longArrayOf(0) + edit.cutPointsUs())
     }
 
+/** The saved project's edit, marks and playhead if they still fit the file, else a fresh start. */
+private fun Source.restore(project: Project?): Pair<EditorState.Ready, Long> {
+    val edit =
+        project?.takeIf { it.durationUs == durationUs }?.let { saved ->
+            try {
+                Edit.of(this, saved.segments)
+            } catch (e: IllegalArgumentException) {
+                Log.w(TAG, "Saved edit no longer fits $uri", e)
+                null
+            }
+        }
+    if (project == null || edit == null) return EditorState.Ready(this, History(Edit.of(this))) to 0L
+
+    fun fitting(us: Long?) = us?.takeIf { it in 0..durationUs }
+    val ready = EditorState.Ready(this, History(edit), markInUs = fitting(project.markInUs), markOutUs = fitting(project.markOutUs))
+    return ready to (fitting(project.positionUs) ?: 0L)
+}
+
+private const val TAG = "Kerf"
+
 class EditorViewModel(
     application: Application,
 ) : AndroidViewModel(application) {
@@ -135,6 +161,9 @@ class EditorViewModel(
     // While dragging, the UI's position leads; polling the lagging player would make the playhead jump back.
     private var scrubbing = false
 
+    // The open video's file name, for the recent projects list.
+    private var sourceName = ""
+
     init {
         viewModelScope.launch {
             while (isActive) {
@@ -143,27 +172,79 @@ class EditorViewModel(
                 delay(POSITION_POLL_MS)
             }
         }
+        // Opening and every change to the edit or the marks is saved, after a pause so a drag is written once.
+        viewModelScope.launch {
+            state
+                .filterIsInstance<EditorState.Ready>()
+                .distinctUntilChanged { a, b ->
+                    a.source === b.source && a.edit.segments == b.edit.segments && a.markInUs == b.markInUs && a.markOutUs == b.markOutUs
+                }.collectLatest {
+                    delay(SAVE_DELAY_MS)
+                    save()
+                }
+        }
     }
 
+    /** Opens a video, continuing its saved project if there is one. */
     fun open(uri: Uri) {
+        save()
         openJob?.cancel()
         _state.value = EditorState.Loading
+        val app = getApplication<Application>()
+        app.projects.keepAccess(uri)
         openJob =
             viewModelScope.launch {
                 _state.value =
                     try {
-                        val source = VideoIndexer.index(getApplication(), uri)
-                        preview.showSource(source.uri, 0)
-                        _positionUs.value = 0
-                        EditorState.Ready(source, History(Edit.of(source)))
+                        val source = VideoIndexer.index(app, uri)
+                        sourceName = app.displayName(uri) ?: uri.lastPathSegment.orEmpty()
+                        val video = Project(source.uri, sourceName, source.durationUs, emptyList())
+                        val (ready, positionUs) = source.restore(app.projects.find(video))
+                        preview.showSource(source.uri, positionUs)
+                        _positionUs.value = positionUs
+                        ready
                     } catch (e: Mp4FormatException) {
                         Log.w(TAG, "Unsupported file $uri", e)
                         EditorState.Failed(OpenError.UNSUPPORTED)
                     } catch (e: IOException) {
                         Log.w(TAG, "Cannot read $uri", e)
                         EditorState.Failed(OpenError.UNREADABLE)
+                    } catch (e: SecurityException) {
+                        // A shared video's permission ends with the process; reopened from the list, it is gone.
+                        Log.w(TAG, "No permission for $uri", e)
+                        EditorState.Failed(OpenError.NO_ACCESS)
                     }
             }
+    }
+
+    /** Saves the project and goes back to the start screen with the recent projects. */
+    fun close() {
+        save()
+        openJob?.cancel()
+        preview.pause()
+        preview.clear()
+        _state.value = EditorState.Empty
+    }
+
+    /** Saves the open project now, e.g. when the app goes to the background; the playhead is kept too. */
+    fun save() {
+        val ready = _state.value as? EditorState.Ready ?: return
+        val positionUs =
+            when (ready.mode) {
+                ViewMode.EDIT -> _positionUs.value
+                ViewMode.RESULT -> ready.edit.locate(_positionUs.value).sourceUs
+            }
+        getApplication<Application>().projects.save(
+            Project(
+                uri = ready.source.uri,
+                name = sourceName,
+                durationUs = ready.source.durationUs,
+                segments = ready.edit.segments.map { it.startUs to it.endUs },
+                markInUs = ready.markInUs,
+                markOutUs = ready.markOutUs,
+                positionUs = positionUs,
+            ),
+        )
     }
 
     /** Switches between the source and the result, keeping the playhead on the same frame. */
@@ -354,7 +435,7 @@ class EditorViewModel(
     }
 
     private companion object {
-        const val TAG = "Kerf"
         const val POSITION_POLL_MS = 33L
+        const val SAVE_DELAY_MS = 500L
     }
 }

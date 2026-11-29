@@ -21,3 +21,6 @@ internal fun formatUs(us: Long): String {
         String.format(Locale.ROOT, "%d:%02d.%03d", m, s, ms)
     }
 }
+
+/** [formatUs] without the milliseconds, for durations at a glance. */
+internal fun formatDurationUs(us: Long): String = formatUs(us).substringBeforeLast('.')

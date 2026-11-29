@@ -27,6 +27,12 @@ class MainActivity : ComponentActivity() {
         setContent { KerfApp(viewModel, exportViewModel) }
     }
 
+    override fun onStop() {
+        super.onStop()
+        // Keeps the playhead too, which is not saved while it moves.
+        viewModel.save()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         intent.videoUri()?.let(viewModel::open)

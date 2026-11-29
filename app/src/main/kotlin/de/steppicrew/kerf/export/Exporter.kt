@@ -5,8 +5,8 @@ import android.content.Context
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
-import android.provider.OpenableColumns
 import de.steppicrew.kerf.edit.Edit
+import de.steppicrew.kerf.media.displayName
 import de.steppicrew.kerf.mp4.FileChannelSource
 import de.steppicrew.kerf.mp4.Mp4Parser
 import de.steppicrew.kerf.mp4.Mp4WriteCancelledException
@@ -98,11 +98,7 @@ class Exporter(
 
     /** "<source name> (Kerf).mp4"; MediaStore adds a number if that name is taken. */
     private fun displayName(source: Uri): String {
-        val name =
-            context.contentResolver
-                .query(source, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-                ?.use { if (it.moveToFirst()) it.getString(0) else null }
-                ?: "video.mp4"
+        val name = context.displayName(source) ?: "video.mp4"
         return name.substringBeforeLast('.') + " (Kerf).mp4"
     }
 

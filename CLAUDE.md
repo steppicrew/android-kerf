@@ -86,12 +86,12 @@ Public page (linked from Play): https://steppicrew.github.io/android-kerf/
 - Every sentence is a claim about the shipped build – **change the text in the same commit as
   the behaviour.** It currently promises: no `INTERNET` permission (Media3 adds only
   `ACCESS_NETWORK_STATE`), no analytics/crash reporting/ads, no media permission (videos only
-  via picker/share/open-with), nothing persisted, `allowBackup="false"`, exports go to
+  via picker/share/open-with), only the 20 recent projects persisted (link, name, length, cuts;
+  picker URIs keep their read permission while listed), `allowBackup="false"`, exports go to
   Movies/Kerf with the original's metadata (incl. location) and never change the original.
 - Play Billing pulls in Google's datatransport (diagnostics upload, adds `INTERNET`): the app manifest
   removes the permission and the CCT backend. Check the release APK's permissions after dependency
   updates (`aapt2 dump xmltree ... AndroidManifest.xml`). The policy has a Kerf Pro section.
-- Saving projects needs a policy update when it lands.
 
 ## UX principles
 - One main screen: preview on top, zoomable timeline below, actions: **Keep / Remove / Export**
@@ -167,6 +167,14 @@ app/           Android app, package de.steppicrew.kerf (debug: de.steppicrew.ker
 - Debug builds: `--es kerf.debug.keep startUs:endUs,...` on the `am start` VIEW intent keeps those
   ranges and exports (`src/debug/.../DebugIntents.kt`; the `src/release` twin is a no-op). Use it
   to test exports on the phone, check with ffprobe, then delete the file from Movies/Kerf.
+
+### Projects
+- `project/ProjectStore`: one JSON file per recent video in `filesDir/projects` (org.json, no
+  library), the last 20; saved 0.5 s after each edit/mark change and on `onStop`. Only the present
+  edit is kept, not the undo history.
+- A shared / opened-with URI's permission ends with the process; only picker URIs can be persisted.
+  So a project also matches by display name + duration: picking the same video again restores it
+  and moves the entry to the picker's URI. A saved edit that no longer fits the file is dropped.
 
 ### Known edge cases to test
 - HEVC and HDR (HLG/HDR10) phone recordings

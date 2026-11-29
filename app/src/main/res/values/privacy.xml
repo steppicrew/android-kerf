@@ -14,10 +14,10 @@
     <string name="privacy_no_network_body">The app has no internet permission at all. This is not just a promise: Android itself prevents the app from making any network connection. There is no server that could receive your videos, and no analytics, tracking, crash reporting or advertising. Opening, previewing and cutting a video all happen on your device.</string>
 
     <string name="privacy_access_title">Only the videos you choose</string>
-    <string name="privacy_access_body">Kerf asks for no permission to your photos or videos. It can read only a video that you pick in Android\'s file picker, share with Kerf, or open with Kerf from another app. It never browses your library on its own.</string>
+    <string name="privacy_access_body">Kerf asks for no permission to your photos or videos. It can read only a video that you pick in Android\'s file picker, share with Kerf, or open with Kerf from another app. It never browses your library on its own. For a video picked in the file picker, Kerf keeps the permission to read that one file while it is on Kerf\'s list of recent videos, so you can continue editing it later.</string>
 
-    <string name="privacy_storage_title">Almost nothing is stored</string>
-    <string name="privacy_storage_body">Kerf keeps no record of the videos you open or how you edit them: an edit exists only while the app is open. The only thing it remembers, on your device, is whether you own Kerf Pro, so that Pro also works offline. Android backup to the cloud is turned off for the app, so nothing is copied to an online backup.</string>
+    <string name="privacy_storage_title">What stays on your device</string>
+    <string name="privacy_storage_body">So that you can continue where you left off, Kerf remembers your 20 most recent videos: the link to each file, its name and length, and your cuts. This stays in the app\'s private storage on your device, where no other app can read it. Removing a video from the list, or uninstalling Kerf, deletes what was stored about it and ends Kerf\'s permission to read it. Kerf also remembers whether you own Kerf Pro, so that Pro also works offline. Android backup to the cloud is turned off for the app, so nothing is copied to an online backup.</string>
 
     <string name="privacy_export_title">Saving your cut</string>
     <string name="privacy_export_body">When you export, Kerf saves the cut video as a new file in the Movies/Kerf folder on your device. It copies the original\'s metadata, such as the recording date and, if the original has one, the location, so the new file is described like the original. The original file is never changed.</string>

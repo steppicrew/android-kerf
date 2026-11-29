@@ -3,6 +3,7 @@
 
 package de.steppicrew.kerf.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
@@ -35,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
@@ -61,9 +63,12 @@ fun EditorScreen(
 
     Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
         when (val s = state) {
-            EditorState.Empty -> Button(onClick = openVideo) { Text(stringResource(R.string.open_video)) }
+            EditorState.Empty -> StartScreen(openVideo) { viewModel.open(it.uri.toUri()) }
             EditorState.Loading -> CircularProgressIndicator()
-            is EditorState.Failed -> FailedMessage(s.reason, openVideo)
+            is EditorState.Failed -> {
+                BackHandler(onBack = viewModel::close)
+                FailedMessage(s.reason, openVideo)
+            }
             is EditorState.Ready -> Editor(viewModel, s, openVideo) { exportViewModel.export(s.edit) }
         }
     }
@@ -80,9 +85,12 @@ private fun FailedMessage(
             when (reason) {
                 OpenError.UNSUPPORTED -> R.string.error_unsupported
                 OpenError.UNREADABLE -> R.string.error_unreadable
+                OpenError.NO_ACCESS -> R.string.error_no_access
             }
         Text(stringResource(message), modifier = Modifier.padding(horizontal = 24.dp))
-        Button(onClick = onOpen) { Text(stringResource(R.string.open_other_video)) }
+        // Without access the same video is picked again, otherwise usually another one.
+        val open = if (reason == OpenError.NO_ACCESS) R.string.open_video else R.string.open_other_video
+        Button(onClick = onOpen) { Text(stringResource(open)) }
     }
 }
 
@@ -98,6 +106,8 @@ private fun Editor(
     val edit = state.edit
     val source = state.source
     val keyframeTicks = remember(source) { source.keyframes.toLongArray() }
+    // Back closes the video, to the recent projects; from there it leaves the app.
+    BackHandler(onBack = viewModel::close)
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -111,7 +121,7 @@ private fun Editor(
             FilledTonalIconButton(onClick = onExport) {
                 Icon(painterResource(R.drawable.ic_export), stringResource(R.string.export))
             }
-            OverflowMenu(onShowPro = { viewModel.showPro(true) })
+            OverflowMenu(onShowPro = { viewModel.showPro(true) }, onClose = viewModel::close)
         }
         VideoView(viewModel.preview.player, Modifier.weight(1f).fillMaxWidth())
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

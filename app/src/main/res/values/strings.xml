@@ -56,4 +56,10 @@
     <string name="pro_pending">Your purchase is waiting for payment. Kerf Pro unlocks as soon as it is paid.</string>
     <string name="pro_buy">Buy for %1$s</string>
     <string name="pro_not_now">Not now</string>
+    <string name="recent_title">Recent videos</string>
+    <string name="recent_result">Result %1$s of %2$s</string>
+    <string name="recent_forget">Remove from the list</string>
+    <string name="menu_close">Close video</string>
+    <string name="error_no_access">Kerf can no longer read this video: it was shared or opened from another app, and that permission ends when Kerf closes. Pick it with “Open video” instead, and your cuts are back.</string>
+    <string name="recent_just_now">just now</string>
 </resources>

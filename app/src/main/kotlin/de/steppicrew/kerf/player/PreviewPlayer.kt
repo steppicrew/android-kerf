@@ -64,6 +64,9 @@ class PreviewPlayer(
 
     fun pause() = exo.pause()
 
+    /** Shows nothing: the video was closed. */
+    fun clear() = exo.clearMediaItems()
+
     /** Fast, approximate seek for scrubbing. */
     fun scrubTo(
         index: Int,

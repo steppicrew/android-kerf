@@ -51,4 +51,10 @@
     <string name="pro_pending">Dein Kauf wartet auf die Zahlung. Kerf Pro wird freigeschaltet, sobald sie eingegangen ist.</string>
     <string name="pro_buy">Für %1$s kaufen</string>
     <string name="pro_not_now">Nicht jetzt</string>
+    <string name="recent_title">Zuletzt bearbeitet</string>
+    <string name="recent_result">Ergebnis %1$s von %2$s</string>
+    <string name="recent_forget">Aus der Liste entfernen</string>
+    <string name="menu_close">Video schließen</string>
+    <string name="error_no_access">Kerf darf dieses Video nicht mehr lesen: Es wurde geteilt oder aus einer anderen App geöffnet, und diese Erlaubnis endet, wenn Kerf geschlossen wird. Wähle es stattdessen mit „Video öffnen“ aus, dann sind deine Schnitte wieder da.</string>
+    <string name="recent_just_now">gerade eben</string>
 </resources>

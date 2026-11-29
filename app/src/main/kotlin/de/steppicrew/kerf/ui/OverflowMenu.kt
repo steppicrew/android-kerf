@@ -24,9 +24,12 @@ import de.steppicrew.kerf.billing.RestoreResult
 import de.steppicrew.kerf.entitlement
 import kotlinx.coroutines.launch
 
-/** Everything beyond the main actions: Kerf Pro, restoring it, and debug switches. */
+/** Everything beyond the main actions: closing the video, Kerf Pro, restoring it, and debug switches. */
 @Composable
-fun OverflowMenu(onShowPro: () -> Unit) {
+fun OverflowMenu(
+    onShowPro: () -> Unit,
+    onClose: () -> Unit,
+) {
     val context = LocalContext.current
     val entitlement = context.entitlement
     val pro by entitlement.state.collectAsStateWithLifecycle()
@@ -37,6 +40,13 @@ fun OverflowMenu(onShowPro: () -> Unit) {
             Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_close)) },
+                onClick = {
+                    open = false
+                    onClose()
+                },
+            )
             DropdownMenuItem(
                 text = { Text(stringResource(if (pro.isPro) R.string.menu_pro_unlocked else R.string.menu_pro)) },
                 onClick = {
