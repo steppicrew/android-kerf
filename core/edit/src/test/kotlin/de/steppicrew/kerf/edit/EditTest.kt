@@ -182,3 +182,18 @@ class HistoryTest {
         assertEquals(7, h.present)
     }
 }
+
+class SavedEditTest {
+    @Test
+    fun `restores the saved segments`() {
+        val edit = Edit.of(clip, listOf(0L to 3 * S, 6 * S to 9 * S))
+        assertEquals(listOf(Segment("a.mp4", 0, 3 * S), Segment("a.mp4", 6 * S, 9 * S)), edit.segments)
+    }
+
+    @Test
+    fun `rejects segments that no longer fit the file`() {
+        assertThrows(IllegalArgumentException::class.java) { Edit.of(clip, listOf(S to 3 * S)) }
+        assertThrows(IllegalArgumentException::class.java) { Edit.of(clip, listOf(0L to 11 * S)) }
+        assertThrows(IllegalArgumentException::class.java) { Edit.of(clip, emptyList()) }
+    }
+}

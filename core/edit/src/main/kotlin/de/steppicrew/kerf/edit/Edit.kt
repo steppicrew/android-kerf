@@ -133,6 +133,19 @@ class Edit private constructor(
         /** An edit that keeps all of [source]. */
         fun of(source: Source): Edit = Edit(listOf(wholeSource(source)), mapOf(source.uri to source))
 
+        /**
+         * A saved edit of [source], given as its segments' `[startUs, endUs)` ranges. Throws
+         * [IllegalArgumentException] if they no longer fit the source, e.g. because the file changed.
+         */
+        fun of(
+            source: Source,
+            ranges: List<Pair<Long, Long>>,
+        ): Edit {
+            require(ranges.isNotEmpty()) { "An edit needs a segment" }
+            val edit = of(source)
+            return Edit(ranges.map { (start, end) -> edit.validSegment(source.uri, start, end) }, edit.sources)
+        }
+
         private fun wholeSource(source: Source): Segment = Segment(source.uri, source.keyframes.first, source.durationUs)
     }
 }
