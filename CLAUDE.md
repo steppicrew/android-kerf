@@ -96,6 +96,10 @@ Public page (linked from Play): https://steppicrew.github.io/android-kerf/
 ## UX principles
 - One main screen: preview on top, zoomable timeline below, actions: **Keep / Remove / Export**
 - Everything else goes in an overflow menu
+- Two tools for one finger on the timeline (`Tool`): **Playhead** (tap/drag seeks, hold-drag
+  selects) and **Cut points** (tap selects the nearest mark or cut, a drag anywhere moves the selected
+  one relatively, the step buttons move it). Never guess from where a finger lands what it meant.
+- The screen stays on while playing and exporting (`KeepScreenOn`)
 - What the user sees is what gets cut: the UI shows only cut points the export can produce
 - Never block the UI thread; export runs in the background with progress and cancel
 

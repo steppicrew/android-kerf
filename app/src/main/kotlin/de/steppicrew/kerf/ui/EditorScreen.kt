@@ -139,10 +139,9 @@ private fun Editor(
                     )
                 }
             }
+            if (editing) ToolSwitch(state.tool, viewModel::setTool)
             EditActions(viewModel, state)
-            state.message?.let {
-                Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-            }
+            Hint(state)
             Transport(viewModel, state)
         }
     }
@@ -166,14 +165,14 @@ private fun EditorTimeline(
             keptSegments = edit.segments.filter { it.sourceUri == source.uri },
             selection = state.selection,
             marks = listOfNotNull(state.markInUs?.let { Mark.IN to it }, state.markOutUs?.let { Mark.OUT to it }).toMap(),
-            attachedMark = state.attachedMark,
             positionUs = positionUs,
             onScrub = viewModel::scrubTo,
-            onMarkTap = viewModel::selectMark,
-            onMarkDrag = viewModel::dragMark,
+            tool = state.tool,
+            selected = state.selected,
             onSelect = viewModel::selectRange,
             cuts = remember(edit, source) { edit.cutEdges(source) },
-            onCutDrag = viewModel::dragCut,
+            onBorderSelect = viewModel::selectBorder,
+            onBorderDrag = viewModel::dragBorder,
             onScrubEnd = viewModel::seekTo,
         )
     } else {
@@ -183,7 +182,6 @@ private fun EditorTimeline(
             keptSegments = listOf(Segment(source.uri, 0, edit.durationUs)),
             selection = null,
             marks = emptyMap(),
-            attachedMark = null,
             positionUs = positionUs,
             onScrub = viewModel::scrubTo,
             onScrubEnd = viewModel::seekTo,
@@ -209,6 +207,46 @@ private fun ModeSwitch(
     }
 }
 
+/**
+ * Feedback for the last action, else what the timeline does with the current tool. Always two
+ * lines high, so switching tools never moves the timeline under the finger.
+ */
+@Composable
+private fun Hint(state: EditorState.Ready) {
+    val message = state.message
+    val hint =
+        when {
+            state.mode != ViewMode.EDIT -> null
+            state.tool == Tool.PLAYHEAD -> R.string.hint_playhead
+            state.borders().isEmpty() -> R.string.hint_no_cut_points
+            else -> R.string.hint_cut_points
+        }
+    Text(
+        (message ?: hint)?.let { stringResource(it) }.orEmpty(),
+        color = if (message != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+        minLines = 2,
+    )
+}
+
+/** What a drag on the timeline and the step buttons move: the playhead, or the selected cut point. */
+@Composable
+private fun ToolSwitch(
+    tool: Tool,
+    onSelect: (Tool) -> Unit,
+) {
+    val labels = mapOf(Tool.PLAYHEAD to R.string.tool_playhead, Tool.CUT_POINTS to R.string.tool_cut_points)
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        Tool.entries.forEachIndexed { index, entry ->
+            SegmentedButton(
+                selected = tool == entry,
+                onClick = { onSelect(entry) },
+                shape = SegmentedButtonDefaults.itemShape(index, Tool.entries.size),
+            ) { Text(stringResource(labels.getValue(entry)), maxLines = 1) }
+        }
+    }
+}
+
 /** In/Out, selecting or deleting a mark, and Keep/Remove. Disabled in the result view: edits apply to the source. */
 @Composable
 private fun EditActions(
@@ -225,10 +263,10 @@ private fun EditActions(
             Icon(painterResource(R.drawable.ic_mark_out), stringResource(R.string.mark_out))
         }
         val hasMarks = editing && (state.markInUs != null || state.markOutUs != null)
-        IconButton(onClick = viewModel::nextMark, enabled = hasMarks) {
+        IconButton(onClick = viewModel::nextBorder, enabled = editing && state.borders().isNotEmpty()) {
             Icon(painterResource(R.drawable.ic_next_mark), stringResource(R.string.next_mark))
         }
-        IconButton(onClick = viewModel::deleteMark, enabled = hasMarks) {
+        IconButton(onClick = viewModel::deleteMark, enabled = hasMarks && state.selected !is Border.OfCut) {
             Icon(painterResource(R.drawable.ic_delete_mark), stringResource(R.string.delete_mark))
         }
         FilledTonalIconButton(onClick = viewModel::keep, enabled = canCut) {

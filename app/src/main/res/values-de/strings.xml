@@ -36,7 +36,7 @@
     <string name="export_error_write">Das Video konnte nicht geschrieben werden. Ist der Speicher voll?</string>
     <string name="cancel">Abbrechen</string>
     <string name="ok">OK</string>
-    <string name="next_mark">Andere Auswahlmarke wählen</string>
+    <string name="next_mark">Nächsten Schnittpunkt wählen</string>
     <string name="delete_mark">Gewählte Marke löschen (beide, wenn keine gewählt ist)</string>
     <string name="more">Weitere Optionen</string>
     <string name="menu_pro">Kerf Pro …</string>
@@ -55,6 +55,11 @@
     <string name="recent_result">Ergebnis %1$s von %2$s</string>
     <string name="recent_forget">Aus der Liste entfernen</string>
     <string name="menu_close">Video schließen</string>
+    <string name="tool_playhead">Abspielposition</string>
+    <string name="tool_cut_points">Schnittpunkte</string>
+    <string name="hint_playhead">Ziehe auf der Zeitleiste, um die Abspielposition zu verschieben. Halten, dann ziehen, wählt einen Teil aus.</string>
+    <string name="hint_cut_points">Tippe auf die Zeitleiste, um einen Schnittpunkt auszuwählen. Ziehe irgendwo oder nutze die Schrittknöpfe, um ihn zu verschieben.</string>
+    <string name="hint_no_cut_points">Noch keine Schnittpunkte. Setze zuerst einen Auswahlanfang oder ein Auswahlende.</string>
     <string name="error_no_access">Kerf darf dieses Video nicht mehr lesen: Es wurde geteilt oder aus einer anderen App geöffnet, und diese Erlaubnis endet, wenn Kerf geschlossen wird. Wähle es stattdessen mit „Video öffnen“ aus, dann sind deine Schnitte wieder da.</string>
     <string name="recent_just_now">gerade eben</string>
 </resources>

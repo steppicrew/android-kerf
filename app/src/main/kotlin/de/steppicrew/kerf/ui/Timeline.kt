@@ -39,15 +39,15 @@ import kotlin.math.abs
 
 /**
  * Timeline: kept segments on a solid track, removed parts tinted over the full height, a tick at
- * each of [ticksUs] (keyframes of a source, cuts of a result), the selection with its set [marks]
- * (the [attachedMark] drawn larger) and the playhead.
+ * each of [ticksUs] (keyframes of a source, cuts of a result), the selection with its set [marks],
+ * the [cuts] with handles at the bottom, and the playhead. The [selected] cut point is drawn larger.
  *
- * Gestures: a tap seeks ([onScrubEnd]); a drag scrubs ([onScrub] while moving, [onScrubEnd] on
- * release). On a mark, a tap selects it ([onMarkTap]) and a drag moves it ([onMarkDrag]). Holding
- * still, then dragging, selects a range from where it was held ([onSelect]; without it, it scrubs).
- * The [cuts] have handles at the bottom; dragging one moves that cut ([onCutDrag]).
- * Two fingers zoom and pan; the visible part follows the playhead, and a bar at the bottom shows
- * where it lies while zoomed.
+ * What one finger does depends on the [tool]. Moving the playhead: a tap seeks ([onScrubEnd]), a
+ * drag scrubs ([onScrub] while moving, [onScrubEnd] on release), and holding still, then dragging,
+ * selects a range from where it was held ([onSelect]). Moving cut points: a tap selects the cut
+ * point nearest to it ([onBorderSelect]), and a drag anywhere moves the selected one by as much as
+ * the finger moves ([onBorderDrag]), so it need not be hit exactly. In both, two fingers zoom and
+ * pan; the visible part follows the playhead, and a bar at the bottom shows where it lies while zoomed.
  */
 @Composable
 fun Timeline(
@@ -56,20 +56,24 @@ fun Timeline(
     keptSegments: List<Segment>,
     selection: Selection?,
     marks: Map<Mark, Long>,
-    attachedMark: Mark?,
     positionUs: Long,
     onScrub: (Long) -> Unit,
     onScrubEnd: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    onMarkTap: (Mark) -> Unit = {},
-    onMarkDrag: (mark: Mark, us: Long, done: Boolean) -> Unit = { _, _, _ -> },
+    tool: Tool = Tool.PLAYHEAD,
+    selected: Border? = null,
     onSelect: ((fromUs: Long, toUs: Long, done: Boolean) -> Unit)? = null,
     cuts: List<Pair<CutEdge, Long>> = emptyList(),
-    onCutDrag: (edge: CutEdge, us: Long, done: Boolean) -> Unit = { _, _, _ -> },
+    onBorderSelect: (Border) -> Unit = {},
+    onBorderDrag: (border: Border, us: Long, done: Boolean) -> Unit = { _, _, _ -> },
 ) {
     val colors = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
-    val gestures by rememberUpdatedState(TimelineGestures(marks, cuts, onScrub, onScrubEnd, onMarkTap, onMarkDrag, onCutDrag, onSelect))
+    val borders =
+        marks.map { (mark, us) -> Border.OfMark(mark) to us } + cuts.map { (edge, us) -> Border.OfCut(edge) to us }
+    val gestures by rememberUpdatedState(
+        TimelineGestures(tool, borders, selected, onScrub, onScrubEnd, onSelect, onBorderSelect, onBorderDrag),
+    )
     var window by remember(durationUs) { mutableStateOf(TimeWindow(0, durationUs)) }
     // Playing, stepping or jumping to a mark off screen brings the playhead back into view.
     LaunchedEffect(positionUs, durationUs) { window = window.showing(positionUs, durationUs) }
@@ -81,13 +85,12 @@ fun Timeline(
             .clipToBounds()
             .pointerInput(durationUs) {
                 awaitEachGesture {
-                    val handler = gestures
                     val width = size.width.toFloat()
                     val scale = TimeScale(width, window)
                     val down = awaitFirstDown()
-                    val lowerHalf = down.position.y > size.height / 2
-                    val grabbed = handler.handleNear(scale, down.position.x, lowerHalf, MARK_GRAB_RADIUS.dp.toPx())
                     val (gesture, at) = classify(down)
+                    // Read after the touch, not before it: the last gesture may have changed what is selected.
+                    val handler = gestures
                     when (gesture) {
                         Gesture.ZOOM ->
                             pinch {
@@ -100,14 +103,14 @@ fun Timeline(
                         Gesture.HOLD -> haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         else -> Unit
                     }
-                    if (gesture != Gesture.ZOOM) with(handler) { handle(gesture, grabbed, scale, down, at) }
+                    if (gesture != Gesture.ZOOM) with(handler) { handle(gesture, scale, down, at) }
                 }
             },
     ) {
         val scale = TimeScale(size.width, window)
         drawTrack(scale, keptSegments, ticksUs, colors)
-        drawCuts(scale, cuts, colors)
-        drawSelection(scale, selection, marks, attachedMark, colors)
+        drawCuts(scale, cuts, (selected as? Border.OfCut)?.edge, colors)
+        drawSelection(scale, selection, marks, (selected as? Border.OfMark)?.mark, colors)
         val x = scale.x(positionUs)
         drawLine(colors.primary, Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx())
         if (window.spanUs < durationUs) drawOverview(window, durationUs, colors)
@@ -197,73 +200,34 @@ private suspend fun AwaitPointerEventScope.follow(
     return x
 }
 
-/** Something on the timeline a finger can grab: a selection mark or a cut. */
-private sealed interface Handle {
-    data class OfMark(
-        val mark: Mark,
-    ) : Handle
-
-    data class OfCut(
-        val edge: CutEdge,
-        val us: Long,
-    ) : Handle
-}
-
 private class TimelineGestures(
-    val marks: Map<Mark, Long>,
-    val cuts: List<Pair<CutEdge, Long>>,
+    val tool: Tool,
+    val borders: List<Pair<Border, Long>>,
+    val selected: Border?,
     val onScrub: (Long) -> Unit,
     val onScrubEnd: (Long) -> Unit,
-    val onMarkTap: (Mark) -> Unit,
-    val onMarkDrag: (Mark, Long, Boolean) -> Unit,
-    val onCutDrag: (CutEdge, Long, Boolean) -> Unit,
     val onSelect: ((Long, Long, Boolean) -> Unit)?,
+    val onBorderSelect: (Border) -> Unit,
+    val onBorderDrag: (Border, Long, Boolean) -> Unit,
 ) {
-    /**
-     * The handle within [radius] of [x]. Marks have their handles on top and cuts at the bottom, so
-     * where both are in reach, the half of the timeline that was touched decides.
-     */
-    fun handleNear(
-        scale: TimeScale,
-        x: Float,
-        lowerHalf: Boolean,
-        radius: Float,
-    ): Handle? {
-        fun inReach(us: Long) = abs(scale.x(us) - x) <= radius
-
-        val mark =
-            marks.entries
-                .filter { inReach(it.value) }
-                .minByOrNull { abs(scale.x(it.value) - x) }
-                ?.let { Handle.OfMark(it.key) }
-        val cut = cuts.filter { inReach(it.second) }.minByOrNull { abs(scale.x(it.second) - x) }?.let { Handle.OfCut(it.first, it.second) }
-        return if (lowerHalf) cut ?: mark else mark ?: cut
-    }
-
     suspend fun AwaitPointerEventScope.handle(
         gesture: Gesture,
-        grabbed: Handle?,
+        scale: TimeScale,
+        down: PointerInputChange,
+        atX: Float,
+    ) {
+        if (tool == Tool.CUT_POINTS) moveCutPoint(gesture, scale, down, atX) else movePlayhead(gesture, scale, down, atX)
+    }
+
+    private suspend fun AwaitPointerEventScope.movePlayhead(
+        gesture: Gesture,
         scale: TimeScale,
         down: PointerInputChange,
         atX: Float,
     ) {
         val select = onSelect
         when {
-            gesture == Gesture.TAP ->
-                when (grabbed) {
-                    is Handle.OfMark -> onMarkTap(grabbed.mark)
-                    is Handle.OfCut -> onScrubEnd(grabbed.us)
-                    null -> onScrubEnd(scale.us(atX))
-                }
-            grabbed != null -> {
-                val move: (Long, Boolean) -> Unit =
-                    when (grabbed) {
-                        is Handle.OfMark -> { us, done -> onMarkDrag(grabbed.mark, us, done) }
-                        is Handle.OfCut -> { us, done -> onCutDrag(grabbed.edge, us, done) }
-                    }
-                move(scale.us(atX), false)
-                move(scale.us(follow(down, atX) { move(scale.us(it), false) }), true)
-            }
+            gesture == Gesture.TAP -> onScrubEnd(scale.us(atX))
             gesture == Gesture.HOLD && select != null -> {
                 val from = scale.us(down.position.x)
                 select(from, from, false)
@@ -275,6 +239,25 @@ private class TimelineGestures(
                 onScrubEnd(scale.us(follow(down, atX) { onScrub(scale.us(it)) }))
             }
         }
+    }
+
+    private suspend fun AwaitPointerEventScope.moveCutPoint(
+        gesture: Gesture,
+        scale: TimeScale,
+        down: PointerInputChange,
+        atX: Float,
+    ) {
+        val nearest = borders.minByOrNull { abs(scale.x(it.second) - down.position.x) } ?: return
+        if (gesture == Gesture.TAP) {
+            onBorderSelect(nearest.first)
+            return
+        }
+        // A drag moves the selected cut point (or, with none, the nearest) by the finger's movement.
+        val (border, fromUs) = borders.firstOrNull { it.first == selected } ?: nearest
+        val downUs = scale.us(down.position.x)
+        onBorderDrag(border, fromUs + scale.us(atX) - downUs, false)
+        val last = follow(down, atX) { onBorderDrag(border, fromUs + scale.us(it) - downUs, false) }
+        onBorderDrag(border, fromUs + scale.us(last) - downUs, true)
     }
 }
 
@@ -321,15 +304,18 @@ private fun DrawScope.drawTrack(
     }
 }
 
-/** A small upward triangle at the bottom of each cut: it can be grabbed and moved. */
+/** A small upward triangle at the bottom of each cut; the [selected] one larger, with a line across. */
 private fun DrawScope.drawCuts(
     scale: TimeScale,
     cuts: List<Pair<CutEdge, Long>>,
+    selected: CutEdge?,
     colors: ColorScheme,
 ) {
-    val half = HANDLE_HALF_WIDTH.dp.toPx()
-    for ((_, us) in cuts) {
+    for ((edge, us) in cuts) {
         val x = scale.x(us)
+        val isSelected = edge == selected
+        val half = (if (isSelected) HANDLE_HALF_WIDTH_LARGE else HANDLE_HALF_WIDTH).dp.toPx()
+        if (isSelected) drawLine(colors.error, Offset(x, 0f), Offset(x, size.height), strokeWidth = 3.dp.toPx())
         val handle =
             Path().apply {
                 moveTo(x - half, size.height)
@@ -345,20 +331,20 @@ private fun DrawScope.drawSelection(
     scale: TimeScale,
     selection: Selection?,
     marks: Map<Mark, Long>,
-    attachedMark: Mark?,
+    selectedMark: Mark?,
     colors: ColorScheme,
 ) {
     if (selection != null) {
         val left = scale.x(selection.startUs)
         val selected = Size(scale.x(selection.endUs) - left, size.height)
         // With one of its marks selected, the selection is the block being worked on: stronger, framed.
-        val active = attachedMark != null
+        val active = selectedMark != null
         drawRect(colors.tertiary.copy(alpha = if (active) SELECTION_ALPHA_ACTIVE else SELECTION_ALPHA), Offset(left, 0f), selected)
         if (active) drawRect(colors.tertiary, Offset(left, 0f), selected, style = Stroke(SELECTION_FRAME.dp.toPx()))
     }
     for ((mark, us) in marks) {
         val x = scale.x(us)
-        val attached = mark == attachedMark
+        val attached = mark == selectedMark
         drawLine(colors.tertiary, Offset(x, 0f), Offset(x, size.height), strokeWidth = (if (attached) 3 else 2).dp.toPx())
         // A handle on top shows marks can be grabbed; the selected one, which the steps move, is larger.
         val half = (if (attached) HANDLE_HALF_WIDTH else HANDLE_HALF_WIDTH_SMALL).dp.toPx()
@@ -379,11 +365,10 @@ private const val SELECTION_ALPHA_ACTIVE = 0.4f
 private const val SELECTION_FRAME = 2
 private const val HANDLE_HALF_WIDTH = 7
 private const val HANDLE_HALF_WIDTH_SMALL = 4
+private const val HANDLE_HALF_WIDTH_LARGE = 10
 
 // Zooming in stops at half a second across the timeline, a dozen or so frames.
 private const val MIN_SPAN_US = 500_000L
 private const val OVERVIEW_HEIGHT = 3
 
-// Half a fingertip: within this a touch grabs a mark instead of scrubbing.
-private const val MARK_GRAB_RADIUS = 20
 private const val HANDLE_ASPECT = 1.5f
