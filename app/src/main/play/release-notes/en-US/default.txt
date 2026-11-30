@@ -1,1 +1,1 @@
-Recent videos: Kerf remembers your cuts, marks and position, so you can continue where you left off. Back or "Close video" returns to the list.
+MKV and WebM: open and cut them losslessly; the result stays MKV or WebM, with all audio tracks, subtitles and chapters.
