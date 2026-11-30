@@ -28,7 +28,8 @@ fun ExportDialogs(viewModel: ExportViewModel) {
     val context = LocalContext.current
     when (val s = state) {
         ExportState.Idle -> Unit
-        is ExportState.Running ->
+        is ExportState.Running -> {
+            KeepScreenOn()
             AlertDialog(
                 onDismissRequest = {}, // only Cancel stops an export
                 title = { Text(stringResource(R.string.export_running)) },
@@ -41,6 +42,7 @@ fun ExportDialogs(viewModel: ExportViewModel) {
                 confirmButton = {},
                 dismissButton = { TextButton(onClick = viewModel::cancel) { Text(stringResource(R.string.cancel)) } },
             )
+        }
         is ExportState.Done ->
             AlertDialog(
                 onDismissRequest = viewModel::dismiss,
