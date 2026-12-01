@@ -77,6 +77,11 @@ android {
 
     buildTypes {
         release {
+            // R8: shrinks code and resources; the libraries bring their own keep rules. The mapping
+            // file goes to Play with the bundle (gradle-play-publisher), so stack traces stay readable.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
         debug {
