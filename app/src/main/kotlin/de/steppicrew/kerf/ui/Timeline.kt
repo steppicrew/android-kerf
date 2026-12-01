@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -22,8 +23,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -31,17 +34,26 @@ import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import de.steppicrew.kerf.edit.CutEdge
 import de.steppicrew.kerf.edit.Segment
 import de.steppicrew.kerf.edit.Selection
+import de.steppicrew.kerf.media.Thumbnails
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * Timeline: kept segments on a solid track, removed parts tinted over the full height, a tick at
  * each of [ticksUs] (keyframes of a source, cuts of a result), the selection with its set [marks],
  * the [cuts] with handles at the bottom, and the playhead. The [selected] cut point is drawn larger.
+ * Along the track, [thumbnails] show the video: one frame per slot, from the keyframe at the
+ * slot's middle ([sourceUsOf] maps timeline time to source time, for the result). The ticks are
+ * short marks in the margin below the track.
  * Dashed lines at [snapsUs] show where Keep and Remove would really cut: a selection end moved
  * back to a keyframe.
  *
@@ -70,6 +82,8 @@ fun Timeline(
     snapsUs: List<Long> = emptyList(),
     onBorderSelect: (Border) -> Unit = {},
     onBorderDrag: (border: Border, us: Long, done: Boolean) -> Unit = { _, _, _ -> },
+    thumbnails: Thumbnails? = null,
+    sourceUsOf: (Long) -> Long = { it },
 ) {
     val colors = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
@@ -81,12 +95,22 @@ fun Timeline(
     var window by remember(durationUs) { mutableStateOf(TimeWindow(0, durationUs)) }
     // Playing, stepping or jumping to a mark off screen brings the playhead back into view.
     LaunchedEffect(positionUs, durationUs) { window = window.showing(positionUs, durationUs) }
+    var widthPx by remember { mutableIntStateOf(0) }
+    val trackHeightPx = with(LocalDensity.current) { TIMELINE_HEIGHT.dp.toPx() } * (1 - 2 * TRACK_TOP)
+    val slots =
+        thumbnails
+            ?.let { thumbs ->
+                ThumbnailSlots.of(window, widthPx.toFloat(), trackHeightPx * thumbs.aspect) { thumbs.keyframeAt(sourceUsOf(it)) }
+            }.orEmpty()
+    // The visible slots, the one under the playhead's neighbourhood first: left to right is good enough.
+    LaunchedEffect(thumbnails, slots) { thumbnails?.want(slots.map { it.keyframeUs }.distinct()) }
 
     Canvas(
         modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .height(TIMELINE_HEIGHT.dp)
             .clipToBounds()
+            .onSizeChanged { widthPx = it.width }
             .pointerInput(durationUs) {
                 awaitEachGesture {
                     val width = size.width.toFloat()
@@ -112,12 +136,14 @@ fun Timeline(
             },
     ) {
         val scale = TimeScale(size.width, window)
-        drawTrack(scale, keptSegments, ticksUs, colors)
+        drawTrack(scale, keptSegments, ticksUs, colors) { top, height ->
+            if (thumbnails != null) drawThumbnails(scale, slots, thumbnails, top, height)
+        }
         drawCuts(scale, cuts, (selected as? Border.OfCut)?.edge, colors)
         drawSnaps(scale, snapsUs, colors)
         drawSelection(scale, selection, marks, (selected as? Border.OfMark)?.mark, colors)
         val x = scale.x(positionUs)
-        drawLine(colors.primary, Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx())
+        drawMarker(colors.primary, x, colors, width = 2)
         if (window.spanUs < durationUs) drawOverview(window, durationUs, colors)
     }
 }
@@ -294,18 +320,75 @@ private fun DrawScope.drawTrack(
     keptSegments: List<Segment>,
     ticksUs: LongArray,
     colors: ColorScheme,
+    drawImages: DrawScope.(top: Float, height: Float) -> Unit,
 ) {
     val trackTop = size.height * TRACK_TOP
     val trackHeight = size.height - 2 * trackTop
-    drawRect(colors.errorContainer)
-    for (segment in keptSegments) {
-        val left = scale.x(segment.startUs)
-        drawRect(colors.surface, Offset(left, 0f), Size(scale.x(segment.endUs) - left, size.height))
-        drawRect(colors.secondaryContainer, Offset(left, trackTop), Size(scale.x(segment.endUs) - left, trackHeight))
+    val trackBottom = size.height - trackTop
+    drawRect(colors.surface)
+    drawRect(colors.secondaryContainer, Offset(0f, trackTop), Size(size.width, trackHeight))
+    drawImages(trackTop, trackHeight)
+    // Removed parts: tinted over the full height; their frames still show through, dimmed.
+    var removedFrom = 0f
+    for (segment in keptSegments + null) {
+        val until = segment?.let { scale.x(it.startUs) } ?: size.width
+        if (until >
+            removedFrom
+        ) {
+            drawRect(colors.errorContainer.copy(alpha = REMOVED_ALPHA), Offset(removedFrom, 0f), Size(until - removedFrom, size.height))
+        }
+        removedFrom = segment?.let { scale.x(it.endUs) } ?: size.width
     }
+    // Below the pictures, on the plain background, where they can't get lost in a frame.
+    val tickBottom = trackBottom + trackTop * TICK_LENGTH
     for (tick in ticksUs) {
         val x = scale.x(tick)
-        drawLine(colors.outline, Offset(x, trackTop), Offset(x, size.height - trackTop), strokeWidth = 1.dp.toPx())
+        drawLine(colors.onSurfaceVariant, Offset(x, trackBottom), Offset(x, tickBottom), strokeWidth = TICK_WIDTH.dp.toPx())
+    }
+}
+
+/** Thumbnail slots in a fixed grid of time, so panning keeps each slot's image; zooming changes the grid. */
+private class ThumbnailSlots(
+    val startUs: Long,
+    val endUs: Long,
+    val keyframeUs: Long,
+) {
+    companion object {
+        fun of(
+            window: TimeWindow,
+            widthPx: Float,
+            slotWidthPx: Float,
+            keyframeAt: (Long) -> Long,
+        ): List<ThumbnailSlots> {
+            if (widthPx <= 0f || slotWidthPx <= 0f) return emptyList()
+            val slotUs = maxOf(1L, (window.spanUs * slotWidthPx / widthPx).toLong())
+            val first = window.startUs / slotUs
+            val last = (window.startUs + window.spanUs) / slotUs
+            return (first..last).map { k ->
+                val start = k * slotUs
+                ThumbnailSlots(start, start + slotUs, keyframeAt(start + slotUs / 2))
+            }
+        }
+    }
+}
+
+/** Each slot's image, or nothing until it is decoded; the track colour shows through meanwhile. */
+private fun DrawScope.drawThumbnails(
+    scale: TimeScale,
+    slots: List<ThumbnailSlots>,
+    thumbnails: Thumbnails,
+    top: Float,
+    height: Float,
+) {
+    for (slot in slots) {
+        val image = thumbnails[slot.keyframeUs] ?: continue
+        val left = scale.x(slot.startUs)
+        val width = scale.x(slot.endUs) - left
+        drawImage(
+            image,
+            dstOffset = IntOffset(left.roundToInt(), top.roundToInt()),
+            dstSize = IntSize(width.roundToInt(), height.roundToInt()),
+        )
     }
 }
 
@@ -320,7 +403,7 @@ private fun DrawScope.drawCuts(
         val x = scale.x(us)
         val isSelected = edge == selected
         val half = (if (isSelected) HANDLE_HALF_WIDTH_LARGE else HANDLE_HALF_WIDTH).dp.toPx()
-        if (isSelected) drawLine(colors.error, Offset(x, 0f), Offset(x, size.height), strokeWidth = 3.dp.toPx())
+        if (isSelected) drawMarker(colors.error, x, colors, width = 3)
         val handle =
             Path().apply {
                 moveTo(x - half, size.height)
@@ -328,8 +411,41 @@ private fun DrawScope.drawCuts(
                 lineTo(x, size.height - half * HANDLE_ASPECT)
                 close()
             }
-        drawPath(handle, colors.error)
+        drawHandle(handle, colors.error, colors)
     }
+}
+
+/**
+ * A vertical line over the full height with a halo in the background colour: dark lines get a light
+ * edge, light ones a dark edge, so they stay visible on any thumbnail.
+ */
+private fun DrawScope.drawMarker(
+    color: Color,
+    x: Float,
+    colors: ColorScheme,
+    width: Int,
+    pathEffect: PathEffect? = null,
+) {
+    val top = Offset(x, 0f)
+    val bottom = Offset(x, size.height)
+    drawLine(
+        colors.surface.copy(alpha = HALO_ALPHA),
+        top,
+        bottom,
+        strokeWidth = (width + 2 * HALO_WIDTH).dp.toPx(),
+        pathEffect = pathEffect,
+    )
+    drawLine(color, top, bottom, strokeWidth = width.dp.toPx(), pathEffect = pathEffect)
+}
+
+/** A handle triangle, outlined like [drawMarker]. */
+private fun DrawScope.drawHandle(
+    handle: Path,
+    color: Color,
+    colors: ColorScheme,
+) {
+    drawPath(handle, colors.surface.copy(alpha = HALO_ALPHA), style = Stroke(2 * HALO_WIDTH.dp.toPx(), join = StrokeJoin.Round))
+    drawPath(handle, color)
 }
 
 /** A dashed line over the full height at each of [snapsUs]. */
@@ -341,7 +457,7 @@ private fun DrawScope.drawSnaps(
     val dash = PathEffect.dashPathEffect(floatArrayOf(SNAP_DASH.dp.toPx(), SNAP_DASH.dp.toPx()))
     for (us in snapsUs) {
         val x = scale.x(us)
-        drawLine(colors.tertiary, Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx(), pathEffect = dash)
+        drawMarker(colors.tertiary, x, colors, width = 2, pathEffect = dash)
     }
 }
 
@@ -358,12 +474,16 @@ private fun DrawScope.drawSelection(
         // With one of its marks selected, the selection is the block being worked on: stronger, framed.
         val active = selectedMark != null
         drawRect(colors.tertiary.copy(alpha = if (active) SELECTION_ALPHA_ACTIVE else SELECTION_ALPHA), Offset(left, 0f), selected)
-        if (active) drawRect(colors.tertiary, Offset(left, 0f), selected, style = Stroke(SELECTION_FRAME.dp.toPx()))
+        if (active) {
+            val halo = Stroke((SELECTION_FRAME + 2 * HALO_WIDTH).dp.toPx())
+            drawRect(colors.surface.copy(alpha = HALO_ALPHA), Offset(left, 0f), selected, style = halo)
+            drawRect(colors.tertiary, Offset(left, 0f), selected, style = Stroke(SELECTION_FRAME.dp.toPx()))
+        }
     }
     for ((mark, us) in marks) {
         val x = scale.x(us)
         val attached = mark == selectedMark
-        drawLine(colors.tertiary, Offset(x, 0f), Offset(x, size.height), strokeWidth = (if (attached) 3 else 2).dp.toPx())
+        drawMarker(colors.tertiary, x, colors, width = if (attached) 3 else 2)
         // A handle on top shows marks can be grabbed; the selected one, which the steps move, is larger.
         val half = (if (attached) HANDLE_HALF_WIDTH else HANDLE_HALF_WIDTH_SMALL).dp.toPx()
         val handle =
@@ -373,11 +493,17 @@ private fun DrawScope.drawSelection(
                 lineTo(x, half * HANDLE_ASPECT)
                 close()
             }
-        drawPath(handle, colors.tertiary)
+        drawHandle(handle, colors.tertiary, colors)
     }
 }
 
+private const val TIMELINE_HEIGHT = 64
+private const val HALO_WIDTH = 1.5f
+private const val HALO_ALPHA = 0.85f
 private const val TRACK_TOP = 0.2f
+private const val REMOVED_ALPHA = 0.85f
+private const val TICK_LENGTH = 0.6f // of the margin below the track
+private const val TICK_WIDTH = 1.5f
 private const val SELECTION_ALPHA = 0.2f
 private const val SELECTION_ALPHA_ACTIVE = 0.4f
 private const val SELECTION_FRAME = 2

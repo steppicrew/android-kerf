@@ -26,6 +26,7 @@ import de.steppicrew.kerf.edit.remove
 import de.steppicrew.kerf.edit.removeCut
 import de.steppicrew.kerf.edit.selection
 import de.steppicrew.kerf.entitlement
+import de.steppicrew.kerf.media.Thumbnails
 import de.steppicrew.kerf.media.VideoIndexer
 import de.steppicrew.kerf.media.displayName
 import de.steppicrew.kerf.mkv.MkvFormatException
@@ -238,6 +239,11 @@ class EditorViewModel(
     // The open video's file name, for the recent projects list.
     private var sourceName = ""
 
+    private val _thumbnails = MutableStateFlow<Thumbnails?>(null)
+
+    /** Frames of the open video for the timeline. */
+    val thumbnails: StateFlow<Thumbnails?> = _thumbnails.asStateFlow()
+
     init {
         viewModelScope.launch {
             while (isActive) {
@@ -271,6 +277,7 @@ class EditorViewModel(
                 _state.value =
                     try {
                         val source = VideoIndexer.index(app, uri)
+                        showThumbnails(Thumbnails(app, uri, source.keyframes))
                         sourceName = app.displayName(uri) ?: uri.lastPathSegment.orEmpty()
                         val video = Project(source.uri, sourceName, source.durationUs, emptyList())
                         val (ready, positionUs) = source.restore(app.projects.find(video))
@@ -300,6 +307,7 @@ class EditorViewModel(
         openJob?.cancel()
         preview.pause()
         preview.clear()
+        showThumbnails(null)
         _state.value = EditorState.Empty
     }
 
@@ -531,7 +539,13 @@ class EditorViewModel(
         _state.update { if (it is EditorState.Ready && it.mode == ViewMode.EDIT) transform(it) else it }
     }
 
+    private fun showThumbnails(thumbnails: Thumbnails?) {
+        _thumbnails.value?.close()
+        _thumbnails.value = thumbnails
+    }
+
     override fun onCleared() {
+        showThumbnails(null)
         preview.release()
     }
 

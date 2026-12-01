@@ -46,6 +46,7 @@ import de.steppicrew.kerf.edit.Segment
 import de.steppicrew.kerf.edit.cutEdges
 import de.steppicrew.kerf.edit.cutPointsUs
 import de.steppicrew.kerf.edit.keepStartUs
+import de.steppicrew.kerf.edit.locate
 import de.steppicrew.kerf.edit.removeEndUs
 import de.steppicrew.kerf.export.ExportViewModel
 
@@ -167,6 +168,7 @@ private fun EditorTimeline(
 ) {
     val edit = state.edit
     val source = state.source
+    val thumbnails by viewModel.thumbnails.collectAsStateWithLifecycle()
     if (state.mode == ViewMode.EDIT) {
         Timeline(
             durationUs = source.durationUs,
@@ -183,6 +185,7 @@ private fun EditorTimeline(
             snapsUs = snapsUs(state),
             onBorderSelect = viewModel::selectBorder,
             onBorderDrag = viewModel::dragBorder,
+            thumbnails = thumbnails,
             onScrubEnd = viewModel::seekTo,
         )
     } else {
@@ -195,6 +198,9 @@ private fun EditorTimeline(
             positionUs = positionUs,
             onScrub = viewModel::scrubTo,
             onScrubEnd = viewModel::seekTo,
+            thumbnails = thumbnails,
+            // The result's time runs through its segments; each slot shows its source frame.
+            sourceUsOf = { edit.locate(it.coerceIn(0, edit.durationUs - 1)).sourceUs },
         )
     }
 }
