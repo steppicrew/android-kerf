@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -41,6 +42,8 @@ import kotlin.math.abs
  * Timeline: kept segments on a solid track, removed parts tinted over the full height, a tick at
  * each of [ticksUs] (keyframes of a source, cuts of a result), the selection with its set [marks],
  * the [cuts] with handles at the bottom, and the playhead. The [selected] cut point is drawn larger.
+ * Dashed lines at [snapsUs] show where Keep and Remove would really cut: a selection end moved
+ * back to a keyframe.
  *
  * What one finger does depends on the [tool]. Moving the playhead: a tap seeks ([onScrubEnd]), a
  * drag scrubs ([onScrub] while moving, [onScrubEnd] on release), and holding still, then dragging,
@@ -64,6 +67,7 @@ fun Timeline(
     selected: Border? = null,
     onSelect: ((fromUs: Long, toUs: Long, done: Boolean) -> Unit)? = null,
     cuts: List<Pair<CutEdge, Long>> = emptyList(),
+    snapsUs: List<Long> = emptyList(),
     onBorderSelect: (Border) -> Unit = {},
     onBorderDrag: (border: Border, us: Long, done: Boolean) -> Unit = { _, _, _ -> },
 ) {
@@ -110,6 +114,7 @@ fun Timeline(
         val scale = TimeScale(size.width, window)
         drawTrack(scale, keptSegments, ticksUs, colors)
         drawCuts(scale, cuts, (selected as? Border.OfCut)?.edge, colors)
+        drawSnaps(scale, snapsUs, colors)
         drawSelection(scale, selection, marks, (selected as? Border.OfMark)?.mark, colors)
         val x = scale.x(positionUs)
         drawLine(colors.primary, Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx())
@@ -327,6 +332,19 @@ private fun DrawScope.drawCuts(
     }
 }
 
+/** A dashed line over the full height at each of [snapsUs]. */
+private fun DrawScope.drawSnaps(
+    scale: TimeScale,
+    snapsUs: List<Long>,
+    colors: ColorScheme,
+) {
+    val dash = PathEffect.dashPathEffect(floatArrayOf(SNAP_DASH.dp.toPx(), SNAP_DASH.dp.toPx()))
+    for (us in snapsUs) {
+        val x = scale.x(us)
+        drawLine(colors.tertiary, Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx(), pathEffect = dash)
+    }
+}
+
 private fun DrawScope.drawSelection(
     scale: TimeScale,
     selection: Selection?,
@@ -366,6 +384,7 @@ private const val SELECTION_FRAME = 2
 private const val HANDLE_HALF_WIDTH = 7
 private const val HANDLE_HALF_WIDTH_SMALL = 4
 private const val HANDLE_HALF_WIDTH_LARGE = 10
+private const val SNAP_DASH = 3
 
 // Zooming in stops at half a second across the timeline, a dozen or so frames.
 private const val MIN_SPAN_US = 500_000L

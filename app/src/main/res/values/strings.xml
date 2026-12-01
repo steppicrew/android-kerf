@@ -62,8 +62,8 @@
     <string name="menu_close">Close video</string>
     <string name="tool_playhead">Playhead</string>
     <string name="tool_cut_points">Cut points</string>
-    <string name="hint_playhead">Drag the timeline to move the playhead. Hold, then drag, to select a part.</string>
-    <string name="hint_cut_points">Tap the timeline to select a cut point. Drag anywhere or use the step buttons to move it.</string>
+    <string name="hint_playhead">Dragging moves the playhead. Hold, then drag, to select a part.</string>
+    <string name="hint_cut_points">Tap to select a cut point. Drag anywhere or use the step buttons to move it.</string>
     <string name="hint_no_cut_points">No cut points yet. Set a selection start or end first.</string>
     <string name="error_no_access">Kerf can no longer read this video: it was shared or opened from another app, and that permission ends when Kerf closes. Pick it with “Open video” instead, and your cuts are back.</string>
     <string name="recent_just_now">just now</string>

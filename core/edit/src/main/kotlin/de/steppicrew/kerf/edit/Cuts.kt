@@ -35,12 +35,7 @@ fun Edit.keep(
     source: Source,
     selection: Selection,
 ): CutResult {
-    val from =
-        if (segmentAt(source.uri, selection.startUs) == null) {
-            selection.startUs
-        } else {
-            source.keyframes.floor(selection.startUs) ?: source.keyframes.first
-        }
+    val from = keepStartUs(source, selection)
     if (segments.none { it.sourceUri == source.uri && it.startUs < selection.endUs && it.endUs > from }) {
         return CutResult.NothingLeft
     }
@@ -52,12 +47,7 @@ fun Edit.remove(
     source: Source,
     selection: Selection,
 ): CutResult {
-    val to =
-        if (segmentAt(source.uri, selection.endUs) == null) {
-            selection.endUs
-        } else {
-            source.keyframes.floor(selection.endUs)?.takeIf { it > selection.startUs }
-        }
+    val to = removeEndUs(source, selection)
     return when {
         to == null -> CutResult.NoKeyframe
         segments.all { it.sourceUri == source.uri && it.startUs >= selection.startUs && it.endUs <= to } ->
@@ -65,6 +55,31 @@ fun Edit.remove(
         else -> result(removeRange(source.uri, selection.startUs, to))
     }
 }
+
+/** Where Keep starts for [selection]: at the keyframe at or before its start, unless that lies in a removed part. */
+fun Edit.keepStartUs(
+    source: Source,
+    selection: Selection,
+): Long =
+    if (segmentAt(source.uri, selection.startUs) == null) {
+        selection.startUs
+    } else {
+        source.keyframes.floor(selection.startUs) ?: source.keyframes.first
+    }
+
+/**
+ * Where the video resumes after Remove: at the keyframe at or before the selection's end, unless
+ * that lies in a removed part; null if there is no keyframe inside the selection.
+ */
+fun Edit.removeEndUs(
+    source: Source,
+    selection: Selection,
+): Long? =
+    if (segmentAt(source.uri, selection.endUs) == null) {
+        selection.endUs
+    } else {
+        source.keyframes.floor(selection.endUs)?.takeIf { it > selection.startUs }
+    }
 
 /** The segment of [sourceUri] that contains [us], or `null` if [us] lies in a removed part. */
 fun Edit.segmentAt(

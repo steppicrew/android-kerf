@@ -45,6 +45,8 @@ import de.steppicrew.kerf.billing.ProDialog
 import de.steppicrew.kerf.edit.Segment
 import de.steppicrew.kerf.edit.cutEdges
 import de.steppicrew.kerf.edit.cutPointsUs
+import de.steppicrew.kerf.edit.keepStartUs
+import de.steppicrew.kerf.edit.removeEndUs
 import de.steppicrew.kerf.export.ExportViewModel
 
 private val VIDEO_TYPES = arrayOf("video/mp4", "video/quicktime", "video/x-matroska", "video/webm")
@@ -148,6 +150,13 @@ private fun Editor(
     if (state.showPro) ProDialog(onDismiss = { viewModel.showPro(false) })
 }
 
+/** Where Keep and Remove would cut, where that differs from the selection's marks. */
+private fun snapsUs(state: EditorState.Ready): List<Long> {
+    val selection = state.selection ?: return emptyList()
+    val snaps = listOfNotNull(state.edit.keepStartUs(state.source, selection), state.edit.removeEndUs(state.source, selection))
+    return snaps.filter { it != selection.startUs && it != selection.endUs }
+}
+
 /** The source with its keyframes and removed parts, or the result with its cuts. */
 @Composable
 private fun EditorTimeline(
@@ -171,6 +180,7 @@ private fun EditorTimeline(
             selected = state.selected,
             onSelect = viewModel::selectRange,
             cuts = remember(edit, source) { edit.cutEdges(source) },
+            snapsUs = snapsUs(state),
             onBorderSelect = viewModel::selectBorder,
             onBorderDrag = viewModel::dragBorder,
             onScrubEnd = viewModel::seekTo,
@@ -202,6 +212,8 @@ private fun ModeSwitch(
                 selected = mode == entry,
                 onClick = { onSelect(entry) },
                 shape = SegmentedButtonDefaults.itemShape(index, ViewMode.entries.size),
+                // No checkmark: the fill shows the choice, and long labels ("Bearbeiten") need the room.
+                icon = {},
             ) { Text(stringResource(labels.getValue(entry)), maxLines = 1) }
         }
     }
@@ -242,6 +254,7 @@ private fun ToolSwitch(
                 selected = tool == entry,
                 onClick = { onSelect(entry) },
                 shape = SegmentedButtonDefaults.itemShape(index, Tool.entries.size),
+                icon = {},
             ) { Text(stringResource(labels.getValue(entry)), maxLines = 1) }
         }
     }
