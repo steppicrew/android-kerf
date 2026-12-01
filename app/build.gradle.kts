@@ -62,6 +62,28 @@ android {
         targetSdk = 37
         versionCode = 7
         versionName = "0.7.0"
+        // The languages Kerf is translated into (res/xml/locales_config.xml lists the same).
+        // Without this the APK also carries some eighty AndroidX translations it never shows.
+        androidResources.localeFilters +=
+            listOf(
+                "en",
+                "de",
+                "es",
+                "fr",
+                "it",
+                "pt-rBR",
+                "nl",
+                "pl",
+                "tr",
+                "ru",
+                "ja",
+                "ko",
+                "zh-rCN",
+                "zh-rTW",
+                "hi",
+                "in",
+                "ar",
+            )
     }
 
     signingConfigs {

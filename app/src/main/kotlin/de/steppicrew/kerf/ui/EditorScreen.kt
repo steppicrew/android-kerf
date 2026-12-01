@@ -29,12 +29,15 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -128,27 +131,46 @@ private fun Editor(
         }
         VideoView(viewModel.preview.player, Modifier.weight(1f).fillMaxWidth())
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            EditorTimeline(viewModel, state, positionUs, keyframeTicks)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                val total = if (editing) source.durationUs else edit.durationUs
-                Text(
-                    stringResource(R.string.position, formatUs(positionUs), formatUs(total)),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                if (editing) {
-                    Text(
-                        stringResource(R.string.result_duration, formatUs(edit.durationUs)),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
+            Ltr { EditorTimeline(viewModel, state, positionUs, keyframeTicks) }
+            Ltr {
+                TimeRow(positionUs, if (editing) source.durationUs else edit.durationUs, edit.durationUs.takeIf { editing })
             }
             if (editing) ToolSwitch(state.tool, viewModel::setTool)
-            EditActions(viewModel, state)
+            Ltr { EditActions(viewModel, state) }
             Hint(state)
-            Transport(viewModel, state)
+            Ltr { Transport(viewModel, state) }
         }
     }
     if (state.showPro) ProDialog(onDismiss = { viewModel.showPro(false) })
+}
+
+/**
+ * Time runs left to right on the timeline in every language, so what belongs to it does too: the
+ * times under it, the in/out marks and the step buttons, whose arrows point along it. Text and
+ * switches elsewhere follow the language (Arabic right to left).
+ */
+@Composable
+private fun Ltr(content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, content = content)
+
+@Composable
+private fun TimeRow(
+    positionUs: Long,
+    totalUs: Long,
+    resultUs: Long?,
+) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(
+            stringResource(R.string.position, formatUs(positionUs), formatUs(totalUs)),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        if (resultUs != null) {
+            Text(
+                stringResource(R.string.result_duration, formatUs(resultUs)),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
 }
 
 /** Where Keep and Remove would cut, where that differs from the selection's marks. */

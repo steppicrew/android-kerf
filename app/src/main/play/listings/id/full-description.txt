@@ -1,0 +1,23 @@
+Kerf memotong video tanpa meng-encode ulang. Bagian yang Anda pertahankan disalin bit demi bit dari aslinya, jadi kualitas tidak berkurang, dan penyimpanan hanya butuh beberapa detik, bukan menit.
+
+YANG DAPAT ANDA LAKUKAN
+• Buka video dari pemilih file, atau bagikan ke Kerf dari galeri Anda
+• Geser dengan lancar dan maju per frame atau dari keyframe ke keyframe
+• Lihat setiap keyframe di timeline, lengkap dengan thumbnail: titik tempat potongan tanpa kehilangan kualitas dapat dimulai
+• Tandai bagian lalu pertahankan bagian itu saja, atau hapus; hapus bagian sebanyak yang Anda mau
+• Urungkan dan ulangi setiap langkah
+• Lihat pratinjau hasil persis seperti yang akan disimpan
+• Simpan potongan sebagai video baru di Movies/Kerf – video asli tetap utuh
+
+TANPA KEHILANGAN KUALITAS, DAN JUJUR
+Potongan tanpa kehilangan kualitas hanya dapat dimulai di keyframe. Kerf menunjukkan letaknya dan tidak pernah menghapus apa pun yang Anda pilih untuk dipertahankan: jika potongan harus bergeser ke keyframe, Kerf mempertahankan sedikit lebih banyak, bukan lebih sedikit. Akhir potongan dapat berada di frame mana pun.
+
+MEMPERTAHANKAN YANG PENTING
+Video baru mempertahankan pengaturan codec video asli, informasi HDR, rotasi, dan metadata seperti tanggal dan lokasi rekaman.
+
+PRIVAT SEJAK AWAL
+Kerf sama sekali tidak memiliki izin internet. Video Anda tidak pernah meninggalkan perangkat, dan tidak ada iklan, pelacakan, maupun akun. Kerf tidak meminta akses ke koleksi foto Anda: Kerf hanya membaca video yang Anda pilih.
+
+Kerf mendukung video MP4 dan MOV, termasuk rekaman H.264 dan HEVC dari ponsel, serta file MKV dan WebM, dengan mempertahankan semua trek audio, subtitel, dan bab. Video hasil potongan tetap dalam format aslinya.
+
+Screenshot menampilkan “Big Buck Bunny” © 2008 Blender Foundation | www.bigbuckbunny.org, dilisensikan di bawah CC BY 3.0.

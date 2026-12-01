@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The privacy policy; see values/privacy.xml. Change it in the same commit as the English. -->
+<resources>
+    <string name="privacy_title">Informativa sulla privacy</string>
+    <string name="privacy_summary">Kerf è uno strumento per tagliare video che funziona interamente sul tuo dispositivo. I tuoi video non vengono mai caricati online, e Kerf non raccoglie alcun dato su di te.</string>
+    <string name="privacy_updated">Ultimo aggiornamento: %1$s</string>
+    <string name="privacy_language">Lingua</string>
+    <string name="privacy_no_network_title">I tuoi video non lasciano mai il tuo dispositivo</string>
+    <string name="privacy_no_network_body">L’app non ha alcuna autorizzazione di accesso a Internet. Non è solo una promessa: è Android stesso a impedire all’app qualsiasi connessione di rete. Non esiste un server che possa ricevere i tuoi video, e non ci sono statistiche, tracciamento, segnalazioni di arresti anomali o pubblicità. Aprire, visualizzare in anteprima e tagliare un video avviene tutto sul tuo dispositivo.</string>
+    <string name="privacy_access_title">Solo i video che scegli tu</string>
+    <string name="privacy_access_body">Kerf non chiede alcuna autorizzazione per accedere a foto o video. Può leggere solo un video che scegli nel selettore di file di Android, che condividi con Kerf o che apri con Kerf da un’altra app. Non esplora mai la tua raccolta di sua iniziativa. Per un video scelto nel selettore di file, Kerf mantiene l’autorizzazione a leggere quel solo file finché resta nell’elenco dei video recenti di Kerf, così puoi continuare a modificarlo in seguito.</string>
+    <string name="privacy_storage_title">Cosa resta sul tuo dispositivo</string>
+    <string name="privacy_storage_body">Per farti riprendere da dove avevi lasciato, Kerf ricorda i tuoi 20 video più recenti: il collegamento a ogni file, il nome e la durata, e i tuoi tagli. Questi dati restano nella memoria privata dell’app sul tuo dispositivo, dove nessun’altra app può leggerli. Rimuovere un video dall’elenco, o disinstallare Kerf, elimina quanto salvato su di esso e revoca a Kerf l’autorizzazione a leggerlo. Kerf ricorda anche se possiedi Kerf Pro, così Pro funziona anche offline. Il backup di Android nel cloud è disattivato per l’app, quindi nulla viene copiato in un backup online.</string>
+    <string name="privacy_export_title">Salvare il tuo taglio</string>
+    <string name="privacy_export_body">Quando esporti, Kerf salva il video tagliato come nuovo file nella cartella Movies/Kerf del tuo dispositivo. Copia i metadati dell’originale, come la data di registrazione e, se l’originale la contiene, la posizione, in modo che il nuovo file sia descritto come l’originale. Il file originale non viene mai modificato.</string>
+    <string name="privacy_pro_title">Acquistare Kerf Pro</string>
+    <string name="privacy_pro_body">Kerf Pro è un acquisto unico tramite Google Play. L’acquisto, compresi i tuoi dati di pagamento, è gestito interamente dall’app Google Play secondo le norme sulla privacy di Google; Kerf non vede mai i tuoi dati di pagamento, il tuo nome o il tuo indirizzo email. Kerf chiede soltanto all’app Google Play sul tuo dispositivo se il tuo account possiede Kerf Pro. La libreria di fatturazione di Google invierebbe anche i propri dati diagnostici a Google; Kerf rimuove quella parte insieme all’autorizzazione di accesso a Internet, quindi non può inviare nulla.</string>
+    <string name="privacy_sharing_title">Nessuna condivisione</string>
+    <string name="privacy_sharing_body">I tuoi video e il tuo utilizzo dell’app non vengono mai condivisi con nessuno, sviluppatore compreso. L’app non contiene codice di terzi che li riceva.</string>
+    <string name="privacy_changes_title">Modifiche</string>
+    <string name="privacy_changes_body">Se un giorno l’app trattasse i tuoi dati in modo diverso, questa pagina lo direbbe prima, con una nuova data.</string>
+    <string name="privacy_contact_title">Codice sorgente e contatti</string>
+    <string name="privacy_contact_body">Il codice sorgente è pubblico, quindi ogni affermazione di questa pagina può essere verificata. Puoi inviare domande via email a kerf@steppicrew.de.</string>
+</resources>

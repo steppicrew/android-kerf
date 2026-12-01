@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The privacy policy; see values/privacy.xml. Change it in the same commit as the English. -->
+<resources>
+    <string name="privacy_title">隱私權政策</string>
+    <string name="privacy_summary">Kerf 是一款完全在你的裝置上運作的影片剪接工具。你的影片絕不會上傳，Kerf 也不會收集任何關於你的資料。</string>
+    <string name="privacy_updated">最後更新：%1$s</string>
+    <string name="privacy_language">語言</string>
+    <string name="privacy_no_network_title">你的影片絕不會離開你的裝置</string>
+    <string name="privacy_no_network_body">這個應用程式完全沒有網路存取權限。這不只是承諾：Android 系統本身就會阻止應用程式建立任何網路連線。沒有任何伺服器能接收你的影片，也沒有分析、追蹤、當機報告或廣告。開啟、預覽和剪接影片全都在你的裝置上完成。</string>
+    <string name="privacy_access_title">只讀取你選擇的影片</string>
+    <string name="privacy_access_body">Kerf 不會要求存取你相片或影片的任何權限。它只能讀取你在 Android 檔案挑選器中選取、分享給 Kerf，或從其他應用程式以 Kerf 開啟的影片，絕不會自行瀏覽你的媒體庫。對於在檔案挑選器中選取的影片，只要它仍在 Kerf 的最近影片清單中，Kerf 就會保留讀取這一個檔案的權限，方便你日後繼續編輯。</string>
+    <string name="privacy_storage_title">保存在你裝置上的內容</string>
+    <string name="privacy_storage_body">為了讓你能從上次中斷的地方繼續，Kerf 會記住你最近的 20 部影片：每個檔案的連結、名稱和長度，以及你的剪接。這些內容保存在裝置上應用程式的私人儲存空間中，其他應用程式無法讀取。從清單中移除影片或解除安裝 Kerf，會刪除為該影片保存的內容，並終止 Kerf 讀取它的權限。Kerf 也會記住你是否擁有 Kerf Pro，讓 Pro 在離線時也能使用。這個應用程式已關閉 Android 雲端備份，因此不會有任何內容複製到線上備份。</string>
+    <string name="privacy_export_title">儲存剪接結果</string>
+    <string name="privacy_export_body">匯出時，Kerf 會將剪好的影片另存為新檔案，放在你裝置上的 Movies/Kerf 資料夾中。它會複製原始影片的中繼資料，例如錄製日期，以及原始影片若有的位置資訊，讓新檔案的描述與原始影片一致。原始檔案絕不會被修改。</string>
+    <string name="privacy_pro_title">購買 Kerf Pro</string>
+    <string name="privacy_pro_body">Kerf Pro 是透過 Google Play 進行的一次性購買。購買流程（包括你的付款資料）完全由 Google Play 應用程式依照 Google 的隱私權政策處理；Kerf 絕不會看到你的付款資料、姓名或電子郵件地址。Kerf 只會詢問你裝置上的 Google Play 應用程式，你的帳戶是否擁有 Kerf Pro。Google 的帳單程式庫還會將自己的診斷資料傳送給 Google；Kerf 已將這部分連同網路權限一併移除，因此它無法傳送任何內容。</string>
+    <string name="privacy_sharing_title">不分享任何內容</string>
+    <string name="privacy_sharing_body">你的影片和你使用應用程式的情形絕不會與任何人分享，包括開發人員。這個應用程式不含任何會接收這些內容的第三方程式碼。</string>
+    <string name="privacy_changes_title">變更</string>
+    <string name="privacy_changes_body">如果這個應用程式日後以不同方式處理你的資料，本頁面會先行說明，並標示新的日期。</string>
+    <string name="privacy_contact_title">原始碼與聯絡方式</string>
+    <string name="privacy_contact_body">原始碼是公開的，因此本頁面的每項說明都可以查證。如有問題，請寄送電子郵件至 kerf@steppicrew.de。</string>
+</resources>

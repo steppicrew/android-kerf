@@ -3,7 +3,7 @@ Kerf cuts videos without re-encoding them. The parts you keep are copied bit for
 WHAT YOU CAN DO
 • Open a video from the file picker, or share it to Kerf from your gallery
 • Scrub smoothly through it and step frame by frame or keyframe by keyframe
-• See every keyframe on the timeline – the points where a lossless cut can start
+• See every keyframe on the timeline, with thumbnails – the points where a lossless cut can start
 • Mark a part and keep only it, or remove it; remove as many parts as you like
 • Undo and redo every step
 • Preview the result exactly as it will be saved

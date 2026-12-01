@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The privacy policy; see values/privacy.xml. Change it in the same commit as the English. -->
+<resources>
+    <string name="privacy_title">Polityka prywatności</string>
+    <string name="privacy_summary">Kerf to narzędzie do przycinania filmów, które działa w całości na Twoim urządzeniu. Twoje filmy nigdy nie są nigdzie wysyłane, a Kerf nie zbiera o Tobie żadnych danych.</string>
+    <string name="privacy_updated">Ostatnia aktualizacja: %1$s</string>
+    <string name="privacy_language">Język</string>
+    <string name="privacy_no_network_title">Twoje filmy nigdy nie opuszczają urządzenia</string>
+    <string name="privacy_no_network_body">Aplikacja nie ma żadnego uprawnienia dostępu do internetu. To nie tylko obietnica: sam Android uniemożliwia aplikacji jakiekolwiek połączenie sieciowe. Nie istnieje serwer, który mógłby odebrać Twoje filmy, nie ma też analityki, śledzenia, raportów o awariach ani reklam. Otwieranie, podgląd i przycinanie filmu odbywają się w całości na Twoim urządzeniu.</string>
+    <string name="privacy_access_title">Tylko filmy, które wybierzesz</string>
+    <string name="privacy_access_body">Kerf nie prosi o żadne uprawnienia do Twoich zdjęć ani filmów. Może odczytać tylko film, który wybierzesz w selektorze plików Androida, udostępnisz Kerf lub otworzysz w Kerf z innej aplikacji. Nigdy nie przegląda Twojej biblioteki samodzielnie. W przypadku filmu wybranego w selektorze plików Kerf zachowuje uprawnienie do odczytu tego jednego pliku, dopóki znajduje się on na liście ostatnich filmów w Kerf, abyś mógł później kontynuować edycję.</string>
+    <string name="privacy_storage_title">Co zostaje na Twoim urządzeniu</string>
+    <string name="privacy_storage_body">Abyś mógł wrócić tam, gdzie skończyłeś, Kerf pamięta Twoje 20 ostatnich filmów: link do każdego pliku, jego nazwę i długość oraz Twoje cięcia. Dane te pozostają w prywatnej pamięci aplikacji na Twoim urządzeniu, gdzie żadna inna aplikacja nie może ich odczytać. Usunięcie filmu z listy lub odinstalowanie Kerf usuwa zapisane o nim dane i kończy uprawnienie Kerf do jego odczytu. Kerf pamięta też, czy masz Kerf Pro, aby Pro działał także offline. Kopia zapasowa Androida w chmurze jest dla aplikacji wyłączona, więc nic nie trafia do kopii zapasowej online.</string>
+    <string name="privacy_export_title">Zapisywanie przyciętego filmu</string>
+    <string name="privacy_export_body">Podczas eksportu Kerf zapisuje przycięty film jako nowy plik w folderze Movies/Kerf na Twoim urządzeniu. Kopiuje metadane oryginału, takie jak data nagrania i – jeśli oryginał ją zawiera – lokalizacja, aby nowy plik był opisany tak jak oryginał. Oryginalny plik nigdy nie jest zmieniany.</string>
+    <string name="privacy_pro_title">Kupno Kerf Pro</string>
+    <string name="privacy_pro_body">Kerf Pro to jednorazowy zakup przez Google Play. Zakup, w tym Twoje dane płatnicze, obsługuje w całości aplikacja Google Play zgodnie z polityką prywatności Google; Kerf nigdy nie widzi Twoich danych płatniczych, imienia i nazwiska ani adresu e-mail. Kerf pyta jedynie aplikację Google Play na Twoim urządzeniu, czy Twoje konto ma Kerf Pro. Biblioteka płatności Google wysyłałaby też własne dane diagnostyczne do Google; Kerf usuwa tę część razem z uprawnieniem dostępu do internetu, więc nie może ona niczego wysłać.</string>
+    <string name="privacy_sharing_title">Bez udostępniania</string>
+    <string name="privacy_sharing_body">Twoje filmy i sposób korzystania z aplikacji nigdy nie są nikomu udostępniane, także deweloperowi. Aplikacja nie zawiera kodu firm trzecich, który by je otrzymywał.</string>
+    <string name="privacy_changes_title">Zmiany</string>
+    <string name="privacy_changes_body">Jeśli aplikacja kiedykolwiek zacznie inaczej przetwarzać Twoje dane, ta strona poinformuje o tym wcześniej, z nową datą.</string>
+    <string name="privacy_contact_title">Kod źródłowy i kontakt</string>
+    <string name="privacy_contact_body">Kod źródłowy jest publiczny, więc każde stwierdzenie na tej stronie można sprawdzić. Pytania można wysyłać e-mailem na adres kerf@steppicrew.de.</string>
+</resources>

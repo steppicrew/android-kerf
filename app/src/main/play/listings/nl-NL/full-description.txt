@@ -1,0 +1,23 @@
+Kerf knipt video’s zonder ze opnieuw te coderen. De delen die je behoudt, worden bit voor bit uit het origineel gekopieerd: geen kwaliteitsverlies, en opslaan duurt seconden in plaats van minuten.
+
+WAT JE KUNT DOEN
+• Een video openen via de bestandskiezer, of hem vanuit je galerij met Kerf delen
+• Er soepel doorheen scrollen en frame voor frame of van keyframe naar keyframe stappen
+• Elk keyframe op de tijdlijn zien, met miniaturen: de punten waar een verliesvrije knip kan beginnen
+• Een deel markeren en alleen dat behouden, of het verwijderen; verwijder zoveel delen als je wilt
+• Elke stap ongedaan maken en opnieuw doen
+• Het resultaat bekijken precies zoals het wordt opgeslagen
+• De knip opslaan als nieuwe video in Movies/Kerf – het origineel blijft onaangeroerd
+
+VERLIESVRIJ, EN EERLIJK DAAROVER
+Een verliesvrije knip kan alleen bij een keyframe beginnen. Kerf laat zien waar die zitten en verwijdert nooit iets wat je wilde behouden: als een knip naar een keyframe moet schuiven, behoudt Kerf liever iets meer dan minder. Het einde van een knip kan op elk frame liggen.
+
+BEHOUDT WAT ERTOE DOET
+De nieuwe video behoudt de codecinstellingen van het origineel, HDR-informatie, rotatie en metadata zoals de opnamedatum en -locatie.
+
+PRIVÉ VAN OPZET
+Kerf heeft helemaal geen internettoestemming. Je video’s verlaten nooit je apparaat, en er zijn geen advertenties, geen tracking en geen account. Kerf vraagt geen toegang tot je fotobibliotheek: de app leest alleen de video’s die jij kiest.
+
+Kerf werkt met MP4- en MOV-video’s, waaronder H.264- en HEVC-opnamen van telefoons, en met MKV- en WebM-bestanden, waarbij alle audiosporen, ondertitels en hoofdstukken behouden blijven. Een geknipte video blijft in zijn oorspronkelijke formaat.
+
+De screenshots tonen ‘Big Buck Bunny’ © 2008 Blender Foundation | www.bigbuckbunny.org, gelicentieerd onder CC BY 3.0.

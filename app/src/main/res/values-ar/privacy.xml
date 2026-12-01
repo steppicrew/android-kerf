@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The privacy policy; see values/privacy.xml. Change it in the same commit as the English. -->
+<resources>
+    <string name="privacy_title">سياسة الخصوصية</string>
+    <string name="privacy_summary">Kerf أداة لقص الفيديو تعمل بالكامل على جهازك. لا تُرفع فيديوهاتك أبدًا، ولا يجمع Kerf أي بيانات عنك.</string>
+    <string name="privacy_updated">آخر تحديث: %1$s</string>
+    <string name="privacy_language">اللغة</string>
+    <string name="privacy_no_network_title">فيديوهاتك لا تغادر جهازك أبدًا</string>
+    <string name="privacy_no_network_body">لا يملك التطبيق أي إذن للوصول إلى الإنترنت على الإطلاق. وهذا ليس مجرد وعد: فنظام Android نفسه يمنع التطبيق من إجراء أي اتصال بالشبكة. لا يوجد خادم يمكنه تلقي فيديوهاتك، ولا توجد تحليلات أو تتبّع أو تقارير أعطال أو إعلانات. يتم فتح الفيديو ومعاينته وقصه بالكامل على جهازك.</string>
+    <string name="privacy_access_title">الفيديوهات التي تختارها فقط</string>
+    <string name="privacy_access_body">لا يطلب Kerf أي إذن للوصول إلى صورك أو فيديوهاتك. ولا يمكنه قراءة إلا الفيديو الذي تختاره في أداة اختيار الملفات في Android، أو تشاركه مع Kerf، أو تفتحه باستخدام Kerf من تطبيق آخر. ولا يتصفّح مكتبتك من تلقاء نفسه أبدًا. بالنسبة إلى الفيديو المختار في أداة اختيار الملفات، يحتفظ Kerf بإذن قراءة هذا الملف وحده ما دام في قائمة الفيديوهات الأخيرة في Kerf، حتى تتمكن من متابعة تعديله لاحقًا.</string>
+    <string name="privacy_storage_title">ما يبقى على جهازك</string>
+    <string name="privacy_storage_body">حتى تتمكن من المتابعة من حيث توقفت، يتذكّر Kerf آخر 20 فيديو لديك: رابط كل ملف واسمه ومدته، وعمليات القطع التي أجريتها. تبقى هذه البيانات في مساحة التخزين الخاصة بالتطبيق على جهازك، حيث لا يمكن لأي تطبيق آخر قراءتها. تؤدي إزالة فيديو من القائمة، أو إلغاء تثبيت Kerf، إلى حذف ما تم حفظه عنه وإنهاء إذن Kerf بقراءته. ويتذكّر Kerf أيضًا ما إذا كنت تملك Kerf Pro، حتى يعمل Pro دون اتصال بالإنترنت كذلك. النسخ الاحتياطي لنظام Android على السحابة معطَّل لهذا التطبيق، لذا لا يُنسخ أي شيء إلى نسخة احتياطية على الإنترنت.</string>
+    <string name="privacy_export_title">حفظ القطع</string>
+    <string name="privacy_export_body">عند التصدير، يحفظ Kerf الفيديو المقصوص كملف جديد في مجلد Movies/Kerf على جهازك. وينسخ البيانات الوصفية للأصل، مثل تاريخ التسجيل، والموقع إن وُجد في الأصل، حتى يكون وصف الملف الجديد مطابقًا للأصل. لا يتم تغيير الملف الأصلي أبدًا.</string>
+    <string name="privacy_pro_title">شراء Kerf Pro</string>
+    <string name="privacy_pro_body">Kerf Pro عملية شراء لمرة واحدة عبر Google Play. يتولى تطبيق Google Play عملية الشراء بالكامل، بما في ذلك بيانات الدفع الخاصة بك، وفق سياسة خصوصية Google؛ ولا يرى Kerf أبدًا بيانات الدفع أو اسمك أو عنوان بريدك الإلكتروني. يكتفي Kerf بسؤال تطبيق Google Play على جهازك عمّا إذا كان حسابك يملك Kerf Pro. كانت مكتبة الفوترة من Google سترسل أيضًا بيانات التشخيص الخاصة بها إلى Google؛ لكن Kerf يزيل هذا الجزء مع إذن الإنترنت، فلا يمكنها إرسال أي شيء.</string>
+    <string name="privacy_sharing_title">لا مشاركة</string>
+    <string name="privacy_sharing_body">لا تتم مشاركة فيديوهاتك ولا طريقة استخدامك للتطبيق مع أي أحد، بما في ذلك المطوّر. ولا يحتوي التطبيق على أي رمز من جهات خارجية يتلقّاها.</string>
+    <string name="privacy_changes_title">التغييرات</string>
+    <string name="privacy_changes_body">إذا تعامل التطبيق يومًا مع بياناتك بطريقة مختلفة، فستذكر هذه الصفحة ذلك أولاً، مع تاريخ جديد.</string>
+    <string name="privacy_contact_title">الرمز المصدري والتواصل</string>
+    <string name="privacy_contact_body">الرمز المصدري متاح للجميع، لذا يمكن التحقق من كل ما تذكره هذه الصفحة. يمكن إرسال الأسئلة بالبريد الإلكتروني إلى kerf@steppicrew.de.</string>
+</resources>

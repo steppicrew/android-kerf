@@ -1,0 +1,1 @@
+Potong video dalam hitungan detik tanpa encode ulang: kualitas utuh, offline.

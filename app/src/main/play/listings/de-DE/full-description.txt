@@ -3,7 +3,7 @@ Kerf schneidet Videos, ohne sie neu zu kodieren. Die Teile, die du behältst, we
 WAS DU TUN KANNST
 • Ein Video über die Dateiauswahl öffnen oder es aus der Galerie mit Kerf teilen
 • Flüssig durchs Video scrollen und Bild für Bild oder Keyframe für Keyframe springen
-• Jeden Keyframe auf der Zeitleiste sehen – die Stellen, an denen ein verlustfreier Schnitt beginnen kann
+• Jeden Keyframe auf der Zeitleiste sehen, mit Vorschaubildern – die Stellen, an denen ein verlustfreier Schnitt beginnen kann
 • Einen Teil markieren und nur ihn behalten oder ihn entfernen; beliebig viele Teile entfernen
 • Jeden Schritt rückgängig machen und wiederholen
 • Das Ergebnis genau so ansehen, wie es gespeichert wird

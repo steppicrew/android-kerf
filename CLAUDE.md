@@ -79,8 +79,8 @@ cap (e.g. 3 exports per day) as a trial. Decide after first user feedback.
 ## Privacy policy
 
 Public page (linked from Play): https://steppicrew.github.io/android-kerf/
-- Only source: `app/src/main/res/values*/privacy.xml` (English, German). `scripts/privacy-page.py`
-  builds `index.html` / `index.de.html`; `.github/workflows/pages.yml` publishes them on every push
+- Only source: `app/src/main/res/values*/privacy.xml` (all 17 languages). `scripts/privacy-page.py`
+  builds `index.html` / `index.<tag>.html` (Arabic right to left); `.github/workflows/pages.yml` publishes them on every push
   to `main` that touches them. `PRIVACY.md` is generated: `./scripts/privacy-page.py --markdown PRIVACY.md`.
   **Never redirect** on the page: Play rejects a policy URL that doesn't land on the text.
 - Every sentence is a claim about the shipped build – **change the text in the same commit as
@@ -207,7 +207,20 @@ app/           Android app, package de.steppicrew.kerf (debug: de.steppicrew.ker
 ## Conventions
 - Kotlin official style; ktlint/detekt must pass
 - Timestamps are always `Long` microseconds (`…Us` suffix) – never mix with ms
-- No hard-coded user-facing strings; use `strings.xml` (English default, German translation)
+- No hard-coded user-facing strings; use `strings.xml` (English default)
+- **17 languages ship** (as in health-connect-view): en, de, es, fr, it, pt-BR, nl, pl, tr, ru, ja, ko,
+  zh-CN, zh-TW, hi, id (folder `values-in`), ar. A new or changed string goes into every `values-*`
+  file, privacy text included, in the same commit: `TranslationsTest` fails a missing or stale key
+  and a lost placeholder, and checks `locales_config.xml` and `localeFilters` against the folders.
+  Play has 18 listings (Spanish twice: es-ES "vídeo", es-419 "video"); each release needs
+  `release-notes/<locale>/default.txt` in all 18 (≤ 500 chars). Titles ≤ 30, short descriptions ≤ 80.
+  Register: German *du* (as so far); informal *tú*, *tu*, *você*, *je*; formal *vous*, *вы*, *siz*,
+  *आप*, *Anda*; polite Japanese and Korean. Terms: keyframe = fotograma clave, image clé,
+  fotogramma chiave, quadro-chave, klatka kluczowa, anahtar kare, ключевой кадр, キーフレーム, 키프레임,
+  关键帧, 關鍵影格, कीफ़्रेम, الإطار الرئيسي.
+- Arabic is right to left, but **time runs left to right**: the timeline, the times under it, the
+  in/out buttons and the transport row sit in `Ltr { }` (EditorScreen); text and switches follow the
+  language.
 - Keep dependencies minimal; ask before adding new libraries
 
 ## Commands

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The privacy policy; see values/privacy.xml. Change it in the same commit as the English. -->
+<resources>
+    <string name="privacy_title">Privacybeleid</string>
+    <string name="privacy_summary">Kerf is een videoknipper die volledig op je apparaat werkt. Je video’s worden nooit geüpload, en Kerf verzamelt geen gegevens over jou.</string>
+    <string name="privacy_updated">Laatst bijgewerkt: %1$s</string>
+    <string name="privacy_language">Taal</string>
+    <string name="privacy_no_network_title">Je video’s verlaten nooit je apparaat</string>
+    <string name="privacy_no_network_body">De app heeft helemaal geen internettoestemming. Dat is niet alleen een belofte: Android zelf voorkomt dat de app een netwerkverbinding maakt. Er is geen server die je video’s zou kunnen ontvangen, en er zijn geen analyses, tracking, crashrapporten of advertenties. Openen, bekijken en knippen van een video gebeurt allemaal op je apparaat.</string>
+    <string name="privacy_access_title">Alleen de video’s die jij kiest</string>
+    <string name="privacy_access_body">Kerf vraagt geen toestemming voor je foto’s of video’s. De app kan alleen een video lezen die je kiest in de bestandskiezer van Android, deelt met Kerf of met Kerf opent vanuit een andere app. Kerf doorzoekt je bibliotheek nooit uit zichzelf. Voor een video die je in de bestandskiezer hebt gekozen, houdt Kerf de toestemming om dat ene bestand te lezen zolang het in de lijst met recente video’s van Kerf staat, zodat je er later verder aan kunt werken.</string>
+    <string name="privacy_storage_title">Wat er op je apparaat blijft</string>
+    <string name="privacy_storage_body">Zodat je verder kunt waar je gebleven was, onthoudt Kerf je 20 meest recente video’s: de link naar elk bestand, de naam en lengte, en je knippen. Dit blijft in de privéopslag van de app op je apparaat, waar geen andere app het kan lezen. Een video uit de lijst verwijderen, of Kerf verwijderen, wist wat erover is opgeslagen en beëindigt de toestemming van Kerf om hem te lezen. Kerf onthoudt ook of je Kerf Pro hebt, zodat Pro ook offline werkt. De Android-back-up naar de cloud staat uit voor de app, dus er wordt niets naar een online back-up gekopieerd.</string>
+    <string name="privacy_export_title">Je knip opslaan</string>
+    <string name="privacy_export_body">Bij het exporteren slaat Kerf de geknipte video op als nieuw bestand in de map Movies/Kerf op je apparaat. De metadata van het origineel worden meegekopieerd, zoals de opnamedatum en, als het origineel die heeft, de locatie, zodat het nieuwe bestand net zo beschreven is als het origineel. Het originele bestand wordt nooit gewijzigd.</string>
+    <string name="privacy_pro_title">Kerf Pro kopen</string>
+    <string name="privacy_pro_body">Kerf Pro is een eenmalige aankoop via Google Play. De aankoop, inclusief je betaalgegevens, wordt volledig afgehandeld door de Google Play-app onder het privacybeleid van Google; Kerf ziet nooit je betaalgegevens, naam of e-mailadres. Kerf vraagt de Google Play-app op je apparaat alleen of je account Kerf Pro heeft. De factureringsbibliotheek van Google zou ook eigen diagnostische gegevens naar Google sturen; Kerf verwijdert dat onderdeel samen met de internettoestemming, zodat het niets kan versturen.</string>
+    <string name="privacy_sharing_title">Niets wordt gedeeld</string>
+    <string name="privacy_sharing_body">Je video’s en je gebruik van de app worden nooit met iemand gedeeld, ook niet met de ontwikkelaar. De app bevat geen code van derden die ze ontvangt.</string>
+    <string name="privacy_changes_title">Wijzigingen</string>
+    <string name="privacy_changes_body">Als de app ooit anders met je gegevens omgaat, staat dat eerst op deze pagina, met een nieuwe datum.</string>
+    <string name="privacy_contact_title">Broncode en contact</string>
+    <string name="privacy_contact_body">De broncode is openbaar, dus elke bewering op deze pagina kan worden gecontroleerd. Vragen kun je mailen naar kerf@steppicrew.de.</string>
+</resources>

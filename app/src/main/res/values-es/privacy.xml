@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The privacy policy; see values/privacy.xml. Change it in the same commit as the English. -->
+<resources>
+    <string name="privacy_title">Política de privacidad</string>
+    <string name="privacy_summary">Kerf es un editor para cortar vídeos que funciona por completo en tu dispositivo. Tus vídeos nunca se suben y Kerf no recopila ningún dato sobre ti.</string>
+    <string name="privacy_updated">Última actualización: %1$s</string>
+    <string name="privacy_language">Idioma</string>
+    <string name="privacy_no_network_title">Tus vídeos nunca salen de tu dispositivo</string>
+    <string name="privacy_no_network_body">La app no tiene ningún permiso de acceso a internet. No es solo una promesa: el propio Android impide que la app establezca cualquier conexión de red. No hay ningún servidor que pueda recibir tus vídeos, ni análisis, seguimiento, informes de errores o publicidad. Abrir, previsualizar y cortar un vídeo ocurre siempre en tu dispositivo.</string>
+    <string name="privacy_access_title">Solo los vídeos que tú eliges</string>
+    <string name="privacy_access_body">Kerf no pide ningún permiso para acceder a tus fotos o vídeos. Solo puede leer un vídeo que elijas en el selector de archivos de Android, que compartas con Kerf o que abras con Kerf desde otra app. Nunca explora tu biblioteca por su cuenta. Para un vídeo elegido en el selector de archivos, Kerf conserva el permiso de lectura de ese único archivo mientras esté en la lista de vídeos recientes de Kerf, para que puedas seguir editándolo más tarde.</string>
+    <string name="privacy_storage_title">Lo que se queda en tu dispositivo</string>
+    <string name="privacy_storage_body">Para que puedas seguir donde lo dejaste, Kerf recuerda tus 20 vídeos más recientes: el enlace a cada archivo, su nombre y duración, y tus cortes. Esto se guarda en el almacenamiento privado de la app en tu dispositivo, donde ninguna otra app puede leerlo. Quitar un vídeo de la lista, o desinstalar Kerf, borra lo guardado sobre él y pone fin al permiso de Kerf para leerlo. Kerf también recuerda si tienes Kerf Pro, para que Pro funcione también sin conexión. La copia de seguridad de Android en la nube está desactivada para la app, así que nada se copia a una copia de seguridad en línea.</string>
+    <string name="privacy_export_title">Guardar tu corte</string>
+    <string name="privacy_export_body">Al exportar, Kerf guarda el vídeo cortado como un archivo nuevo en la carpeta Movies/Kerf de tu dispositivo. Copia los metadatos del original, como la fecha de grabación y, si el original la tiene, la ubicación, para que el archivo nuevo se describa igual que el original. El archivo original nunca se modifica.</string>
+    <string name="privacy_pro_title">Comprar Kerf Pro</string>
+    <string name="privacy_pro_body">Kerf Pro es una compra única a través de Google Play. La compra, incluidos tus datos de pago, la gestiona por completo la app Google Play según la política de privacidad de Google; Kerf nunca ve tus datos de pago, tu nombre ni tu dirección de correo electrónico. Kerf solo pregunta a la app Google Play de tu dispositivo si tu cuenta tiene Kerf Pro. La biblioteca de facturación de Google también enviaría sus propios diagnósticos a Google; Kerf elimina esa parte junto con el permiso de internet, así que no puede enviar nada.</string>
+    <string name="privacy_sharing_title">Nada se comparte</string>
+    <string name="privacy_sharing_body">Tus vídeos y tu uso de la app nunca se comparten con nadie, tampoco con el desarrollador. La app no contiene código de terceros que los reciba.</string>
+    <string name="privacy_changes_title">Cambios</string>
+    <string name="privacy_changes_body">Si la app tratara alguna vez tus datos de otra forma, esta página lo indicaría primero, con una fecha nueva.</string>
+    <string name="privacy_contact_title">Código fuente y contacto</string>
+    <string name="privacy_contact_body">El código fuente es público, así que cada afirmación de esta página se puede comprobar. Puedes enviar tus preguntas por correo electrónico a kerf@steppicrew.de.</string>
+</resources>

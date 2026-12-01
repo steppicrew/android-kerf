@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The privacy policy; see values/privacy.xml. Change it in the same commit as the English. -->
+<resources>
+    <string name="privacy_title">プライバシーポリシー</string>
+    <string name="privacy_summary">Kerf は、すべての処理をお使いのデバイス上で行う動画カットアプリです。動画がアップロードされることはなく、Kerf はお客様に関するデータを一切収集しません。</string>
+    <string name="privacy_updated">最終更新日: %1$s</string>
+    <string name="privacy_language">言語</string>
+    <string name="privacy_no_network_title">動画がデバイスの外に出ることはありません</string>
+    <string name="privacy_no_network_body">このアプリにはインターネットの権限が一切ありません。これは単なる約束ではありません。Android 自体が、アプリによるあらゆるネットワーク接続を防いでいます。動画を受け取れるサーバーは存在せず、分析、トラッキング、クラッシュレポート、広告もありません。動画を開く、プレビューする、カットするといった操作はすべてデバイス上で行われます。</string>
+    <string name="privacy_access_title">選んだ動画だけ</string>
+    <string name="privacy_access_body">Kerf は写真や動画へのアクセス権限を求めません。読み込めるのは、Android のファイル選択画面で選んだ動画、Kerf と共有した動画、または他のアプリから Kerf で開いた動画だけです。ライブラリを勝手に閲覧することはありません。ファイル選択画面で選んだ動画については、後で編集を続けられるよう、Kerf の最近の動画リストに載っている間だけ、そのファイル 1 つを読み込む権限を保持します。</string>
+    <string name="privacy_storage_title">デバイスに保存されるもの</string>
+    <string name="privacy_storage_body">中断したところから続けられるよう、Kerf は最近の動画 20 件を記憶します。記憶するのは、各ファイルへのリンク、名前と長さ、そしてカットの内容です。これらはデバイス上のアプリ専用ストレージに保存され、他のアプリからは読み取れません。動画をリストから削除するか Kerf をアンインストールすると、その動画について保存された情報は削除され、Kerf の読み込み権限も終了します。また、Pro がオフラインでも使えるよう、Kerf Pro を所有しているかどうかも記憶します。このアプリでは Android のクラウドへのバックアップが無効になっているため、オンラインのバックアップに何かがコピーされることはありません。</string>
+    <string name="privacy_export_title">カットの保存</string>
+    <string name="privacy_export_body">書き出すと、Kerf はカットした動画を新しいファイルとしてデバイスの Movies/Kerf フォルダに保存します。新しいファイルが元のファイルと同じ情報を持つよう、撮影日時や（元のファイルにあれば）位置情報などのメタデータをコピーします。元のファイルが変更されることはありません。</string>
+    <string name="privacy_pro_title">Kerf Pro の購入</string>
+    <string name="privacy_pro_body">Kerf Pro は Google Play での買い切り購入です。お支払い情報を含む購入手続きは、Google のプライバシー ポリシーのもとですべて Google Play アプリが処理し、Kerf がお支払い情報、お名前、メールアドレスを目にすることはありません。Kerf は、お使いのアカウントが Kerf Pro を所有しているかどうかをデバイス上の Google Play アプリに問い合わせるだけです。Google の課金ライブラリは独自の診断データも Google に送信しようとしますが、Kerf はその部分をインターネット権限とともに削除しているため、何も送信できません。</string>
+    <string name="privacy_sharing_title">共有はしません</string>
+    <string name="privacy_sharing_body">お客様の動画やアプリの利用状況が、開発者を含め誰かと共有されることはありません。アプリには、それらを受け取るサードパーティのコードは含まれていません。</string>
+    <string name="privacy_changes_title">変更について</string>
+    <string name="privacy_changes_body">今後アプリがデータを異なる方法で扱うことになった場合は、新しい日付とともに、まずこのページでお知らせします。</string>
+    <string name="privacy_contact_title">ソースコードとお問い合わせ</string>
+    <string name="privacy_contact_body">ソースコードは公開されているため、このページの記述はすべて確認できます。ご質問は kerf@steppicrew.de までメールでお送りください。</string>
+</resources>

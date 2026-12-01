@@ -1,0 +1,23 @@
+Kerf corta videos sin recodificarlos. Las partes que conservas se copian bit a bit del original, así que no hay pérdida de calidad, y guardar tarda segundos en lugar de minutos.
+
+QUÉ PUEDES HACER
+• Abrir un video desde el selector de archivos o compartirlo con Kerf desde tu galería
+• Desplazarte por él con fluidez y avanzar fotograma a fotograma o de fotograma clave en fotograma clave
+• Ver cada fotograma clave en la línea de tiempo, con miniaturas: los puntos donde puede empezar un corte sin pérdidas
+• Marcar una parte y conservar solo esa, o quitarla; quita tantas partes como quieras
+• Deshacer y rehacer cada paso
+• Previsualizar el resultado tal y como se guardará
+• Guardar el corte como un video nuevo en Movies/Kerf: el original no se toca
+
+SIN PÉRDIDAS, Y CON HONESTIDAD
+Un corte sin pérdidas solo puede empezar en un fotograma clave. Kerf te muestra dónde están y nunca quita nada que hayas elegido conservar: cuando un corte tiene que desplazarse a un fotograma clave, Kerf conserva un poco más, no menos. El final de un corte puede estar en cualquier fotograma.
+
+CONSERVA LO IMPORTANTE
+El video nuevo conserva los ajustes del códec del original, la información HDR, la rotación y metadatos como la fecha y el lugar de grabación.
+
+PRIVADO POR DISEÑO
+Kerf no tiene ningún permiso de acceso a internet. Tus videos nunca salen de tu dispositivo, y no hay anuncios, ni seguimiento, ni cuenta. Kerf no pide acceso a tu galería de fotos: solo lee los videos que tú eliges.
+
+Kerf funciona con videos MP4 y MOV, incluidas las grabaciones H.264 y HEVC de los móviles, y con archivos MKV y WebM, conservando todas sus pistas de audio, subtítulos y capítulos. Un video cortado mantiene su formato original.
+
+Las capturas de pantalla muestran «Big Buck Bunny» © 2008 Blender Foundation | www.bigbuckbunny.org, con licencia CC BY 3.0.
