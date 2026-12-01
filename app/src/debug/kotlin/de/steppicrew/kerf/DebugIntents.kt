@@ -9,6 +9,7 @@ import de.steppicrew.kerf.export.ExportViewModel
 import de.steppicrew.kerf.ui.EditorState
 import de.steppicrew.kerf.ui.EditorViewModel
 import de.steppicrew.kerf.ui.Mark
+import de.steppicrew.kerf.ui.Tool
 import de.steppicrew.kerf.ui.ViewMode
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
@@ -22,10 +23,12 @@ import kotlinx.coroutines.launch
  *       --grant-read-uri-permission -n de.steppicrew.kerf.debug/de.steppicrew.kerf.MainActivity \
  *       --es kerf.debug.remove 2000000:5000000 --es kerf.debug.marks 9000000:12000000
  *
+ * - `--ez kerf.debug.pro true`  fakes Kerf Pro (the menu's debug switch), before any cut
  * - `kerf.debug.remove a:b,…`  removes those source ranges (µs) through the Remove button's path
  * - `kerf.debug.marks a:b`     sets the selection marks, either may be empty (`:b`)
  * - `kerf.debug.position us`   moves the playhead
  * - `kerf.debug.mode result`   switches to the result preview
+ * - `kerf.debug.tool cut_points` moves cut points instead of the playhead (selects the nearest)
  * - `kerf.debug.keep a:b,…`    keeps those ranges (starts snapped back to keyframes) and exports
  */
 object DebugIntents {
@@ -39,23 +42,33 @@ object DebugIntents {
         if (extras.keySet().none { it.startsWith("kerf.debug.") }) return
         activity.lifecycleScope.launch {
             editor.state.filterIsInstance<EditorState.Ready>().first()
-            intent.getStringExtra("kerf.debug.remove")?.let { ranges ->
-                ranges(ranges).forEach { (from, to) ->
-                    from?.let { mark(editor, Mark.IN, it) }
-                    to?.let { mark(editor, Mark.OUT, it) }
-                    editor.remove()
-                }
-            }
-            intent.getStringExtra("kerf.debug.marks")?.let { marks ->
-                val (from, to) = ranges(marks).single()
-                from?.let { mark(editor, Mark.IN, it) }
-                to?.let { mark(editor, Mark.OUT, it) }
-            }
-            intent.getStringExtra("kerf.debug.position")?.let { editor.seekTo(it.toLong()) }
-            if (intent.getStringExtra("kerf.debug.mode") == "result") editor.setMode(ViewMode.RESULT)
+            if (intent.getBooleanExtra("kerf.debug.pro", false)) activity.entitlement.setFake(true)
+            stage(intent, editor)
             intent.getStringExtra("kerf.debug.keep")?.let { keepAndExport(editor, export, it) }
             Log.i("Kerf", "debug scene ready") // scripts/store-screenshots.sh waits for this line
         }
+    }
+
+    /** Cuts, marks, playhead, view and tool, in the order the extras' descriptions list them. */
+    private fun stage(
+        intent: Intent,
+        editor: EditorViewModel,
+    ) {
+        intent.getStringExtra("kerf.debug.remove")?.let { ranges ->
+            ranges(ranges).forEach { (from, to) ->
+                from?.let { mark(editor, Mark.IN, it) }
+                to?.let { mark(editor, Mark.OUT, it) }
+                editor.remove()
+            }
+        }
+        intent.getStringExtra("kerf.debug.marks")?.let { marks ->
+            val (from, to) = ranges(marks).single()
+            from?.let { mark(editor, Mark.IN, it) }
+            to?.let { mark(editor, Mark.OUT, it) }
+        }
+        intent.getStringExtra("kerf.debug.position")?.let { editor.seekTo(it.toLong()) }
+        if (intent.getStringExtra("kerf.debug.tool") == "cut_points") editor.setTool(Tool.CUT_POINTS)
+        if (intent.getStringExtra("kerf.debug.mode") == "result") editor.setMode(ViewMode.RESULT)
     }
 
     private fun mark(

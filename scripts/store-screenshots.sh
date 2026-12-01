@@ -6,7 +6,8 @@
 #   ./scripts/store-screenshots.sh            # all locales
 #   ./scripts/store-screenshots.sh de-DE      # one locale
 #
-# Run with the emulator up and no phone attached, or set ANDROID_SERIAL.
+# Run with the emulator up and no phone attached, or set ANDROID_SERIAL. On a busy machine, wait
+# longer for each frame and the thumbnails: SETTLE=30 ./scripts/store-screenshots.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -30,6 +31,9 @@ id=$(adb shell "content query --uri content://media/external/video/media --proje
 [ -n "$id" ] || { echo "demo video not in MediaStore" >&2; exit 1; }
 uri=content://media/external/video/media/$id
 
+# A busy emulator's own apps hit "isn't responding"; such a dialog must not land in a screenshot.
+adb shell settings put global hide_error_dialogs 1
+
 # A clean status bar: fixed clock, full battery and signal, no notification icons.
 adb shell settings put global sysui_demo_allowed 1
 demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
@@ -42,7 +46,7 @@ demo notifications -e visible false
 # scene <file> <seconds to settle> [debug extras...]: open the demo video, wait until the extras
 # are applied (a slow emulator needs a while to index a long video), let the frame render, capture.
 scene() {
-    local file=$1 settle=$2
+    local file=$1 settle=${SETTLE:-$2}
     shift 2
     adb shell am force-stop "$PKG"
     adb logcat -c
@@ -59,14 +63,16 @@ for locale in "${LOCALES[@]}"; do
     out=app/src/main/play/listings/$locale/graphics/phone-screenshots
     mkdir -p "$out"
     rm -f "$out"/*.png
-    # Removed parts tinted on the timeline, a selection with its mark following the playhead.
-    scene "$out/1.png" 4 --es kerf.debug.remove "60000000:150000000,420000000:480000000" \
-        --es kerf.debug.marks "230000000:300000000" --es kerf.debug.position 300000000
+    # Removed parts tinted over the thumbnails; a selection whose end is not a keyframe shows where
+    # Remove would really cut (dashed); moving cut points, its end selected. Middle cuts need Pro.
+    scene "$out/1.png" 10 --ez kerf.debug.pro true --es kerf.debug.remove "60000000:150000000,420000000:480000000" \
+        --es kerf.debug.marks "230000000:301500000" --es kerf.debug.position 301500000 --es kerf.debug.tool cut_points
     # The result as export will write it, cuts marked on its timeline.
-    scene "$out/2.png" 4 --es kerf.debug.remove "60000000:150000000,420000000:480000000" \
+    scene "$out/2.png" 10 --ez kerf.debug.pro true --es kerf.debug.remove "60000000:150000000,420000000:480000000" \
         --es kerf.debug.position 200000000 --es kerf.debug.mode result
     # Saved: a short export finishes in seconds.
-    scene "$out/3.png" 8 --es kerf.debug.position 201000000 --es kerf.debug.keep "200000000:215000000,320000000:330000000"
+    scene "$out/3.png" 10 --ez kerf.debug.pro true --es kerf.debug.position 201000000 \
+        --es kerf.debug.keep "200000000:215000000,320000000:330000000"
 done
 
 # Leave the emulator as found: no exported test videos, normal status bar, app language default.
@@ -76,3 +82,5 @@ adb shell "content query --uri content://media/external/video/media --projection
     done
 demo exit
 adb shell cmd locale set-app-locales "$PKG" --locales ""
+adb shell pm clear "$PKG" >/dev/null # drops the faked Pro and the recent projects
+adb shell settings put global hide_error_dialogs 0
