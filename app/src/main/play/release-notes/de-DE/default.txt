@@ -1,1 +1,1 @@
-MKV und WebM: öffnen und verlustfrei schneiden; das Ergebnis bleibt MKV oder WebM, mit allen Tonspuren, Untertiteln und Kapiteln.
+Neuer Schalter „Abspielposition / Schnittpunkte“: Schnittpunkt irgendwo antippen und durch Ziehen oder mit den Schrittknöpfen verschieben. ✕ auf einem Schnitt holt den entfernten Teil zurück. Gestrichelte Linien zeigen, wo Behalten und Entfernen wirklich schneiden. Rückgängig stellt auch Auswahlmarken wieder her. Der Bildschirm bleibt beim Abspielen an.

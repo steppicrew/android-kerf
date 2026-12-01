@@ -1,1 +1,1 @@
-MKV and WebM: open and cut them losslessly; the result stays MKV or WebM, with all audio tracks, subtitles and chapters.
+New switch "Playhead / Cut points": select a cut point anywhere and move it by dragging or with the step buttons. ✕ on a cut brings the removed part back. Dashed lines show where Keep and Remove really cut. Undo also restores selection marks. The screen stays on while playing.
