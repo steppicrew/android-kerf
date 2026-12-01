@@ -63,4 +63,17 @@ class CutEdgesTest {
         assertEquals(listOf(CutEdge(0, true) to 2 * S, CutEdge(0, false) to 7 * S), trimmed.cutEdges(clip))
         assertEquals(listOf(seg(0, 7 * S)), trimmed.moveCut(clip, CutEdge(0, true), 1 * S).edit.segments)
     }
+
+    @Test
+    fun `removing a cut brings the removed part back`() {
+        assertEquals(listOf(seg(0, 10 * S)), edit.removeCut(clip, endOfFirst).segments)
+        assertEquals(listOf(seg(0, 10 * S)), edit.removeCut(clip, startOfSecond).segments)
+    }
+
+    @Test
+    fun `removing a trimmed start or end restores the file's own`() {
+        val trimmed = Edit.of(clip).keepRange("a.mp4", 2 * S, 7 * S)
+        assertEquals(listOf(seg(0, 7 * S)), trimmed.removeCut(clip, CutEdge(0, isStart = true)).segments)
+        assertEquals(listOf(seg(2 * S, 10 * S)), trimmed.removeCut(clip, CutEdge(0, isStart = false)).segments)
+    }
 }

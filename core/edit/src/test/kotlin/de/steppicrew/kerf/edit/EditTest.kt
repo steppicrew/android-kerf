@@ -152,6 +152,16 @@ class EditTest {
     }
 }
 
+class HistoryReplaceTest {
+    @Test
+    fun `replace changes the present without an undo step`() {
+        val history = History("a").push("b").replace("c")
+        assertEquals("c", history.present)
+        assertEquals("a", history.undo().present)
+        assertEquals("c", history.undo().redo().present)
+    }
+}
+
 class HistoryTest {
     @Test
     fun `undo and redo walk the snapshots`() {

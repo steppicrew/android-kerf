@@ -40,7 +40,7 @@
     <string name="cancel">Cancel</string>
     <string name="ok">OK</string>
     <string name="next_mark">Select the next cut point</string>
-    <string name="delete_mark">Delete the selected mark (both if none is selected)</string>
+    <string name="delete_mark">Delete the selected cut point (a cut brings the removed part back); with none selected, both marks</string>
     <string name="more">More options</string>
     <string name="menu_pro">Kerf Pro…</string>
     <string name="menu_pro_unlocked">Kerf Pro (unlocked)</string>
@@ -63,7 +63,7 @@
     <string name="tool_playhead">Playhead</string>
     <string name="tool_cut_points">Cut points</string>
     <string name="hint_playhead">Dragging moves the playhead. Hold, then drag, to select a part.</string>
-    <string name="hint_cut_points">Tap to select a cut point. Drag anywhere or use the step buttons to move it.</string>
+    <string name="hint_cut_points">Tap to select a cut point. Drag or use the step buttons to move it, ✕ to delete it.</string>
     <string name="hint_no_cut_points">No cut points yet. Set a selection start or end first.</string>
     <string name="error_no_access">Kerf can no longer read this video: it was shared or opened from another app, and that permission ends when Kerf closes. Pick it with “Open video” instead, and your cuts are back.</string>
     <string name="recent_just_now">just now</string>

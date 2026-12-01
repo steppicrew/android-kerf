@@ -68,6 +68,33 @@ private fun Edit.moveEnd(
     }
 }
 
+/**
+ * Takes [edge] out: the removed part on that side comes back. Between two segments they become one;
+ * a trimmed start or end goes back to the start or end of [source].
+ */
+fun Edit.removeCut(
+    source: Source,
+    edge: CutEdge,
+): Edit {
+    val index = edge.segmentIndex
+    val segment = segments[index]
+    return if (edge.isStart) {
+        val previous = neighbour(index, -1)
+        if (previous != null) {
+            trim(index - 1, previous.startUs, segment.endUs).removeSegment(index)
+        } else {
+            trim(index, source.keyframes.first, segment.endUs)
+        }
+    } else {
+        val next = neighbour(index, 1)
+        if (next != null) {
+            trim(index, segment.startUs, next.endUs).removeSegment(index + 1)
+        } else {
+            trim(index, segment.startUs, source.durationUs)
+        }
+    }
+}
+
 /** The segment [direction] steps from [index] if it continues the same source in time order. */
 private fun Edit.neighbour(
     index: Int,

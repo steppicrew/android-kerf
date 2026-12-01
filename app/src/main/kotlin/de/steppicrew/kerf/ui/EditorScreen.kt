@@ -279,7 +279,7 @@ private fun EditActions(
         IconButton(onClick = viewModel::nextBorder, enabled = editing && state.borders().isNotEmpty()) {
             Icon(painterResource(R.drawable.ic_next_mark), stringResource(R.string.next_mark))
         }
-        IconButton(onClick = viewModel::deleteMark, enabled = hasMarks && state.selected !is Border.OfCut) {
+        IconButton(onClick = viewModel::deleteBorder, enabled = hasMarks || (editing && state.selected != null)) {
             Icon(painterResource(R.drawable.ic_delete_mark), stringResource(R.string.delete_mark))
         }
         FilledTonalIconButton(onClick = viewModel::keep, enabled = canCut) {

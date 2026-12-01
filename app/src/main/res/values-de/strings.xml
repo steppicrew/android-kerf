@@ -37,7 +37,7 @@
     <string name="cancel">Abbrechen</string>
     <string name="ok">OK</string>
     <string name="next_mark">Nächsten Schnittpunkt wählen</string>
-    <string name="delete_mark">Gewählte Marke löschen (beide, wenn keine gewählt ist)</string>
+    <string name="delete_mark">Gewählten Schnittpunkt löschen (bei einem Schnitt kommt der entfernte Teil zurück); ohne Auswahl beide Marken</string>
     <string name="more">Weitere Optionen</string>
     <string name="menu_pro">Kerf Pro …</string>
     <string name="menu_pro_unlocked">Kerf Pro (freigeschaltet)</string>
@@ -58,7 +58,7 @@
     <string name="tool_playhead">Abspielposition</string>
     <string name="tool_cut_points">Schnittpunkte</string>
     <string name="hint_playhead">Ziehen verschiebt die Abspielposition. Halten, dann ziehen, wählt einen Teil aus.</string>
-    <string name="hint_cut_points">Tippen wählt einen Schnittpunkt. Ziehen oder die Schrittknöpfe verschieben ihn.</string>
+    <string name="hint_cut_points">Tippen wählt einen Schnittpunkt. Ziehen oder Schrittknöpfe verschieben ihn, ✕ löscht ihn.</string>
     <string name="hint_no_cut_points">Noch keine Schnittpunkte. Setze zuerst einen Auswahlanfang oder ein Auswahlende.</string>
     <string name="error_no_access">Kerf darf dieses Video nicht mehr lesen: Es wurde geteilt oder aus einer anderen App geöffnet, und diese Erlaubnis endet, wenn Kerf geschlossen wird. Wähle es stattdessen mit „Video öffnen“ aus, dann sind deine Schnitte wieder da.</string>
     <string name="recent_just_now">gerade eben</string>

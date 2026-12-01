@@ -23,6 +23,7 @@ import de.steppicrew.kerf.edit.moveCut
 import de.steppicrew.kerf.edit.outputStartUs
 import de.steppicrew.kerf.edit.outputUsOf
 import de.steppicrew.kerf.edit.remove
+import de.steppicrew.kerf.edit.removeCut
 import de.steppicrew.kerf.edit.selection
 import de.steppicrew.kerf.entitlement
 import de.steppicrew.kerf.media.VideoIndexer
@@ -57,11 +58,9 @@ sealed interface EditorState {
 
     data class Ready(
         val source: Source,
-        val history: History<Edit>,
+        /** Edits and selection marks, so undo brings back a deleted mark or the selection a cut was made from. */
+        val history: History<Snapshot>,
         val mode: ViewMode = ViewMode.EDIT,
-        /** Selection marks: source frames set from the playhead; either may be unset. */
-        val markInUs: Long? = null,
-        val markOutUs: Long? = null,
         /** What a drag on the timeline moves: the playhead, or cut points. */
         val tool: Tool = Tool.PLAYHEAD,
         /** The cut point the steps move and a drag moves; only while moving cut points. */
@@ -71,12 +70,23 @@ sealed interface EditorState {
         /** Feedback for the last action, e.g. why a cut was refused. */
         @param:StringRes val message: Int? = null,
     ) : EditorState {
-        val edit: Edit get() = history.present
+        val edit: Edit get() = history.present.edit
+
+        /** Selection marks: source frames set from the playhead; either may be unset. */
+        val markInUs: Long? get() = history.present.markInUs
+        val markOutUs: Long? get() = history.present.markOutUs
         val selection: Selection? get() = source.selection(markInUs, markOutUs)
     }
 }
 
 enum class Mark { IN, OUT }
+
+/** One undo step: the edit and the selection marks. */
+data class Snapshot(
+    val edit: Edit,
+    val markInUs: Long? = null,
+    val markOutUs: Long? = null,
+)
 
 enum class Tool { PLAYHEAD, CUT_POINTS }
 
@@ -124,19 +134,27 @@ private fun EditorState.Ready.markUs(mark: Mark): Long? =
         Mark.OUT -> markOutUs
     }
 
+/**
+ * With other marks. Setting or moving them changes the present undo step; deleting one is
+ * [undoable], a step of its own.
+ */
+private fun EditorState.Ready.withMarks(
+    inUs: Long?,
+    outUs: Long?,
+    undoable: Boolean = false,
+): EditorState.Ready {
+    val snapshot = history.present.copy(markInUs = inUs, markOutUs = outUs)
+    return copy(history = if (undoable) history.push(snapshot) else history.replace(snapshot))
+}
+
 private fun EditorState.Ready.withMark(
     mark: Mark,
-    us: Long,
+    us: Long?,
+    undoable: Boolean = false,
 ): EditorState.Ready =
     when (mark) {
-        Mark.IN -> copy(markInUs = us)
-        Mark.OUT -> copy(markOutUs = us)
-    }
-
-private fun EditorState.Ready.withoutMark(mark: Mark): EditorState.Ready =
-    when (mark) {
-        Mark.IN -> copy(markInUs = null)
-        Mark.OUT -> copy(markOutUs = null)
+        Mark.IN -> withMarks(us, markOutUs, undoable)
+        Mark.OUT -> withMarks(markInUs, us, undoable)
     }
 
 /** Every cut point with its time, in time order. */
@@ -160,10 +178,14 @@ private fun EditorState.Ready.shownUs(border: Border): Long? =
         }
     }
 
-/** Drops a selected cut that no longer exists, e.g. after undo. */
+/** Drops a selected cut point that no longer exists, e.g. after undo. */
 private fun EditorState.Ready.validated(): EditorState.Ready {
-    val selected = selected
-    val gone = selected is Border.OfCut && edit.cutEdges(source).none { it.first == selected.edge }
+    val gone =
+        when (val selected = selected) {
+            is Border.OfCut -> edit.cutEdges(source).none { it.first == selected.edge }
+            is Border.OfMark -> markUs(selected.mark) == null
+            null -> false
+        }
     return if (gone) copy(selected = null) else this
 }
 
@@ -185,10 +207,10 @@ private fun Source.restore(project: Project?): Pair<EditorState.Ready, Long> {
                 null
             }
         }
-    if (project == null || edit == null) return EditorState.Ready(this, History(Edit.of(this))) to 0L
+    if (project == null || edit == null) return EditorState.Ready(this, History(Snapshot(Edit.of(this)))) to 0L
 
     fun fitting(us: Long?) = us?.takeIf { it in 0..durationUs }
-    val ready = EditorState.Ready(this, History(edit), markInUs = fitting(project.markInUs), markOutUs = fitting(project.markOutUs))
+    val ready = EditorState.Ready(this, History(Snapshot(edit, fitting(project.markInUs), fitting(project.markOutUs))))
     return ready to (fitting(project.positionUs) ?: 0L)
 }
 
@@ -208,7 +230,7 @@ class EditorViewModel(
     private var openJob: Job? = null
 
     // The history before the cut being dragged was moved; null when no cut is dragged.
-    private var cutDragBase: History<Edit>? = null
+    private var cutDragBase: History<Snapshot>? = null
 
     // While dragging, the UI's position leads; polling the lagging player would make the playhead jump back.
     private var scrubbing = false
@@ -383,7 +405,7 @@ class EditorViewModel(
             it.withMark(mark, it.source.frameAt(_positionUs.value)).copy(selected = selected, message = null)
         }
 
-    /** Selects [border] and shows its frame, so the steps move it and [deleteMark] removes a mark. */
+    /** Selects [border] and shows its frame, so the steps move it and [deleteBorder] deletes it. */
     fun selectBorder(border: Border) {
         val ready = editing() ?: return
         val us = ready.shownUs(border) ?: return
@@ -409,10 +431,11 @@ class EditorViewModel(
             }
             is Border.OfCut -> {
                 val base = cutDragBase ?: ready.history.also { cutDragBase = it }
-                val move = base.present.moveCut(ready.source, border.edge, us)
+                val move = base.present.edit.moveCut(ready.source, border.edge, us)
                 // Moved onto its neighbour, the cut is gone: the two segments became one.
-                val merged = move.edit.segments.size != base.present.segments.size
-                val moved = ready.copy(history = base.push(move.edit), selected = if (merged) null else border, message = null)
+                val merged = move.edit.segments.size != base.present.edit.segments.size
+                val history = base.push(base.present.copy(edit = move.edit))
+                val moved = ready.copy(history = history, selected = if (merged) null else border, message = null)
                 _state.value = moved.validated()
                 if (done) cutDragBase = null
                 seek(move.shownUs, exact = done)
@@ -429,7 +452,7 @@ class EditorViewModel(
         val ready = editing() ?: return
         val from = ready.source.frameAt(fromUs)
         val to = ready.source.frameAt(toUs)
-        _state.value = ready.copy(markInUs = minOf(from, to), markOutUs = maxOf(from, to), message = null)
+        _state.value = ready.withMarks(minOf(from, to), maxOf(from, to)).copy(message = null)
         seek(to, exact = done)
     }
 
@@ -450,14 +473,20 @@ class EditorViewModel(
         selectBorder(next.first)
     }
 
-    /** Deletes the selected mark, or both marks when no cut point is selected. */
-    fun deleteMark() =
+    /**
+     * Deletes the selected cut point: a mark goes, a cut is taken out so the removed part next to it
+     * comes back. With none selected, both marks go. Each is an undo step.
+     */
+    fun deleteBorder() =
         updateEditing {
             when (val selected = it.selected) {
-                is Border.OfMark -> it.withoutMark(selected.mark).copy(selected = null, message = null)
-                is Border.OfCut -> it
-                null -> it.copy(markInUs = null, markOutUs = null, message = null)
-            }
+                is Border.OfMark -> it.withMark(selected.mark, null, undoable = true)
+                is Border.OfCut ->
+                    it.copy(
+                        history = it.history.push(it.history.present.copy(edit = it.edit.removeCut(it.source, selected.edge))),
+                    )
+                null -> it.withMarks(null, null, undoable = true)
+            }.copy(selected = null, message = null)
         }
 
     private fun editing(): EditorState.Ready? = (_state.value as? EditorState.Ready)?.takeIf { it.mode == ViewMode.EDIT }
@@ -490,13 +519,7 @@ class EditorViewModel(
             when (val result = operation(ready.edit, ready.source, selection)) {
                 is CutResult.Done if !getApplication<Application>().entitlement.allows(result.edit) -> ready.copy(showPro = true)
                 is CutResult.Done ->
-                    ready.copy(
-                        history = ready.history.push(result.edit),
-                        markInUs = null,
-                        markOutUs = null,
-                        selected = null,
-                        message = null,
-                    )
+                    ready.copy(history = ready.history.push(Snapshot(result.edit)), selected = null, message = null)
                 CutResult.Unchanged -> ready.copy(message = R.string.cut_unchanged)
                 CutResult.NoKeyframe -> ready.copy(message = R.string.cut_no_keyframe)
                 CutResult.NothingLeft -> ready.copy(message = R.string.cut_nothing_left)

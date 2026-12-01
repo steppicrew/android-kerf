@@ -14,6 +14,9 @@ class History<T> private constructor(
 
     fun push(state: T): History<T> = if (state == present) this else History(state, (past + present).takeLast(limit), emptyList(), limit)
 
+    /** Changes the present without a step of its own: undo goes back past it as before. */
+    fun replace(state: T): History<T> = History(state, past, future, limit)
+
     fun undo(): History<T> = if (canUndo) History(past.last(), past.dropLast(1), listOf(present) + future, limit) else this
 
     fun redo(): History<T> = if (canRedo) History(future.first(), past + present, future.drop(1), limit) else this
