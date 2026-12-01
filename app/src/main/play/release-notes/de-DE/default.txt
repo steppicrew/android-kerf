@@ -1,1 +1,1 @@
-Neuer Schalter „Abspielposition / Schnittpunkte“: Schnittpunkt irgendwo antippen und durch Ziehen oder mit den Schrittknöpfen verschieben. ✕ auf einem Schnitt holt den entfernten Teil zurück. Gestrichelte Linien zeigen, wo Behalten und Entfernen wirklich schneiden. Rückgängig stellt auch Auswahlmarken wieder her. Der Bildschirm bleibt beim Abspielen an.
+Vorschaubilder in der Zeitleiste, damit Szenen leicht zu finden sind. Marken, Schnitte und Abspielposition bleiben auf jedem Bild sichtbar; Keyframe-Striche stehen unter den Bildern.
