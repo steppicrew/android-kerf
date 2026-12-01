@@ -1,1 +1,1 @@
-Vorschaubilder in der Zeitleiste, damit Szenen leicht zu finden sind. Marken, Schnitte und Abspielposition bleiben auf jedem Bild sichtbar; Keyframe-Striche stehen unter den Bildern.
+Kerf gibt es jetzt in 17 Sprachen, darunter Spanisch, Französisch, Japanisch und Arabisch. Der Download ist viel kleiner geworden.

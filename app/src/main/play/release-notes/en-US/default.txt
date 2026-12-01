@@ -1,1 +1,1 @@
-Thumbnails in the timeline, so scenes are easy to find. Markers, cuts and the playhead stay visible on any picture; keyframe ticks sit below the pictures.
+Kerf now speaks 17 languages: Arabic, Chinese, Dutch, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish and English. The download is much smaller.
