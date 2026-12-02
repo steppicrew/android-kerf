@@ -34,6 +34,7 @@
     <string name="export_saved_to">The cut video is in Movies/Kerf. The original is unchanged.</string>
     <string name="export_open">Open</string>
     <string name="export_failed">Export failed</string>
+    <string name="export_channel">Exports</string>
     <string name="export_error_unsupported">Kerf can\'t cut this file losslessly yet (it has an unusual structure).</string>
     <string name="export_error_incompatible">These videos can\'t be joined: their streams differ.</string>
     <string name="export_error_write">The video couldn\'t be written. Is the storage full?</string>

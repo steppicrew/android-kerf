@@ -31,6 +31,7 @@
     <string name="export_saved_to">Video hasil potongan ada di Movies/Kerf. Video asli tidak berubah.</string>
     <string name="export_open">Buka</string>
     <string name="export_failed">Ekspor gagal</string>
+    <string name="export_channel">Ekspor</string>
     <string name="export_error_unsupported">Kerf belum dapat memotong file ini tanpa kehilangan kualitas (strukturnya tidak biasa).</string>
     <string name="export_error_incompatible">Video-video ini tidak dapat digabungkan: stream-nya berbeda.</string>
     <string name="export_error_write">Video tidak dapat ditulis. Apakah penyimpanan penuh?</string>

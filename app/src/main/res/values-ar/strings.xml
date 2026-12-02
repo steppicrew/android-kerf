@@ -31,6 +31,7 @@
     <string name="export_saved_to">الفيديو المقصوص موجود في Movies/Kerf. يبقى الأصل دون تغيير.</string>
     <string name="export_open">فتح</string>
     <string name="export_failed">تعذّر التصدير</string>
+    <string name="export_channel">عمليات التصدير</string>
     <string name="export_error_unsupported">لا يستطيع Kerf بعدُ قص هذا الملف دون فقدان الجودة (بنيته غير معتادة).</string>
     <string name="export_error_incompatible">لا يمكن دمج هذه الفيديوهات: تدفقاتها مختلفة.</string>
     <string name="export_error_write">تعذّرت كتابة الفيديو. هل مساحة التخزين ممتلئة؟</string>

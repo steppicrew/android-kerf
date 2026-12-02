@@ -31,6 +31,7 @@
     <string name="export_saved_to">Kesilen video Movies/Kerf klasöründe. Orijinal değişmeden kalır.</string>
     <string name="export_open">Aç</string>
     <string name="export_failed">Dışa aktarma başarısız</string>
+    <string name="export_channel">Dışa aktarmalar</string>
     <string name="export_error_unsupported">Kerf bu dosyayı henüz kayıpsız kesemiyor (alışılmadık bir yapısı var).</string>
     <string name="export_error_incompatible">Bu videolar birleştirilemez: akışları farklı.</string>
     <string name="export_error_write">Video yazılamadı. Depolama alanı dolu mu?</string>

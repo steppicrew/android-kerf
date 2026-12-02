@@ -31,6 +31,7 @@
     <string name="export_saved_to">Обрезанное видео находится в папке Movies/Kerf. Оригинал не изменён.</string>
     <string name="export_open">Открыть</string>
     <string name="export_failed">Ошибка экспорта</string>
+    <string name="export_channel">Экспорт</string>
     <string name="export_error_unsupported">Kerf пока не может обрезать этот файл без потерь (у него необычная структура).</string>
     <string name="export_error_incompatible">Эти видео нельзя объединить: их потоки различаются.</string>
     <string name="export_error_write">Не удалось записать видео. Может быть, память заполнена?</string>

@@ -17,9 +17,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.steppicrew.kerf.R
-import de.steppicrew.kerf.export.ExportError
 import de.steppicrew.kerf.export.ExportState
 import de.steppicrew.kerf.export.ExportViewModel
+import de.steppicrew.kerf.export.message
 
 /** Progress with Cancel while exporting, then where the video went or why it failed. */
 @Composable
@@ -52,7 +52,7 @@ fun ExportDialogs(viewModel: ExportViewModel) {
                     TextButton(onClick = {
                         val view =
                             Intent(Intent.ACTION_VIEW)
-                                .setDataAndType(s.uri, "video/mp4")
+                                .setDataAndType(s.uri, s.mimeType)
                                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         try {
                             context.startActivity(view)
@@ -68,15 +68,7 @@ fun ExportDialogs(viewModel: ExportViewModel) {
             AlertDialog(
                 onDismissRequest = viewModel::dismiss,
                 title = { Text(stringResource(R.string.export_failed)) },
-                text = {
-                    val message =
-                        when (s.reason) {
-                            ExportError.UNSUPPORTED -> R.string.export_error_unsupported
-                            ExportError.INCOMPATIBLE -> R.string.export_error_incompatible
-                            ExportError.WRITE_FAILED -> R.string.export_error_write
-                        }
-                    Text(stringResource(message))
-                },
+                text = { Text(stringResource(s.reason.message)) },
                 confirmButton = { TextButton(onClick = viewModel::dismiss) { Text(stringResource(R.string.ok)) } },
             )
     }

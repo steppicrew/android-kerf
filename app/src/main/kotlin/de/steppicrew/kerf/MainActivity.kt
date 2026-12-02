@@ -27,8 +27,14 @@ class MainActivity : ComponentActivity() {
         setContent { KerfApp(viewModel, exportViewModel) }
     }
 
+    override fun onStart() {
+        super.onStart()
+        exports.screenVisible = true
+    }
+
     override fun onStop() {
         super.onStop()
+        exports.screenVisible = false
         // Keeps the playhead too, which is not saved while it moves.
         viewModel.save()
     }

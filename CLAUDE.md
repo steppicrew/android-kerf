@@ -168,6 +168,12 @@ app/           Android app, package de.steppicrew.kerf (debug: de.steppicrew.ker
   (drift < half an audio frame). Timed-metadata tracks are re-timed; hint tracks are dropped.
 - Concatenation needs identical `stsd` bytes and timescales (`IncompatibleSourcesException`).
   Sources with multi-part edit lists are rejected for now.
+- Runs in `export/Exports` (process-wide, one at a time) while `ExportService`, a foreground service
+  (type mediaProcessing on Android 15+, dataSync before; not via `ServiceCompat`, which drops types
+  newer than it knows), keeps the process alive with a progress notification and Cancel. Without a
+  Kerf screen in front, the result comes as a notification (tap opens the video). A service Android
+  restarts after killing the process has no export and stops at once. Notification permission is
+  asked at each export start (Android stops asking after two denials); the export runs without it.
 - Written straight into a pending MediaStore entry (`IS_PENDING`, Movies/Kerf), deleted on cancel
   or failure: no half-written file is ever visible, and no temp copy doubles the disk usage.
 - Debug builds: `--es kerf.debug.keep startUs:endUs,...` on the `am start` VIEW intent keeps those

@@ -31,6 +31,7 @@
     <string name="export_saved_to">De geknipte video staat in Movies/Kerf. Het origineel blijft ongewijzigd.</string>
     <string name="export_open">Openen</string>
     <string name="export_failed">Exporteren mislukt</string>
+    <string name="export_channel">Exports</string>
     <string name="export_error_unsupported">Kerf kan dit bestand nog niet verliesvrij knippen (het heeft een ongebruikelijke structuur).</string>
     <string name="export_error_incompatible">Deze video’s kunnen niet worden samengevoegd: hun streams verschillen.</string>
     <string name="export_error_write">De video kan niet worden geschreven. Is de opslag vol?</string>

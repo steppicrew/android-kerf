@@ -11,6 +11,16 @@
         android:name="android.permission.INTERNET"
         tools:node="remove" />
 
+    <!--
+        An export runs in a foreground service so it survives leaving the app: media processing
+        (Android 15+), data sync before (local file processing). Notifications show its progress
+        and result; asked for when an export starts, and the export runs without them too.
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:name=".KerfApplication"
         android:allowBackup="false"
@@ -40,6 +50,10 @@
                 <data android:mimeType="video/webm" />
             </intent-filter>
         </activity>
+        <service
+            android:name=".export.ExportService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProcessing|dataSync" />
         <service
             android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
             tools:node="merge">

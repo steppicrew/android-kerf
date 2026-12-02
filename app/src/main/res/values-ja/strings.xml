@@ -31,6 +31,7 @@
     <string name="export_saved_to">カットした動画は Movies/Kerf にあります。元の動画は変更されません。</string>
     <string name="export_open">開く</string>
     <string name="export_failed">書き出しに失敗しました</string>
+    <string name="export_channel">書き出し</string>
     <string name="export_error_unsupported">Kerf はこのファイルをまだ無劣化でカットできません（構造が特殊です）。</string>
     <string name="export_error_incompatible">これらの動画は結合できません。ストリームが異なります。</string>
     <string name="export_error_write">動画を書き込めませんでした。ストレージがいっぱいではありませんか？</string>

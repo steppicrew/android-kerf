@@ -31,6 +31,7 @@
     <string name="export_saved_to">剪切后的视频位于 Movies/Kerf。原视频保持不变。</string>
     <string name="export_open">打开</string>
     <string name="export_failed">导出失败</string>
+    <string name="export_channel">导出</string>
     <string name="export_error_unsupported">Kerf 暂时无法无损剪切此文件（文件结构较特殊）。</string>
     <string name="export_error_incompatible">无法合并这些视频：它们的流不同。</string>
     <string name="export_error_write">无法写入视频。存储空间是否已满？</string>

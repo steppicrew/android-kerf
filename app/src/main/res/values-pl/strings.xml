@@ -31,6 +31,7 @@
     <string name="export_saved_to">Przycięty film jest w folderze Movies/Kerf. Oryginał pozostaje bez zmian.</string>
     <string name="export_open">Otwórz</string>
     <string name="export_failed">Eksport się nie powiódł</string>
+    <string name="export_channel">Eksporty</string>
     <string name="export_error_unsupported">Kerf nie potrafi jeszcze przyciąć tego pliku bezstratnie (ma nietypową strukturę).</string>
     <string name="export_error_incompatible">Tych filmów nie można połączyć: ich strumienie się różnią.</string>
     <string name="export_error_write">Nie udało się zapisać filmu. Czy pamięć jest pełna?</string>

@@ -31,6 +31,7 @@
     <string name="export_saved_to">잘라낸 동영상은 Movies/Kerf에 있습니다. 원본은 바뀌지 않습니다.</string>
     <string name="export_open">열기</string>
     <string name="export_failed">내보내기 실패</string>
+    <string name="export_channel">내보내기</string>
     <string name="export_error_unsupported">Kerf는 아직 이 파일을 무손실로 자를 수 없습니다(구조가 특이합니다).</string>
     <string name="export_error_incompatible">이 동영상들은 합칠 수 없습니다. 스트림이 서로 다릅니다.</string>
     <string name="export_error_write">동영상을 쓸 수 없습니다. 저장공간이 가득 찼나요?</string>

@@ -31,6 +31,7 @@
     <string name="export_saved_to">剪好的影片位於 Movies/Kerf。原始影片維持不變。</string>
     <string name="export_open">開啟</string>
     <string name="export_failed">匯出失敗</string>
+    <string name="export_channel">匯出</string>
     <string name="export_error_unsupported">Kerf 目前還無法無損剪接這個檔案（檔案結構較特殊）。</string>
     <string name="export_error_incompatible">無法合併這些影片：它們的串流不同。</string>
     <string name="export_error_write">無法寫入影片。儲存空間是否已滿？</string>

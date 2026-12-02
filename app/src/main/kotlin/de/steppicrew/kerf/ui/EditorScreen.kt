@@ -3,6 +3,9 @@
 
 package de.steppicrew.kerf.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -34,11 +37,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
@@ -67,6 +72,7 @@ fun EditorScreen(
             uri?.let(viewModel::open)
         }
     val openVideo = { picker.launch(VIDEO_TYPES) }
+    val askNotifications = rememberNotificationRequest()
 
     Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
         when (val s = state) {
@@ -76,10 +82,32 @@ fun EditorScreen(
                 BackHandler(onBack = viewModel::close)
                 FailedMessage(s.reason, openVideo)
             }
-            is EditorState.Ready -> Editor(viewModel, s, openVideo) { exportViewModel.export(s.edit) }
+            is EditorState.Ready ->
+                Editor(viewModel, s, openVideo) {
+                    askNotifications()
+                    exportViewModel.export(s.edit)
+                }
         }
     }
     ExportDialogs(exportViewModel)
+}
+
+/**
+ * Asks once per export for the notification permission (Android 13+), which shows an export's
+ * progress and result while Kerf is in the background. The export runs either way, and Android
+ * itself stops asking after the user declined twice.
+ */
+@Composable
+private fun rememberNotificationRequest(): () -> Unit {
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    return {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 }
 
 @Composable

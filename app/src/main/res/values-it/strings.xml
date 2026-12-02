@@ -31,6 +31,7 @@
     <string name="export_saved_to">Il video tagliato si trova in Movies/Kerf. L’originale non cambia.</string>
     <string name="export_open">Apri</string>
     <string name="export_failed">Esportazione non riuscita</string>
+    <string name="export_channel">Esportazioni</string>
     <string name="export_error_unsupported">Kerf non può ancora tagliare questo file senza perdita (ha una struttura insolita).</string>
     <string name="export_error_incompatible">Questi video non si possono unire: i loro flussi sono diversi.</string>
     <string name="export_error_write">Impossibile scrivere il video. La memoria è piena?</string>

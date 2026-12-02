@@ -31,6 +31,7 @@
     <string name="export_saved_to">La vidéo coupée se trouve dans Movies/Kerf. L’original n’est pas modifié.</string>
     <string name="export_open">Ouvrir</string>
     <string name="export_failed">Échec de l’exportation</string>
+    <string name="export_channel">Exportations</string>
     <string name="export_error_unsupported">Kerf ne peut pas encore couper ce fichier sans perte (sa structure est inhabituelle).</string>
     <string name="export_error_incompatible">Impossible d’assembler ces vidéos : leurs flux diffèrent.</string>
     <string name="export_error_write">Impossible d’écrire la vidéo. Le stockage est-il plein ?</string>

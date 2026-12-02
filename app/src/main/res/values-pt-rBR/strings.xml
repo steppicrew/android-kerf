@@ -31,6 +31,7 @@
     <string name="export_saved_to">O vídeo cortado está em Movies/Kerf. O original não muda.</string>
     <string name="export_open">Abrir</string>
     <string name="export_failed">Falha na exportação</string>
+    <string name="export_channel">Exportações</string>
     <string name="export_error_unsupported">O Kerf ainda não consegue cortar este arquivo sem perdas (ele tem uma estrutura incomum).</string>
     <string name="export_error_incompatible">Não é possível juntar estes vídeos: os fluxos deles são diferentes.</string>
     <string name="export_error_write">Não foi possível gravar o vídeo. O armazenamento está cheio?</string>
