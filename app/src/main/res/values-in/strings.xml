@@ -34,6 +34,7 @@
     <string name="export_channel">Ekspor</string>
     <string name="export_error_unsupported">Kerf belum dapat memotong file ini tanpa kehilangan kualitas (strukturnya tidak biasa).</string>
     <string name="export_error_incompatible">Video-video ini tidak dapat digabungkan: stream-nya berbeda.</string>
+    <string name="join_error_rotation">Video ini tidak dapat digabungkan: orientasinya berbeda (mis. potret dan lanskap). Tanpa encoding ulang, sebuah video hanya punya satu orientasi.</string>
     <string name="export_error_write">Video tidak dapat ditulis. Apakah penyimpanan penuh?</string>
     <string name="cancel">Batal</string>
     <string name="ok">OK</string>
@@ -46,7 +47,7 @@
     <string name="restore_done">Kerf Pro sudah terbuka.</string>
     <string name="restore_none">Tidak ditemukan pembelian Kerf Pro untuk Akun Google ini.</string>
     <string name="restore_unavailable">Google Play tidak dapat dijangkau saat ini. Coba lagi nanti.</string>
-    <string name="pro_explain">Gratis: pangkas video dengan memotong bagian awal dan akhirnya. Tanpa batas durasi, dan ekspor tanpa kehilangan kualitas.\n\nKerf Pro: potong juga bagian di tengah, sebanyak yang Anda mau.\n\nKerf Pro adalah pembelian satu kali seharga %1$s. Tanpa langganan, tanpa iklan. Fitur Pro yang ditambahkan nanti sudah termasuk.</string>
+    <string name="pro_explain">Gratis: pangkas video dengan memotong bagian awal dan akhirnya. Tanpa batas durasi, dan ekspor tanpa kehilangan kualitas.\n\nKerf Pro: potong juga bagian di tengah, sebanyak yang Anda mau, dan gabungkan beberapa video berurutan.\n\nKerf Pro adalah pembelian satu kali seharga %1$s. Tanpa langganan, tanpa iklan. Fitur Pro yang ditambahkan nanti sudah termasuk.</string>
     <string name="pro_price_unknown">beberapa euro (Google Play tidak dapat dijangkau saat ini)</string>
     <string name="pro_unlocked">Kerf Pro sudah terbuka. Terima kasih telah mendukung Kerf!</string>
     <string name="pro_pending">Pembelian Anda menunggu pembayaran. Kerf Pro terbuka segera setelah dibayar.</string>
@@ -56,6 +57,7 @@
     <string name="recent_result">Hasil %1$s dari %2$s</string>
     <string name="recent_forget">Hapus dari daftar</string>
     <string name="menu_close">Tutup video</string>
+    <string name="menu_append">Tambahkan video di akhir…</string>
     <string name="tool_playhead">Posisi putar</string>
     <string name="tool_cut_points">Titik potong</string>
     <string name="hint_playhead">Seret untuk memindahkan posisi putar. Tahan, lalu seret, untuk memilih bagian.</string>

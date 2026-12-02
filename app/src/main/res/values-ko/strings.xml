@@ -34,6 +34,7 @@
     <string name="export_channel">내보내기</string>
     <string name="export_error_unsupported">Kerf는 아직 이 파일을 무손실로 자를 수 없습니다(구조가 특이합니다).</string>
     <string name="export_error_incompatible">이 동영상들은 합칠 수 없습니다. 스트림이 서로 다릅니다.</string>
+    <string name="join_error_rotation">이 동영상들은 이어 붙일 수 없습니다. 방향이 서로 다릅니다(예: 세로와 가로). 다시 인코딩하지 않으면 동영상은 한 가지 방향만 가질 수 있습니다.</string>
     <string name="export_error_write">동영상을 쓸 수 없습니다. 저장공간이 가득 찼나요?</string>
     <string name="cancel">취소</string>
     <string name="ok">확인</string>
@@ -46,7 +47,7 @@
     <string name="restore_done">Kerf Pro가 잠금 해제되었습니다.</string>
     <string name="restore_none">이 Google 계정에서 Kerf Pro 구매를 찾을 수 없습니다.</string>
     <string name="restore_unavailable">지금은 Google Play에 연결할 수 없습니다. 나중에 다시 시도하세요.</string>
-    <string name="pro_explain">무료: 동영상의 앞부분과 끝부분을 잘라 다듬을 수 있습니다. 길이 제한이 없으며 무손실로 내보냅니다.\n\nKerf Pro: 중간 부분도 원하는 만큼 잘라낼 수 있습니다.\n\nKerf Pro는 %1$s의 일회성 구매입니다. 구독도 광고도 없습니다. 나중에 추가되는 Pro 기능도 포함됩니다.</string>
+    <string name="pro_explain">무료: 동영상의 앞부분과 끝부분을 잘라 다듬을 수 있습니다. 길이 제한이 없으며 무손실로 내보냅니다.\n\nKerf Pro: 중간 부분도 원하는 만큼 잘라내고, 여러 동영상을 차례로 이어 붙일 수 있습니다.\n\nKerf Pro는 %1$s의 일회성 구매입니다. 구독도 광고도 없습니다. 나중에 추가되는 Pro 기능도 포함됩니다.</string>
     <string name="pro_price_unknown">몇 유로(지금은 Google Play에 연결할 수 없음)</string>
     <string name="pro_unlocked">Kerf Pro가 잠금 해제되었습니다. Kerf를 응원해 주셔서 감사합니다!</string>
     <string name="pro_pending">구매가 결제를 기다리고 있습니다. 결제가 완료되면 바로 Kerf Pro가 잠금 해제됩니다.</string>
@@ -56,6 +57,7 @@
     <string name="recent_result">결과 %1$s / %2$s</string>
     <string name="recent_forget">목록에서 삭제</string>
     <string name="menu_close">동영상 닫기</string>
+    <string name="menu_append">동영상 이어 붙이기…</string>
     <string name="tool_playhead">재생 위치</string>
     <string name="tool_cut_points">컷 지점</string>
     <string name="hint_playhead">드래그하면 재생 위치가 이동합니다. 길게 누른 후 드래그하면 구간을 선택합니다.</string>

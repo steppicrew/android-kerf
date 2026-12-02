@@ -34,6 +34,7 @@
     <string name="export_channel">Exports</string>
     <string name="export_error_unsupported">Kerf kan dit bestand nog niet verliesvrij knippen (het heeft een ongebruikelijke structuur).</string>
     <string name="export_error_incompatible">Deze video’s kunnen niet worden samengevoegd: hun streams verschillen.</string>
+    <string name="join_error_rotation">Deze video’s kunnen niet worden samengevoegd: ze zijn anders gedraaid (bijv. staand en liggend). Zonder hercodering heeft een video maar één oriëntatie.</string>
     <string name="export_error_write">De video kan niet worden geschreven. Is de opslag vol?</string>
     <string name="cancel">Annuleren</string>
     <string name="ok">OK</string>
@@ -46,7 +47,7 @@
     <string name="restore_done">Kerf Pro is ontgrendeld.</string>
     <string name="restore_none">Geen aankoop van Kerf Pro gevonden voor dit Google-account.</string>
     <string name="restore_unavailable">Google Play is nu niet bereikbaar. Probeer het later opnieuw.</string>
-    <string name="pro_explain">Gratis: een video inkorten door het begin en einde weg te knippen. Geen lengtelimiet, en de export is verliesvrij.\n\nKerf Pro: knip ook delen uit het midden, zoveel als je wilt.\n\nKerf Pro is een eenmalige aankoop van %1$s. Geen abonnement, geen advertenties. Pro-functies die later worden toegevoegd, zijn inbegrepen.</string>
+    <string name="pro_explain">Gratis: een video inkorten door het begin en einde weg te knippen. Geen lengtelimiet, en de export is verliesvrij.\n\nKerf Pro: knip ook delen uit het midden, zoveel als je wilt, en voeg video’s achter elkaar samen.\n\nKerf Pro is een eenmalige aankoop van %1$s. Geen abonnement, geen advertenties. Pro-functies die later worden toegevoegd, zijn inbegrepen.</string>
     <string name="pro_price_unknown">een paar euro (Google Play is nu niet bereikbaar)</string>
     <string name="pro_unlocked">Kerf Pro is ontgrendeld. Bedankt dat je Kerf steunt!</string>
     <string name="pro_pending">Je aankoop wacht op betaling. Kerf Pro wordt ontgrendeld zodra er betaald is.</string>
@@ -56,6 +57,7 @@
     <string name="recent_result">Resultaat %1$s van %2$s</string>
     <string name="recent_forget">Uit de lijst verwijderen</string>
     <string name="menu_close">Video sluiten</string>
+    <string name="menu_append">Video achteraan toevoegen…</string>
     <string name="tool_playhead">Afspeelkop</string>
     <string name="tool_cut_points">Knippunten</string>
     <string name="hint_playhead">Sleep om de afspeelkop te verplaatsen. Houd vast en sleep om een deel te selecteren.</string>

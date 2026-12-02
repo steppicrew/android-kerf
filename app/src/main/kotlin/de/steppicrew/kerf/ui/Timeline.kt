@@ -54,6 +54,7 @@ import kotlin.math.roundToInt
  * Along the track, [thumbnails] show the video: one frame per slot, from the keyframe at the
  * slot's middle ([sourceUsOf] maps timeline time to source time, for the result). The ticks are
  * short marks in the margin below the track.
+ * Solid lines at [boundariesUs] show where joined videos meet.
  * Dashed lines at [snapsUs] show where Keep and Remove would really cut: a selection end moved
  * back to a keyframe.
  *
@@ -80,6 +81,7 @@ fun Timeline(
     onSelect: ((fromUs: Long, toUs: Long, done: Boolean) -> Unit)? = null,
     cuts: List<Pair<CutEdge, Long>> = emptyList(),
     snapsUs: List<Long> = emptyList(),
+    boundariesUs: List<Long> = emptyList(),
     onBorderSelect: (Border) -> Unit = {},
     onBorderDrag: (border: Border, us: Long, done: Boolean) -> Unit = { _, _, _ -> },
     thumbnails: Thumbnails? = null,
@@ -140,7 +142,7 @@ fun Timeline(
             if (thumbnails != null) drawThumbnails(scale, slots, thumbnails, top, height)
         }
         drawCuts(scale, cuts, (selected as? Border.OfCut)?.edge, colors)
-        drawSnaps(scale, snapsUs, colors)
+        drawGuides(scale, snapsUs, boundariesUs, colors)
         drawSelection(scale, selection, marks, (selected as? Border.OfMark)?.mark, colors)
         val x = scale.x(positionUs)
         drawMarker(colors.primary, x, colors, width = 2)
@@ -446,6 +448,17 @@ private fun DrawScope.drawHandle(
 ) {
     drawPath(handle, colors.surface.copy(alpha = HALO_ALPHA), style = Stroke(2 * HALO_WIDTH.dp.toPx(), join = StrokeJoin.Round))
     drawPath(handle, color)
+}
+
+/** Where Keep and Remove would really cut (dashed), and where joined videos meet (solid). */
+private fun DrawScope.drawGuides(
+    scale: TimeScale,
+    snapsUs: List<Long>,
+    boundariesUs: List<Long>,
+    colors: ColorScheme,
+) {
+    drawSnaps(scale, snapsUs, colors)
+    for (boundary in boundariesUs) drawMarker(colors.onSurface, scale.x(boundary), colors, width = 2)
 }
 
 /** A dashed line over the full height at each of [snapsUs]. */

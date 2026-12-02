@@ -152,6 +152,12 @@ app/           Android app, package de.steppicrew.kerf (debug: de.steppicrew.ker
 - `startUs` must always be a keyframe timestamp (until smart cut exists)
 - Removing a range splits a segment; concatenating appends segments
 - Undo/redo works on immutable snapshots of the segment list
+- Joining (Pro): "Append video…" adds a file to a `Sequence` (core:edit), one virtual source whose
+  timeline runs through all parts; each appended part starts at its first keyframe. Marks, cuts and
+  undo work on the virtual source; `Sequence.real(edit)` gives the per-file segments for the result
+  preview and export. Appending first plans the export (`Exporter.check`), so incompatible videos
+  are refused up front. Projects save the appended parts; if one is gone, only the first reopens.
+  Debug: `--es kerf.debug.append uri,...` (the emulator only grants the VIEW intent's own URI).
 
 ### Result preview
 - ExoPlayer playlist of `MediaItem`s with `ClippingConfiguration`, one per segment

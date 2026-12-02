@@ -10,7 +10,7 @@
     <string name="privacy_access_title">只读取您选择的视频</string>
     <string name="privacy_access_body">Kerf 不会请求访问您照片或视频的任何权限。它只能读取您在 Android 文件选择器中选择、分享给 Kerf 或从其他应用用 Kerf 打开的视频，绝不会自行浏览您的媒体库。对于在文件选择器中选择的视频，只要它还在 Kerf 的最近视频列表中，Kerf 就会保留读取这一个文件的权限，以便您日后继续编辑。</string>
     <string name="privacy_storage_title">保存在您设备上的内容</string>
-    <string name="privacy_storage_body">为了让您能从上次中断的地方继续，Kerf 会记住您最近的 20 个视频：每个文件的链接、名称和时长，以及您的剪切。这些内容保存在设备上该应用的私有存储空间中，其他应用无法读取。从列表中移除某个视频或卸载 Kerf，会删除为该视频保存的内容，并终止 Kerf 读取它的权限。Kerf 还会记住您是否拥有 Kerf Pro，以便 Pro 在离线时也能使用。该应用已关闭 Android 云备份，因此不会有任何内容被复制到在线备份中。</string>
+    <string name="privacy_storage_body">为了让您能从上次中断的地方继续，Kerf 会记住您最近的 20 个视频：每个文件的链接、名称和时长，以及您的剪切。对于拼接的视频，每个视频都会保存同样的内容。这些内容保存在设备上该应用的私有存储空间中，其他应用无法读取。从列表中移除某个视频或卸载 Kerf，会删除为该视频保存的内容，并终止 Kerf 读取它的权限。Kerf 还会记住您是否拥有 Kerf Pro，以便 Pro 在离线时也能使用。该应用已关闭 Android 云备份，因此不会有任何内容被复制到在线备份中。</string>
     <string name="privacy_export_title">保存剪切结果</string>
     <string name="privacy_export_body">导出时，Kerf 会将剪切后的视频作为新文件保存到您设备上的 Movies/Kerf 文件夹中。它会复制原视频的元数据，例如录制日期，以及原视频中如有的位置信息，使新文件的描述与原视频一致。原文件绝不会被修改。</string>
     <string name="privacy_pro_title">购买 Kerf Pro</string>

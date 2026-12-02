@@ -22,7 +22,17 @@ import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 
-/** A recently opened video and how it was edited, so the user can continue where they left off. */
+/** A video appended to a project's first one, to be joined with it. */
+data class ProjectPart(
+    val uri: String,
+    val name: String,
+    val durationUs: Long,
+)
+
+/**
+ * A recently opened video and how it was edited, so the user can continue where they left off.
+ * With [appended] videos, times are on the timeline that runs through all of them.
+ */
 data class Project(
     val uri: String,
     val name: String,
@@ -35,6 +45,7 @@ data class Project(
     val positionUs: Long = 0,
     /** When it was last changed or opened, in epoch milliseconds. */
     val savedAt: Long = 0,
+    val appended: List<ProjectPart> = emptyList(),
 ) {
     val resultUs: Long get() = segments.sumOf { (start, end) -> end - start }
 
@@ -141,10 +152,14 @@ class ProjectStore(
 
     private fun delete(project: Project) {
         file(project.uri).delete()
-        try {
-            context.contentResolver.releasePersistableUriPermission(Uri.parse(project.uri), Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        } catch (_: SecurityException) {
-            // It never had a lasting permission.
+        val stillListed = _recent.value.flatMap { listOf(it.uri) + it.appended.map(ProjectPart::uri) }.toSet()
+        for (uri in listOf(project.uri) + project.appended.map(ProjectPart::uri)) {
+            if (uri in stillListed) continue
+            try {
+                context.contentResolver.releasePersistableUriPermission(Uri.parse(uri), Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            } catch (_: SecurityException) {
+                // It never had a lasting permission.
+            }
         }
     }
 
@@ -164,6 +179,12 @@ class ProjectStore(
             .put("markOutUs", project.markOutUs ?: JSONObject.NULL)
             .put("positionUs", project.positionUs)
             .put("savedAt", project.savedAt)
+            .put(
+                "appended",
+                JSONArray(
+                    project.appended.map { JSONObject().put("uri", it.uri).put("name", it.name).put("durationUs", it.durationUs) },
+                ),
+            )
 
     private fun parse(json: JSONObject): Project {
         val segments = json.getJSONArray("segments")
@@ -176,6 +197,14 @@ class ProjectStore(
             markOutUs = json.optLongOrNull("markOutUs"),
             positionUs = json.optLong("positionUs"),
             savedAt = json.optLong("savedAt"),
+            appended =
+                json
+                    .optJSONArray("appended")
+                    ?.let { parts ->
+                        (0 until parts.length()).map { i ->
+                            parts.getJSONObject(i).let { ProjectPart(it.getString("uri"), it.getString("name"), it.getLong("durationUs")) }
+                        }
+                    }.orEmpty(),
         )
     }
 

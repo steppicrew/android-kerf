@@ -2,7 +2,7 @@
 
 # Kerf · Privacy policy
 
-*Last updated: 2026-11-29*
+*Last updated: 2026-12-02*
 
 Kerf is a video cutter that works entirely on your device. Your videos are never uploaded, and Kerf collects no data about you.
 
@@ -16,7 +16,7 @@ Kerf asks for no permission to your photos or videos. It can read only a video t
 
 ## What stays on your device
 
-So that you can continue where you left off, Kerf remembers your 20 most recent videos: the link to each file, its name and length, and your cuts. This stays in the app's private storage on your device, where no other app can read it. Removing a video from the list, or uninstalling Kerf, deletes what was stored about it and ends Kerf's permission to read it. Kerf also remembers whether you own Kerf Pro, so that Pro also works offline. Android backup to the cloud is turned off for the app, so nothing is copied to an online backup.
+So that you can continue where you left off, Kerf remembers your 20 most recent videos: the link to each file, its name and length, and your cuts. For videos you joined, the same is kept for each of them. This stays in the app's private storage on your device, where no other app can read it. Removing a video from the list, or uninstalling Kerf, deletes what was stored about it and ends Kerf's permission to read it. Kerf also remembers whether you own Kerf Pro, so that Pro also works offline. Android backup to the cloud is turned off for the app, so nothing is copied to an online backup.
 
 ## Saving your cut
 

@@ -60,6 +60,8 @@ internal data class TestTrack(
     val chunkOffsets: List<Long>? = null,
     /** Write `co64` instead of `stco`. */
     val co64: Boolean = false,
+    /** The `tkhd` transformation matrix (rotation): 9 values. */
+    val matrix: List<Int> = List(9) { 0 },
 )
 
 internal val TestTrack.sampleCount: Int get() = stts.sumOf { it.first }
@@ -80,7 +82,7 @@ internal fun trak(t: TestTrack): ByteArray {
             writeInt(0) // reserved
             writeInt(0) // duration
             write(ByteArray(8 + 2 + 2 + 2 + 2)) // reserved, layer, alternate group, volume, reserved
-            write(ByteArray(36)) // matrix
+            t.matrix.forEach(::writeInt)
             writeInt(0) // width
             writeInt(0) // height
         }

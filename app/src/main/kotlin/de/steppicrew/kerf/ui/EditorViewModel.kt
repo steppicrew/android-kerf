@@ -34,6 +34,7 @@ import de.steppicrew.kerf.mkv.MkvFormatException
 import de.steppicrew.kerf.mp4.Mp4FormatException
 import de.steppicrew.kerf.player.PreviewPlayer
 import de.steppicrew.kerf.project.Project
+import de.steppicrew.kerf.project.ProjectPart
 import de.steppicrew.kerf.projects
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -206,22 +207,25 @@ private fun EditorState.Ready.stepStops(): Timestamps =
         ViewMode.RESULT -> Timestamps(longArrayOf(0) + edit.cutPointsUs())
     }
 
-/** The saved project's edit, marks and playhead if they still fit the file, else a fresh start. */
-private fun Source.restore(project: Project?): Pair<EditorState.Ready, Long> {
+/**
+ * The saved project's edit, marks and playhead if they still fit the videos (the first, and all
+ * it was joined with), else a fresh start.
+ */
+private fun Sequence.restore(project: Project?): Pair<EditorState.Ready, Long> {
+    val complete = project != null && project.durationUs == parts.first().durationUs && project.appended.size == parts.size - 1
     val edit =
-        project?.takeIf { it.durationUs == durationUs }?.let { saved ->
+        project?.takeIf { complete }?.let { saved ->
             try {
-                Edit.of(this, saved.segments)
+                Edit.of(source, saved.segments)
             } catch (e: IllegalArgumentException) {
-                Log.w(TAG, "Saved edit no longer fits $uri", e)
+                Log.w(TAG, "Saved edit no longer fits ${saved.uri}", e)
                 null
             }
         }
-    val sequence = Sequence(listOf(this))
-    if (project == null || edit == null) return EditorState.Ready(sequence, History(Snapshot(Edit.of(this)))) to 0L
+    if (project == null || edit == null) return EditorState.Ready(this, History(Snapshot(Edit.of(source)))) to 0L
 
-    fun fitting(us: Long?) = us?.takeIf { it in 0..durationUs }
-    val ready = EditorState.Ready(sequence, History(Snapshot(edit, fitting(project.markInUs), fitting(project.markOutUs))))
+    fun fitting(us: Long?) = us?.takeIf { it in 0..source.durationUs }
+    val ready = EditorState.Ready(this, History(Snapshot(edit, fitting(project.markInUs), fitting(project.markOutUs))))
     return ready to (fitting(project.positionUs) ?: 0L)
 }
 
@@ -246,8 +250,8 @@ class EditorViewModel(
     // While dragging, the UI's position leads; polling the lagging player would make the playhead jump back.
     private var scrubbing = false
 
-    // The open video's file name, for the recent projects list.
-    private var sourceName = ""
+    /** The display names of the open videos, for the recent projects list. */
+    private var names = emptyList<String>()
 
     private val _thumbnails = MutableStateFlow<Thumbnails?>(null)
 
@@ -290,11 +294,15 @@ class EditorViewModel(
                 _state.value =
                     try {
                         val source = VideoIndexer.index(app, uri)
-                        showThumbnails(Thumbnails(app, Sequence(listOf(source))))
-                        sourceName = app.displayName(uri) ?: uri.lastPathSegment.orEmpty()
-                        val video = Project(source.uri, sourceName, source.durationUs, emptyList())
-                        val (ready, positionUs) = source.restore(app.projects.find(video))
-                        preview.showSequence(ready.sequence, 0, positionUs)
+                        val name = app.displayName(uri) ?: uri.lastPathSegment.orEmpty()
+                        val saved = app.projects.find(Project(source.uri, name, source.durationUs, emptyList()))
+                        val parts = reopen(app, NamedSource(source, name), saved?.appended.orEmpty())
+                        names = parts.map { it.name }
+                        val sequence = Sequence(parts.map { it.source })
+                        showThumbnails(Thumbnails(app, sequence))
+                        val (ready, positionUs) = sequence.restore(saved)
+                        val (item, itemUs) = sequence.toItem(positionUs)
+                        preview.showSequence(sequence, item, itemUs)
                         _positionUs.value = positionUs
                         ready
                     } catch (e: Mp4FormatException) {
@@ -312,6 +320,50 @@ class EditorViewModel(
                         EditorState.Failed(OpenError.NO_ACCESS)
                     }
             }
+    }
+
+    /**
+     * Appends a video to join it with the open ones (Kerf Pro): all of it is kept, after the rest.
+     * Refused with a message if it cannot be read or its streams differ. Undo takes it out again.
+     */
+    fun append(uri: Uri) {
+        viewModelScope.launch { appendNow(uri) }
+    }
+
+    suspend fun appendNow(uri: Uri) {
+        val app = getApplication<Application>()
+        val before = _state.value as? EditorState.Ready ?: return
+        if (!app.entitlement.allowsJoining) {
+            showPro(true)
+        } else {
+            app.projects.keepAccess(uri)
+            val result = append(app, before.sequence, uri)
+            // Meanwhile the video may have been closed, or another appended.
+            val ready = (_state.value as? EditorState.Ready)?.takeIf { it.sequence === before.sequence }
+            when {
+                ready == null -> Unit
+                result is AppendResult.Refused -> _state.value = ready.copy(message = result.message)
+                result is AppendResult.Appended -> joined(ready, result)
+            }
+        }
+    }
+
+    private fun joined(
+        ready: EditorState.Ready,
+        result: AppendResult.Appended,
+    ) {
+        val app = getApplication<Application>()
+        val longer = result.sequence
+        names = names + result.part.name
+        val moved = ready.history.map { it.copy(edit = ready.sequence.moveTo(it.edit, longer)) }
+        val joined = moved.push(moved.present.copy(edit = withAppended(moved.present.edit, longer)))
+        showThumbnails(Thumbnails(app, longer))
+        val startUs = longer.boundariesUs.last()
+        preview.pause()
+        val (item, itemUs) = longer.toItem(startUs)
+        preview.showSequence(longer, item, itemUs)
+        _positionUs.value = startUs
+        _state.value = ready.copy(sequence = longer, history = joined, mode = ViewMode.EDIT, selected = null, message = null)
     }
 
     /** Saves the project and goes back to the start screen with the recent projects. */
@@ -338,7 +390,7 @@ class EditorViewModel(
                     ready.sequence.parts
                         .first()
                         .uri,
-                name = sourceName,
+                name = names.first(),
                 durationUs =
                     ready.sequence.parts
                         .first()
@@ -347,6 +399,10 @@ class EditorViewModel(
                 markInUs = ready.markInUs,
                 markOutUs = ready.markOutUs,
                 positionUs = positionUs,
+                appended =
+                    ready.sequence.parts.drop(1).mapIndexed { i, part ->
+                        ProjectPart(part.uri, names.getOrElse(i + 1) { "" }, part.durationUs)
+                    },
             ),
         )
     }

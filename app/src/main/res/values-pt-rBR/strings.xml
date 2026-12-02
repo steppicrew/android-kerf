@@ -34,6 +34,7 @@
     <string name="export_channel">Exportações</string>
     <string name="export_error_unsupported">O Kerf ainda não consegue cortar este arquivo sem perdas (ele tem uma estrutura incomum).</string>
     <string name="export_error_incompatible">Não é possível juntar estes vídeos: os fluxos deles são diferentes.</string>
+    <string name="join_error_rotation">Estes vídeos não podem ser unidos: têm orientações diferentes (por ex., retrato e paisagem). Sem recodificar, um vídeo tem só uma orientação.</string>
     <string name="export_error_write">Não foi possível gravar o vídeo. O armazenamento está cheio?</string>
     <string name="cancel">Cancelar</string>
     <string name="ok">OK</string>
@@ -46,7 +47,7 @@
     <string name="restore_done">O Kerf Pro está desbloqueado.</string>
     <string name="restore_none">Nenhuma compra do Kerf Pro encontrada para esta Conta do Google.</string>
     <string name="restore_unavailable">Não é possível acessar o Google Play agora. Tente de novo mais tarde.</string>
-    <string name="pro_explain">Grátis: apare um vídeo, cortando o início e o fim. Sem limite de duração, e a exportação é sem perdas.\n\nKerf Pro: corte também partes do meio, quantas quiser.\n\nO Kerf Pro é uma compra única de %1$s. Sem assinatura, sem anúncios. Os recursos Pro adicionados depois estão incluídos.</string>
+    <string name="pro_explain">Grátis: apare um vídeo, cortando o início e o fim. Sem limite de duração, e a exportação é sem perdas.\n\nKerf Pro: corte também partes do meio, quantas quiser, e junte vídeos um após o outro.\n\nO Kerf Pro é uma compra única de %1$s. Sem assinatura, sem anúncios. Os recursos Pro adicionados depois estão incluídos.</string>
     <string name="pro_price_unknown">alguns euros (não é possível acessar o Google Play agora)</string>
     <string name="pro_unlocked">O Kerf Pro está desbloqueado. Obrigado por apoiar o Kerf!</string>
     <string name="pro_pending">Sua compra está aguardando pagamento. O Kerf Pro será desbloqueado assim que for pago.</string>
@@ -56,6 +57,7 @@
     <string name="recent_result">Resultado %1$s de %2$s</string>
     <string name="recent_forget">Remover da lista</string>
     <string name="menu_close">Fechar vídeo</string>
+    <string name="menu_append">Adicionar vídeo ao final…</string>
     <string name="tool_playhead">Reprodução</string>
     <string name="tool_cut_points">Pontos de corte</string>
     <string name="hint_playhead">Arraste para mover o cursor. Toque e segure, depois arraste, para selecionar uma parte.</string>

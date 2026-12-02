@@ -37,6 +37,7 @@
     <string name="export_channel">Exports</string>
     <string name="export_error_unsupported">Kerf can\'t cut this file losslessly yet (it has an unusual structure).</string>
     <string name="export_error_incompatible">These videos can\'t be joined: their streams differ.</string>
+    <string name="join_error_rotation">These videos can’t be joined: they are turned differently (e.g. portrait and landscape). Without re-encoding, a video has only one orientation.</string>
     <string name="export_error_write">The video couldn\'t be written. Is the storage full?</string>
     <string name="cancel">Cancel</string>
     <string name="ok">OK</string>
@@ -52,7 +53,7 @@
     <string name="restore_unavailable">Google Play can\'t be reached right now. Try again later.</string>
     <string name="pro_title" translatable="false">Kerf Pro</string>
     <string name="pro_badge" translatable="false">Pro</string>
-    <string name="pro_explain">Free: trim a video, cutting away its start and end. No length limit, and the export is lossless.\n\nKerf Pro: also cut out parts from the middle, as many as you like.\n\nKerf Pro is a one-time purchase of %1$s. No subscription, no ads. Pro features added later are included.</string>
+    <string name="pro_explain">Free: trim a video, cutting away its start and end. No length limit, and the export is lossless.\n\nKerf Pro: also cut out parts from the middle, as many as you like, and join videos one after another.\n\nKerf Pro is a one-time purchase of %1$s. No subscription, no ads. Pro features added later are included.</string>
     <string name="pro_price_unknown">a few euros (Google Play can\'t be reached right now)</string>
     <string name="pro_unlocked">Kerf Pro is unlocked. Thank you for supporting Kerf!</string>
     <string name="pro_pending">Your purchase is waiting for payment. Kerf Pro unlocks as soon as it is paid.</string>
@@ -62,6 +63,7 @@
     <string name="recent_result">Result %1$s of %2$s</string>
     <string name="recent_forget">Remove from the list</string>
     <string name="menu_close">Close video</string>
+    <string name="menu_append">Append video…</string>
     <string name="tool_playhead">Playhead</string>
     <string name="tool_cut_points">Cut points</string>
     <string name="hint_playhead">Dragging moves the playhead. Hold, then drag, to select a part.</string>

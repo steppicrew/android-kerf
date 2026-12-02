@@ -34,6 +34,7 @@
     <string name="export_channel">書き出し</string>
     <string name="export_error_unsupported">Kerf はこのファイルをまだ無劣化でカットできません（構造が特殊です）。</string>
     <string name="export_error_incompatible">これらの動画は結合できません。ストリームが異なります。</string>
+    <string name="join_error_rotation">これらの動画はつなげられません：向きが異なります（縦向きと横向きなど）。再エンコードしない限り、動画の向きは1つだけです。</string>
     <string name="export_error_write">動画を書き込めませんでした。ストレージがいっぱいではありませんか？</string>
     <string name="cancel">キャンセル</string>
     <string name="ok">OK</string>
@@ -46,7 +47,7 @@
     <string name="restore_done">Kerf Pro のロックが解除されました。</string>
     <string name="restore_none">この Google アカウントでは Kerf Pro の購入が見つかりません。</string>
     <string name="restore_unavailable">現在 Google Play に接続できません。しばらくしてからもう一度お試しください。</string>
-    <string name="pro_explain">無料: 動画の最初と最後を切り取ってトリミングできます。長さの制限はなく、書き出しは無劣化です。\n\nKerf Pro: 途中の部分もいくつでもカットできます。\n\nKerf Pro は %1$s の買い切りです。サブスクリプションも広告もありません。今後追加される Pro 機能も含まれます。</string>
+    <string name="pro_explain">無料: 動画の最初と最後を切り取ってトリミングできます。長さの制限はなく、書き出しは無劣化です。\n\nKerf Pro: 途中の部分もいくつでもカットでき、複数の動画を順につなげることもできます。\n\nKerf Pro は %1$s の買い切りです。サブスクリプションも広告もありません。今後追加される Pro 機能も含まれます。</string>
     <string name="pro_price_unknown">数ユーロ（現在 Google Play に接続できません）</string>
     <string name="pro_unlocked">Kerf Pro のロックが解除されています。Kerf を応援していただきありがとうございます！</string>
     <string name="pro_pending">ご購入はお支払い待ちです。お支払いが完了するとすぐに Kerf Pro のロックが解除されます。</string>
@@ -56,6 +57,7 @@
     <string name="recent_result">結果 %1$s / %2$s</string>
     <string name="recent_forget">リストから削除</string>
     <string name="menu_close">動画を閉じる</string>
+    <string name="menu_append">動画を後ろに追加…</string>
     <string name="tool_playhead">再生位置</string>
     <string name="tool_cut_points">カットポイント</string>
     <string name="hint_playhead">ドラッグで再生位置を移動します。長押ししてからドラッグすると範囲を選択できます。</string>

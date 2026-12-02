@@ -34,6 +34,7 @@
     <string name="export_channel">عمليات التصدير</string>
     <string name="export_error_unsupported">لا يستطيع Kerf بعدُ قص هذا الملف دون فقدان الجودة (بنيته غير معتادة).</string>
     <string name="export_error_incompatible">لا يمكن دمج هذه الفيديوهات: تدفقاتها مختلفة.</string>
+    <string name="join_error_rotation">لا يمكن دمج هذه الفيديوهات: اتجاهاتها مختلفة (مثل عمودي وأفقي). بدون إعادة الترميز، يكون للفيديو اتجاه واحد فقط.</string>
     <string name="export_error_write">تعذّرت كتابة الفيديو. هل مساحة التخزين ممتلئة؟</string>
     <string name="cancel">إلغاء</string>
     <string name="ok">حسنًا</string>
@@ -46,7 +47,7 @@
     <string name="restore_done">تم تفعيل Kerf Pro.</string>
     <string name="restore_none">لم يُعثر على عملية شراء لـ Kerf Pro لحساب Google هذا.</string>
     <string name="restore_unavailable">يتعذّر الوصول إلى Google Play حاليًا. يُرجى المحاولة لاحقًا.</string>
-    <string name="pro_explain">مجانًا: قصّ بداية الفيديو ونهايته. بلا حدّ للمدة، والتصدير دون فقدان للجودة.\n\nKerf Pro: قصّ أيضًا أجزاءً من المنتصف، بقدر ما تريد.\n\nKerf Pro عملية شراء لمرة واحدة بسعر %1$s. بلا اشتراك وبلا إعلانات. ميزات Pro التي تُضاف لاحقًا مشمولة.</string>
+    <string name="pro_explain">مجانًا: قصّ بداية الفيديو ونهايته. بلا حدّ للمدة، والتصدير دون فقدان للجودة.\n\nKerf Pro: قصّ أيضًا أجزاءً من المنتصف، بقدر ما تريد، وادمج عدة فيديوهات واحدًا تلو الآخر.\n\nKerf Pro عملية شراء لمرة واحدة بسعر %1$s. بلا اشتراك وبلا إعلانات. ميزات Pro التي تُضاف لاحقًا مشمولة.</string>
     <string name="pro_price_unknown">بضعة يوروهات (يتعذّر الوصول إلى Google Play حاليًا)</string>
     <string name="pro_unlocked">تم تفعيل Kerf Pro. شكرًا لدعمك Kerf!</string>
     <string name="pro_pending">عملية الشراء بانتظار الدفع. سيُفعَّل Kerf Pro فور إتمام الدفع.</string>
@@ -56,6 +57,7 @@
     <string name="recent_result">النتيجة %1$s من %2$s</string>
     <string name="recent_forget">إزالة من القائمة</string>
     <string name="menu_close">إغلاق الفيديو</string>
+    <string name="menu_append">إلحاق فيديو في النهاية…</string>
     <string name="tool_playhead">موضع التشغيل</string>
     <string name="tool_cut_points">نقاط القطع</string>
     <string name="hint_playhead">اسحب لتحريك موضع التشغيل. اضغط مطولاً ثم اسحب لتحديد جزء.</string>

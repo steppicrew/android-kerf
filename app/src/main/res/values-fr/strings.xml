@@ -34,6 +34,7 @@
     <string name="export_channel">Exportations</string>
     <string name="export_error_unsupported">Kerf ne peut pas encore couper ce fichier sans perte (sa structure est inhabituelle).</string>
     <string name="export_error_incompatible">Impossible d’assembler ces vidéos : leurs flux diffèrent.</string>
+    <string name="join_error_rotation">Ces vidéos ne peuvent pas être assemblées : elles sont orientées différemment (p. ex. portrait et paysage). Sans réencodage, une vidéo n’a qu’une seule orientation.</string>
     <string name="export_error_write">Impossible d’écrire la vidéo. Le stockage est-il plein ?</string>
     <string name="cancel">Annuler</string>
     <string name="ok">OK</string>
@@ -46,7 +47,7 @@
     <string name="restore_done">Kerf Pro est débloqué.</string>
     <string name="restore_none">Aucun achat de Kerf Pro trouvé pour ce compte Google.</string>
     <string name="restore_unavailable">Google Play est injoignable pour le moment. Réessayez plus tard.</string>
-    <string name="pro_explain">Gratuit : raccourcir une vidéo en coupant son début et sa fin. Sans limite de durée, et l’exportation est sans perte.\n\nKerf Pro : couper aussi des passages au milieu, autant que vous voulez.\n\nKerf Pro est un achat unique de %1$s. Pas d’abonnement, pas de publicité. Les fonctions Pro ajoutées plus tard sont incluses.</string>
+    <string name="pro_explain">Gratuit : raccourcir une vidéo en coupant son début et sa fin. Sans limite de durée, et l’exportation est sans perte.\n\nKerf Pro : couper aussi des passages au milieu, autant que vous voulez, et assembler des vidéos à la suite.\n\nKerf Pro est un achat unique de %1$s. Pas d’abonnement, pas de publicité. Les fonctions Pro ajoutées plus tard sont incluses.</string>
     <string name="pro_price_unknown">quelques euros (Google Play est injoignable pour le moment)</string>
     <string name="pro_unlocked">Kerf Pro est débloqué. Merci de soutenir Kerf !</string>
     <string name="pro_pending">Votre achat est en attente de paiement. Kerf Pro sera débloqué dès qu’il sera payé.</string>
@@ -56,6 +57,7 @@
     <string name="recent_result">Résultat %1$s sur %2$s</string>
     <string name="recent_forget">Retirer de la liste</string>
     <string name="menu_close">Fermer la vidéo</string>
+    <string name="menu_append">Ajouter une vidéo à la suite…</string>
     <string name="tool_playhead">Tête de lecture</string>
     <string name="tool_cut_points">Points de coupe</string>
     <string name="hint_playhead">Faites glisser pour déplacer la tête de lecture. Maintenez, puis faites glisser pour sélectionner un passage.</string>

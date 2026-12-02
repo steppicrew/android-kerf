@@ -10,9 +10,13 @@ class RemuxSegment(
 )
 
 /** The sources' streams differ (codec configuration, timescale, track layout), so they cannot be joined. */
-class IncompatibleSourcesException(
+open class IncompatibleSourcesException(
     message: String,
-) : Exception(message)
+    cause: Throwable? = null,
+) : Exception(message, cause)
+
+/** The videos are turned differently (e.g. portrait and landscape); one track has only one rotation. */
+class DifferentRotationsException : IncompatibleSourcesException("Rotations differ")
 
 /** A planned export: the writer, and the output's duration once internal cut ends are made clean. */
 class RemuxPlan(
@@ -212,6 +216,10 @@ private class TimelineCache(
                 if (!track.boxes.stsd.contentEquals(template.boxes.stsd)) {
                     throw IncompatibleSourcesException("Codec configurations differ")
                 }
+                // One track has one matrix: a portrait video joined to a landscape one would turn too.
+                if (!track.boxes.matrix().contentEquals(template.boxes.matrix())) {
+                    throw DifferentRotationsException()
+                }
             }
             TrackTimeline(track, movie.timescale)
         }
@@ -338,3 +346,16 @@ private class TrackTimeline(
         return VideoPiece(first, end, showStart, showEnd)
     }
 }
+
+/** The `tkhd` transformation matrix (rotation and mirroring), 36 bytes after a 32- or 64-bit time block. */
+private fun TrackBoxes.matrix(): ByteArray {
+    val version = tkhd[TKHD_VERSION].toInt()
+    val start = if (version == 1) TKHD_MATRIX_V1 else TKHD_MATRIX_V0
+    return tkhd.copyOfRange(start, start + TKHD_MATRIX_SIZE)
+}
+
+// Offsets in the whole tkhd box: header 8, version/flags 4, times/id/duration 20 (v0) or 32 (v1), then 16.
+private const val TKHD_VERSION = 8
+private const val TKHD_MATRIX_V0 = 48
+private const val TKHD_MATRIX_V1 = 60
+private const val TKHD_MATRIX_SIZE = 36

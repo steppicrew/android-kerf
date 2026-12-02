@@ -73,10 +73,16 @@ class Entitlement(
             .enableAutoServiceReconnection()
             .build()
 
-    init {
+    // The cached state, loaded once; a debug fake set before it arrives must not be overwritten.
+    private val cacheLoaded =
         scope.launch {
             val cached = context.proStore.data.first()
             _state.update { it.copy(owned = cached[OWNED] ?: false, fake = cached[FAKE] ?: false) }
+        }
+
+    init {
+        scope.launch {
+            cacheLoaded.join()
             client.startConnection(
                 object : BillingClientStateListener {
                     override fun onBillingSetupFinished(result: BillingResult) {
@@ -96,6 +102,9 @@ class Entitlement(
 
     /** Free: one kept part (a single trim). More parts, i.e. removing from the middle, need Pro. */
     fun allows(edit: Edit): Boolean = state.value.isPro || edit.segments.size <= 1
+
+    /** Appending a video to join it with the open one. */
+    val allowsJoining: Boolean get() = state.value.isPro
 
     /** Asks Google Play what is owned, e.g. for "Restore purchase". Unreachable: the cache stays. */
     suspend fun refresh(): RestoreResult {
@@ -121,8 +130,11 @@ class Entitlement(
     }
 
     fun setFake(fake: Boolean) {
-        _state.update { it.copy(fake = fake) }
-        scope.launch { context.proStore.edit { it[FAKE] = fake } }
+        scope.launch {
+            cacheLoaded.join()
+            _state.update { it.copy(fake = fake) }
+            context.proStore.edit { it[FAKE] = fake }
+        }
     }
 
     private suspend fun loadProduct(): ProductDetails? {

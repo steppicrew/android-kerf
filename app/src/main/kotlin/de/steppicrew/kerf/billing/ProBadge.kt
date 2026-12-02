@@ -35,12 +35,13 @@ fun ProBadge(
         Box(modifier) { content() }
         return
     }
-    BadgedBox(
-        badge = {
-            Badge(containerColor = MaterialTheme.colorScheme.tertiary, contentColor = MaterialTheme.colorScheme.onTertiary) {
-                Text(stringResource(R.string.pro_badge))
-            }
-        },
-        modifier = modifier,
-    ) { content() }
+    BadgedBox(badge = { ProLabel() }, modifier = modifier) { content() }
+}
+
+/** The "Pro" mark on its own, e.g. beside a menu entry. */
+@Composable
+fun ProLabel() {
+    Badge(containerColor = MaterialTheme.colorScheme.tertiary, contentColor = MaterialTheme.colorScheme.onTertiary) {
+        Text(stringResource(R.string.pro_badge))
+    }
 }

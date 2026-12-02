@@ -34,6 +34,7 @@
     <string name="export_channel">导出</string>
     <string name="export_error_unsupported">Kerf 暂时无法无损剪切此文件（文件结构较特殊）。</string>
     <string name="export_error_incompatible">无法合并这些视频：它们的流不同。</string>
+    <string name="join_error_rotation">无法拼接这些视频：它们的方向不同（例如竖屏和横屏）。不重新编码时，一个视频只能有一种方向。</string>
     <string name="export_error_write">无法写入视频。存储空间是否已满？</string>
     <string name="cancel">取消</string>
     <string name="ok">确定</string>
@@ -46,7 +47,7 @@
     <string name="restore_done">Kerf Pro 已解锁。</string>
     <string name="restore_none">未找到此 Google 账号的 Kerf Pro 购买记录。</string>
     <string name="restore_unavailable">目前无法连接 Google Play，请稍后重试。</string>
-    <string name="pro_explain">免费：裁掉视频的开头和结尾。不限时长，无损导出。\n\nKerf Pro：还可以剪掉中间的部分，想剪多少就剪多少。\n\nKerf Pro 为一次性购买，价格 %1$s。无订阅，无广告。日后新增的 Pro 功能也包含在内。</string>
+    <string name="pro_explain">免费：裁掉视频的开头和结尾。不限时长，无损导出。\n\nKerf Pro：还可以剪掉中间的部分，想剪多少就剪多少，并把多个视频依次拼接起来。\n\nKerf Pro 为一次性购买，价格 %1$s。无订阅，无广告。日后新增的 Pro 功能也包含在内。</string>
     <string name="pro_price_unknown">几欧元（目前无法连接 Google Play）</string>
     <string name="pro_unlocked">Kerf Pro 已解锁。感谢您支持 Kerf！</string>
     <string name="pro_pending">您的购买正在等待付款。付款完成后，Kerf Pro 将立即解锁。</string>
@@ -56,6 +57,7 @@
     <string name="recent_result">结果 %1$s / %2$s</string>
     <string name="recent_forget">从列表中移除</string>
     <string name="menu_close">关闭视频</string>
+    <string name="menu_append">在末尾添加视频…</string>
     <string name="tool_playhead">播放位置</string>
     <string name="tool_cut_points">剪切点</string>
     <string name="hint_playhead">拖动可移动播放位置。长按后拖动可选择一段。</string>

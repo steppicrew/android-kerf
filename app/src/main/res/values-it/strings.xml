@@ -34,6 +34,7 @@
     <string name="export_channel">Esportazioni</string>
     <string name="export_error_unsupported">Kerf non può ancora tagliare questo file senza perdita (ha una struttura insolita).</string>
     <string name="export_error_incompatible">Questi video non si possono unire: i loro flussi sono diversi.</string>
+    <string name="join_error_rotation">Questi video non si possono unire: hanno un orientamento diverso (ad es. verticale e orizzontale). Senza ricodifica, un video ha un solo orientamento.</string>
     <string name="export_error_write">Impossibile scrivere il video. La memoria è piena?</string>
     <string name="cancel">Annulla</string>
     <string name="ok">OK</string>
@@ -46,7 +47,7 @@
     <string name="restore_done">Kerf Pro è sbloccato.</string>
     <string name="restore_none">Nessun acquisto di Kerf Pro trovato per questo account Google.</string>
     <string name="restore_unavailable">Al momento Google Play non è raggiungibile. Riprova più tardi.</string>
-    <string name="pro_explain">Gratis: accorcia un video tagliandone l’inizio e la fine. Nessun limite di durata, e l’esportazione è senza perdita.\n\nKerf Pro: taglia anche parti nel mezzo, quante ne vuoi.\n\nKerf Pro è un acquisto unico di %1$s. Nessun abbonamento, nessuna pubblicità. Le funzioni Pro aggiunte in futuro sono incluse.</string>
+    <string name="pro_explain">Gratis: accorcia un video tagliandone l’inizio e la fine. Nessun limite di durata, e l’esportazione è senza perdita.\n\nKerf Pro: taglia anche parti nel mezzo, quante ne vuoi, e unisci più video uno dopo l’altro.\n\nKerf Pro è un acquisto unico di %1$s. Nessun abbonamento, nessuna pubblicità. Le funzioni Pro aggiunte in futuro sono incluse.</string>
     <string name="pro_price_unknown">pochi euro (al momento Google Play non è raggiungibile)</string>
     <string name="pro_unlocked">Kerf Pro è sbloccato. Grazie per il tuo sostegno a Kerf!</string>
     <string name="pro_pending">Il tuo acquisto è in attesa di pagamento. Kerf Pro si sblocca non appena viene pagato.</string>
@@ -56,6 +57,7 @@
     <string name="recent_result">Risultato %1$s di %2$s</string>
     <string name="recent_forget">Rimuovi dall’elenco</string>
     <string name="menu_close">Chiudi video</string>
+    <string name="menu_append">Accoda un video…</string>
     <string name="tool_playhead">Testina</string>
     <string name="tool_cut_points">Punti di taglio</string>
     <string name="hint_playhead">Trascina per spostare la testina. Tieni premuto, poi trascina, per selezionare una parte.</string>

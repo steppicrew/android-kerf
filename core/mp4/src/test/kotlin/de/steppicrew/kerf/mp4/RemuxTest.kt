@@ -90,6 +90,19 @@ class RemuxTest {
     }
 
     @Test
+    fun `videos with different rotations are not joined`() {
+        val landscape = fileWithData(video.copy(matrix = listOf(0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000)))
+        val portrait = fileWithData(video.copy(matrix = listOf(0, 0x10000, 0, -0x10000, 0, 0, 0, 0, 0x40000000)))
+        val sources = listOf(ByteArraySource(landscape), ByteArraySource(portrait))
+        val segments = listOf(RemuxSegment(0, 0, 1_000_000), RemuxSegment(1, 0, 1_000_000))
+        assertThrows(DifferentRotationsException::class.java) {
+            Remuxer.plan(sources.map { Mp4Parser.parse(it) }, sources, segments)
+        }
+        val same = listOf(ByteArraySource(landscape), ByteArraySource(landscape))
+        Remuxer.plan(same.map { Mp4Parser.parse(it) }, same, segments)
+    }
+
+    @Test
     fun `sources with complex edit lists are rejected`() {
         val twoEdits = video.copy(elst = listOf(400L to 0L, 400L to 600L))
         assertThrows(Mp4FormatException::class.java) { export(fileWithData(twoEdits), 0L to 100_000L) }

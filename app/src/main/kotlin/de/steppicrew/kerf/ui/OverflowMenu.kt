@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.steppicrew.kerf.DebugFlags
 import de.steppicrew.kerf.R
+import de.steppicrew.kerf.billing.ProLabel
 import de.steppicrew.kerf.billing.RestoreResult
 import de.steppicrew.kerf.entitlement
 import kotlinx.coroutines.launch
@@ -29,6 +30,7 @@ import kotlinx.coroutines.launch
 fun OverflowMenu(
     onShowPro: () -> Unit,
     onClose: () -> Unit,
+    onAppend: () -> Unit,
 ) {
     val context = LocalContext.current
     val entitlement = context.entitlement
@@ -45,6 +47,15 @@ fun OverflowMenu(
                 onClick = {
                     open = false
                     onClose()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_append)) },
+                // Joining needs Pro; without it, the paywall opens instead of the picker.
+                trailingIcon = { if (!pro.isPro) ProLabel() },
+                onClick = {
+                    open = false
+                    if (pro.isPro) onAppend() else onShowPro()
                 },
             )
             DropdownMenuItem(

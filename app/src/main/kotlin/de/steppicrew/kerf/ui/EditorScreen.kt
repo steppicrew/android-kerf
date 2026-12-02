@@ -137,6 +137,11 @@ private fun Editor(
     onExport: () -> Unit,
 ) {
     val positionUs by viewModel.positionUs.collectAsStateWithLifecycle()
+    val appendPicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            uri?.let(viewModel::append)
+        }
+    val appendVideo = { appendPicker.launch(VIDEO_TYPES) }
     val editing = state.mode == ViewMode.EDIT
     val edit = state.edit
     val source = state.source
@@ -156,7 +161,7 @@ private fun Editor(
             FilledTonalIconButton(onClick = onExport) {
                 Icon(painterResource(R.drawable.ic_export), stringResource(R.string.export))
             }
-            OverflowMenu(onShowPro = { viewModel.showPro(true) }, onClose = viewModel::close)
+            OverflowMenu(onShowPro = { viewModel.showPro(true) }, onClose = viewModel::close, onAppend = appendVideo)
         }
         VideoView(viewModel.preview.player, Modifier.weight(1f).fillMaxWidth())
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -234,6 +239,7 @@ private fun EditorTimeline(
             onSelect = viewModel::selectRange,
             cuts = remember(edit, source) { edit.cutEdges(source) },
             snapsUs = snapsUs(state),
+            boundariesUs = state.sequence.boundariesUs,
             onBorderSelect = viewModel::selectBorder,
             onBorderDrag = viewModel::dragBorder,
             thumbnails = thumbnails,

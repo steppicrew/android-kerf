@@ -34,6 +34,7 @@
     <string name="export_channel">Exportaciones</string>
     <string name="export_error_unsupported">Kerf aún no puede cortar este archivo sin pérdidas (tiene una estructura poco habitual).</string>
     <string name="export_error_incompatible">Estos vídeos no se pueden unir: sus pistas son distintas.</string>
+    <string name="join_error_rotation">Estos vídeos no se pueden unir: tienen distinta orientación (p. ej., vertical y horizontal). Sin recodificar, un vídeo solo tiene una orientación.</string>
     <string name="export_error_write">No se ha podido escribir el vídeo. ¿Está lleno el almacenamiento?</string>
     <string name="cancel">Cancelar</string>
     <string name="ok">Aceptar</string>
@@ -46,7 +47,7 @@
     <string name="restore_done">Kerf Pro está desbloqueado.</string>
     <string name="restore_none">No se ha encontrado ninguna compra de Kerf Pro para esta cuenta de Google.</string>
     <string name="restore_unavailable">Ahora mismo no se puede acceder a Google Play. Inténtalo más tarde.</string>
-    <string name="pro_explain">Gratis: recorta un vídeo quitando su principio y su final. Sin límite de duración, y la exportación es sin pérdidas.\n\nKerf Pro: además, quita partes del medio, tantas como quieras.\n\nKerf Pro es una compra única de %1$s. Sin suscripción, sin anuncios. Las funciones Pro que se añadan más adelante están incluidas.</string>
+    <string name="pro_explain">Gratis: recorta un vídeo quitando su principio y su final. Sin límite de duración, y la exportación es sin pérdidas.\n\nKerf Pro: además, quita partes del medio, tantas como quieras, y une vídeos uno tras otro.\n\nKerf Pro es una compra única de %1$s. Sin suscripción, sin anuncios. Las funciones Pro que se añadan más adelante están incluidas.</string>
     <string name="pro_price_unknown">unos pocos euros (ahora mismo no se puede acceder a Google Play)</string>
     <string name="pro_unlocked">Kerf Pro está desbloqueado. ¡Gracias por apoyar Kerf!</string>
     <string name="pro_pending">Tu compra está pendiente de pago. Kerf Pro se desbloquea en cuanto se pague.</string>
@@ -56,6 +57,7 @@
     <string name="recent_result">Resultado %1$s de %2$s</string>
     <string name="recent_forget">Quitar de la lista</string>
     <string name="menu_close">Cerrar vídeo</string>
+    <string name="menu_append">Añadir vídeo al final…</string>
     <string name="tool_playhead">Reproducción</string>
     <string name="tool_cut_points">Puntos de corte</string>
     <string name="hint_playhead">Arrastra para mover el cursor. Mantén pulsado y arrastra para seleccionar una parte.</string>

@@ -1,6 +1,7 @@
 package de.steppicrew.kerf
 
 import android.content.Intent
+import android.net.Uri
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
@@ -24,6 +25,7 @@ import kotlinx.coroutines.launch
  *       --es kerf.debug.remove 2000000:5000000 --es kerf.debug.marks 9000000:12000000
  *
  * - `--ez kerf.debug.pro true|false`  turns faked Kerf Pro on or off (the menu's debug switch), before any cut
+ * - `kerf.debug.append uri,…`  appends those videos (needs Pro; the VIEW intent's own URI is readable)
  * - `kerf.debug.remove a:b,…`  removes those source ranges (µs) through the Remove button's path
  * - `kerf.debug.marks a:b`     sets the selection marks, either may be empty (`:b`)
  * - `kerf.debug.position us`   moves the playhead
@@ -42,7 +44,12 @@ object DebugIntents {
         if (extras.keySet().none { it.startsWith("kerf.debug.") }) return
         activity.lifecycleScope.launch {
             editor.state.filterIsInstance<EditorState.Ready>().first()
-            if (intent.hasExtra("kerf.debug.pro")) activity.entitlement.setFake(intent.getBooleanExtra("kerf.debug.pro", false))
+            if (intent.hasExtra("kerf.debug.pro")) {
+                val fake = intent.getBooleanExtra("kerf.debug.pro", false)
+                activity.entitlement.setFake(fake)
+                activity.entitlement.state.first { it.fake == fake }
+            }
+            intent.getStringExtra("kerf.debug.append")?.split(',')?.forEach { editor.appendNow(Uri.parse(it.trim())) }
             stage(intent, editor)
             intent.getStringExtra("kerf.debug.keep")?.let { keepAndExport(editor, export, it) }
             Log.i("Kerf", "debug scene ready") // scripts/store-screenshots.sh waits for this line
@@ -91,14 +98,16 @@ object DebugIntents {
         export: ExportViewModel,
         keep: String,
     ) {
-        val source = (editor.state.value as EditorState.Ready).source
+        val sequence = (editor.state.value as EditorState.Ready).sequence
+        val source = sequence.source
         val ranges =
             ranges(keep).map { (from, to) ->
                 (source.keyframes.floor(from ?: 0) ?: source.keyframes.first) to minOf(to ?: source.durationUs, source.durationUs)
             }
         var edit = Edit.of(source).keepRange(source.uri, ranges.first().first, ranges.last().second)
         ranges.zipWithNext().forEach { (a, b) -> edit = edit.removeRange(source.uri, a.second, b.first) }
-        Log.i("Kerf", "debug export of ${edit.segments}")
-        export.export(edit)
+        val real = sequence.real(edit)
+        Log.i("Kerf", "debug export of ${real.segments}")
+        export.export(real)
     }
 }

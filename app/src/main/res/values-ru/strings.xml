@@ -34,6 +34,7 @@
     <string name="export_channel">Экспорт</string>
     <string name="export_error_unsupported">Kerf пока не может обрезать этот файл без потерь (у него необычная структура).</string>
     <string name="export_error_incompatible">Эти видео нельзя объединить: их потоки различаются.</string>
+    <string name="join_error_rotation">Эти видео нельзя склеить: у них разная ориентация (например, вертикальная и горизонтальная). Без перекодирования у видео может быть только одна ориентация.</string>
     <string name="export_error_write">Не удалось записать видео. Может быть, память заполнена?</string>
     <string name="cancel">Отмена</string>
     <string name="ok">ОК</string>
@@ -46,7 +47,7 @@
     <string name="restore_done">Kerf Pro разблокирован.</string>
     <string name="restore_none">Для этого аккаунта Google покупка Kerf Pro не найдена.</string>
     <string name="restore_unavailable">Сейчас Google Play недоступен. Повторите попытку позже.</string>
-    <string name="pro_explain">Бесплатно: обрезка видео — удаление начала и конца. Без ограничения длительности, экспорт без потерь.\n\nKerf Pro: также вырезайте фрагменты из середины, сколько угодно.\n\nKerf Pro — разовая покупка за %1$s. Без подписки и без рекламы. Функции Pro, добавленные позже, включены.</string>
+    <string name="pro_explain">Бесплатно: обрезка видео — удаление начала и конца. Без ограничения длительности, экспорт без потерь.\n\nKerf Pro: также вырезайте фрагменты из середины, сколько угодно, и склеивайте видео одно за другим.\n\nKerf Pro — разовая покупка за %1$s. Без подписки и без рекламы. Функции Pro, добавленные позже, включены.</string>
     <string name="pro_price_unknown">несколько евро (сейчас Google Play недоступен)</string>
     <string name="pro_unlocked">Kerf Pro разблокирован. Спасибо за поддержку Kerf!</string>
     <string name="pro_pending">Ваша покупка ожидает оплаты. Kerf Pro будет разблокирован сразу после оплаты.</string>
@@ -56,6 +57,7 @@
     <string name="recent_result">Результат %1$s из %2$s</string>
     <string name="recent_forget">Убрать из списка</string>
     <string name="menu_close">Закрыть видео</string>
+    <string name="menu_append">Добавить видео в конец…</string>
     <string name="tool_playhead">Позиция</string>
     <string name="tool_cut_points">Точки разреза</string>
     <string name="hint_playhead">Перетаскивайте, чтобы сдвинуть позицию воспроизведения. Удерживайте и перетаскивайте, чтобы выделить фрагмент.</string>

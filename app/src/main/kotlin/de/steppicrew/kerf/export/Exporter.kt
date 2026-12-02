@@ -78,6 +78,23 @@ class Exporter(
             }
         }
 
+    /**
+     * Plans [edit] without writing anything: throws what [export] would, e.g.
+     * [IncompatibleSourcesException] for videos that cannot be joined. Reads only the files' tables.
+     */
+    suspend fun check(edit: Edit) =
+        withContext(Dispatchers.IO) {
+            val uris = edit.segments.map { it.sourceUri }.distinct()
+            val descriptors = uris.map { open(Uri.parse(it), "r") }
+            try {
+                val sources = descriptors.map { FileChannelSource(FileInputStream(it.fileDescriptor).channel) }
+                plan(sources, edit.segments.map { RemuxSegment(uris.indexOf(it.sourceUri), it.startUs, it.endUs) })
+                Unit
+            } finally {
+                descriptors.forEach { it.close() }
+            }
+        }
+
     private fun open(
         uri: Uri,
         mode: String,
