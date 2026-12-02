@@ -14,7 +14,7 @@ cd "$(dirname "$0")/.."
 PKG=de.steppicrew.kerf.debug
 ACTIVITY=$PKG/de.steppicrew.kerf.MainActivity
 LOCALES=("${@:-en-US}")
-[ $# -eq 0 ] && LOCALES=(en-US de-DE)
+[ $# -eq 0 ] && mapfile -t LOCALES < <(ls app/src/main/play/listings)
 
 video=$(./scripts/fetch-demo-video.sh)
 ./gw -q assembleDebug
@@ -49,6 +49,8 @@ scene() {
     local file=$1 settle=${SETTLE:-$2}
     shift 2
     adb shell am force-stop "$PKG"
+    # Each scene starts from the bare video: a saved project (e.g. a join) would carry over.
+    adb shell run-as "$PKG" rm -rf files/projects
     adb logcat -c
     adb shell am start -a android.intent.action.VIEW -t video/mp4 -d "$uri" --grant-read-uri-permission \
         -n "$ACTIVITY" "$@" >/dev/null
@@ -73,6 +75,9 @@ for locale in "${LOCALES[@]}"; do
     # Saved: a short export finishes in seconds.
     scene "$out/3.png" 10 --ez kerf.debug.pro true --es kerf.debug.position 201000000 \
         --es kerf.debug.keep "200000000:215000000,320000000:330000000"
+    # Two videos joined on one timeline (the demo twice), a part removed across the join.
+    scene "$out/4.png" 10 --ez kerf.debug.pro true --es kerf.debug.append "$uri" \
+        --es kerf.debug.remove "560000000:700000000" --es kerf.debug.position 520000000
 done
 
 # Leave the emulator as found: no exported test videos, normal status bar, app language default.
