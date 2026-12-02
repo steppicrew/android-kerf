@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
  *       --grant-read-uri-permission -n de.steppicrew.kerf.debug/de.steppicrew.kerf.MainActivity \
  *       --es kerf.debug.remove 2000000:5000000 --es kerf.debug.marks 9000000:12000000
  *
- * - `--ez kerf.debug.pro true`  fakes Kerf Pro (the menu's debug switch), before any cut
+ * - `--ez kerf.debug.pro true|false`  turns faked Kerf Pro on or off (the menu's debug switch), before any cut
  * - `kerf.debug.remove a:b,…`  removes those source ranges (µs) through the Remove button's path
  * - `kerf.debug.marks a:b`     sets the selection marks, either may be empty (`:b`)
  * - `kerf.debug.position us`   moves the playhead
@@ -42,7 +42,7 @@ object DebugIntents {
         if (extras.keySet().none { it.startsWith("kerf.debug.") }) return
         activity.lifecycleScope.launch {
             editor.state.filterIsInstance<EditorState.Ready>().first()
-            if (intent.getBooleanExtra("kerf.debug.pro", false)) activity.entitlement.setFake(true)
+            if (intent.hasExtra("kerf.debug.pro")) activity.entitlement.setFake(intent.getBooleanExtra("kerf.debug.pro", false))
             stage(intent, editor)
             intent.getStringExtra("kerf.debug.keep")?.let { keepAndExport(editor, export, it) }
             Log.i("Kerf", "debug scene ready") // scripts/store-screenshots.sh waits for this line

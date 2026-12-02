@@ -50,6 +50,7 @@
     <string name="restore_none">No Kerf Pro purchase found for this Google account.</string>
     <string name="restore_unavailable">Google Play can\'t be reached right now. Try again later.</string>
     <string name="pro_title" translatable="false">Kerf Pro</string>
+    <string name="pro_badge" translatable="false">Pro</string>
     <string name="pro_explain">Free: trim a video, cutting away its start and end. No length limit, and the export is lossless.\n\nKerf Pro: also cut out parts from the middle, as many as you like.\n\nKerf Pro is a one-time purchase of %1$s. No subscription, no ads. Pro features added later are included.</string>
     <string name="pro_price_unknown">a few euros (Google Play can\'t be reached right now)</string>
     <string name="pro_unlocked">Kerf Pro is unlocked. Thank you for supporting Kerf!</string>

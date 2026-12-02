@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
 import de.steppicrew.kerf.R
+import de.steppicrew.kerf.billing.ProBadge
 import de.steppicrew.kerf.billing.ProDialog
 import de.steppicrew.kerf.edit.Segment
 import de.steppicrew.kerf.edit.cutEdges
@@ -313,8 +314,11 @@ private fun EditActions(
         FilledTonalIconButton(onClick = viewModel::keep, enabled = canCut) {
             Icon(painterResource(R.drawable.ic_keep), stringResource(R.string.keep))
         }
-        FilledTonalIconButton(onClick = viewModel::remove, enabled = canCut) {
-            Icon(painterResource(R.drawable.ic_remove), stringResource(R.string.remove))
+        // Removing at the start or end is free; a part from the middle needs Pro.
+        ProBadge {
+            FilledTonalIconButton(onClick = viewModel::remove, enabled = canCut) {
+                Icon(painterResource(R.drawable.ic_remove), stringResource(R.string.remove))
+            }
         }
     }
 }
