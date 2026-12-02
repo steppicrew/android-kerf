@@ -146,6 +146,19 @@ class Edit private constructor(
             return Edit(ranges.map { (start, end) -> edit.validSegment(source.uri, start, end) }, edit.sources)
         }
 
+        /**
+         * An edit of several [sources], e.g. videos joined one after another. Every segment must lie in
+         * its source and start at a keyframe, as always.
+         */
+        fun of(
+            sources: List<Source>,
+            segments: List<Segment>,
+        ): Edit {
+            require(segments.isNotEmpty()) { "An edit needs a segment" }
+            val edit = Edit(segments, sources.associateBy { it.uri })
+            return Edit(segments.map { edit.validSegment(it.sourceUri, it.startUs, it.endUs) }, edit.sources)
+        }
+
         private fun wholeSource(source: Source): Segment = Segment(source.uri, source.keyframes.first, source.durationUs)
     }
 }

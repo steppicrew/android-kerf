@@ -17,6 +17,9 @@ class History<T> private constructor(
     /** Changes the present without a step of its own: undo goes back past it as before. */
     fun replace(state: T): History<T> = History(state, past, future, limit)
 
+    /** Every step changed alike, e.g. to express the edits on a longer video; the position stays. */
+    fun map(transform: (T) -> T): History<T> = History(transform(present), past.map(transform), future.map(transform), limit)
+
     fun undo(): History<T> = if (canUndo) History(past.last(), past.dropLast(1), listOf(present) + future, limit) else this
 
     fun redo(): History<T> = if (canRedo) History(future.first(), past + present, future.drop(1), limit) else this
