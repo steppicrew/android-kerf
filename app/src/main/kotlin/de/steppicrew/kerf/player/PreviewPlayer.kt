@@ -88,6 +88,14 @@ class PreviewPlayer(
 
     fun pause() = exo.pause()
 
+    /**
+     * After the end, goes back to the very beginning, so that Play starts there. Media3's own play
+     * button only rewinds the current item, i.e. the last joined video or the last kept segment.
+     */
+    fun rewindIfEnded() {
+        if (exo.playbackState == Player.STATE_ENDED) exo.seekTo(0, 0)
+    }
+
     /** Shows nothing: the video was closed. */
     fun clear() = exo.clearMediaItems()
 
