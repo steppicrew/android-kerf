@@ -382,8 +382,7 @@ private fun Transport(
             Icon(painterResource(R.drawable.ic_previous_frame), stringResource(R.string.previous_frame))
         }
         FilledIconButton(onClick = {
-            viewModel.preview.rewindIfEnded()
-            playPause.onClick()
+            if (!viewModel.preview.replayIfEnded()) playPause.onClick()
         }, enabled = playPause.isEnabled, modifier = Modifier.size(56.dp)) {
             if (playPause.showPlay) {
                 Icon(painterResource(R.drawable.ic_play), stringResource(R.string.play))
