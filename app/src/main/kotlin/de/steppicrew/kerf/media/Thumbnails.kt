@@ -10,7 +10,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import de.steppicrew.kerf.edit.Timestamps
+import de.steppicrew.kerf.edit.Sequence
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -21,22 +21,23 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Small frames of one video for the timeline, one per keyframe: a keyframe decodes on its own,
+ * Small frames of the videos being edited, for the timeline, one per keyframe of the [sequence]'s
+ * combined timeline (each read from its own file): a keyframe decodes on its own,
  * so each costs a single decode. The timeline says which it wants ([want]); they are decoded one
  * at a time in the background, newest wish first, and kept in a bounded cache. Reading [get] and
  * [aspect] from composition redraws as images arrive.
  */
 class Thumbnails(
     private val context: Context,
-    private val uri: Uri,
-    private val keyframes: Timestamps,
+    private val sequence: Sequence,
 ) {
+    private val keyframes = sequence.source.keyframes
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     // MediaMetadataRetriever is not thread-safe: every call goes through this one thread.
     private val worker = Dispatchers.IO.limitedParallelism(1)
-    private var retriever: MediaMetadataRetriever? = null
-    private var failed = false
+    private val retrievers = mutableMapOf<String, MediaMetadataRetriever?>() // null: cannot be read
 
     private val images = mutableStateMapOf<Long, ImageBitmap>()
     private val order = ArrayDeque<Long>() // least recently added first, for evicting
@@ -72,7 +73,7 @@ class Thumbnails(
     fun close() {
         scope.cancel()
         // Queued behind a decode still running on the worker, so the retriever is never released under it.
-        CoroutineScope(worker).launch { retriever?.release() }
+        CoroutineScope(worker).launch { retrievers.values.forEach { it?.release() } }
     }
 
     private fun put(
@@ -84,8 +85,9 @@ class Thumbnails(
         while (order.size > MAX_IMAGES) images.remove(order.removeFirst())
     }
 
-    private fun load(us: Long): ImageBitmap? {
-        val retriever = open() ?: return null
+    private fun load(keyframeUs: Long): ImageBitmap? {
+        val (part, us) = sequence.toPart(keyframeUs)
+        val retriever = open(sequence.parts[part].uri) ?: return null
         return try {
             retriever
                 .getScaledFrameAtTime(us, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, MAX_WIDTH, HEIGHT)
@@ -96,24 +98,23 @@ class Thumbnails(
         }
     }
 
-    /** The retriever, opened on first use; null if the video can't be read this way. */
-    private fun open(): MediaMetadataRetriever? {
-        if (failed || retriever != null) return retriever
-        return try {
-            MediaMetadataRetriever().also {
-                it.setDataSource(context, uri)
-                retriever = it
+    /** The file's retriever, opened on first use; null if the video can't be read this way. */
+    private fun open(uri: String): MediaMetadataRetriever? =
+        retrievers.getOrPut(uri) {
+            val retriever = MediaMetadataRetriever()
+            try {
+                retriever.setDataSource(context, Uri.parse(uri))
+                retriever
+            } catch (e: IllegalArgumentException) {
+                Log.w(TAG, "No thumbnails for $uri", e)
+                retriever.release()
+                null
+            } catch (e: SecurityException) {
+                Log.w(TAG, "No thumbnails for $uri", e)
+                retriever.release()
+                null
             }
-        } catch (e: IllegalArgumentException) {
-            Log.w(TAG, "No thumbnails for $uri", e)
-            failed = true
-            null
-        } catch (e: SecurityException) {
-            Log.w(TAG, "No thumbnails for $uri", e)
-            failed = true
-            null
         }
-    }
 
     private companion object {
         const val TAG = "Kerf"

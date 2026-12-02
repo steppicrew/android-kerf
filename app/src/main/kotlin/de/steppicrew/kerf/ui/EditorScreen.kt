@@ -85,7 +85,7 @@ fun EditorScreen(
             is EditorState.Ready ->
                 Editor(viewModel, s, openVideo) {
                     askNotifications()
-                    exportViewModel.export(s.edit)
+                    exportViewModel.export(s.realEdit)
                 }
         }
     }

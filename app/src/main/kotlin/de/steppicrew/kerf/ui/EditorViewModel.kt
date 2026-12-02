@@ -12,6 +12,7 @@ import de.steppicrew.kerf.edit.CutResult
 import de.steppicrew.kerf.edit.Edit
 import de.steppicrew.kerf.edit.History
 import de.steppicrew.kerf.edit.Selection
+import de.steppicrew.kerf.edit.Sequence
 import de.steppicrew.kerf.edit.Source
 import de.steppicrew.kerf.edit.Timestamps
 import de.steppicrew.kerf.edit.cutEdges
@@ -58,7 +59,8 @@ sealed interface EditorState {
     ) : EditorState
 
     data class Ready(
-        val source: Source,
+        /** The open video, or several joined: edited as one virtual [source]. */
+        val sequence: Sequence,
         /** Edits and selection marks, so undo brings back a deleted mark or the selection a cut was made from. */
         val history: History<Snapshot>,
         val mode: ViewMode = ViewMode.EDIT,
@@ -72,6 +74,11 @@ sealed interface EditorState {
         @param:StringRes val message: Int? = null,
     ) : EditorState {
         val edit: Edit get() = history.present.edit
+
+        val source: Source get() = sequence.source
+
+        /** The edit as the real files: what the result plays and export writes. */
+        val realEdit: Edit get() = sequence.real(edit)
 
         /** Selection marks: source frames set from the playhead; either may be unset. */
         val markInUs: Long? get() = history.present.markInUs
@@ -113,10 +120,12 @@ enum class OpenError { UNSUPPORTED, UNREADABLE, NO_ACCESS }
  */
 private fun EditorState.Ready.playerTarget(us: Long): Pair<Int, Long> =
     when (mode) {
-        ViewMode.EDIT -> 0 to us
+        ViewMode.EDIT -> sequence.toItem(us)
         ViewMode.RESULT ->
-            edit.locate(us).let { position ->
-                position.segmentIndex to position.sourceUs - edit.segments[position.segmentIndex].startUs
+            realEdit.let { real ->
+                real.locate(us).let { position ->
+                    position.segmentIndex to position.sourceUs - real.segments[position.segmentIndex].startUs
+                }
             }
     }
 
@@ -125,8 +134,8 @@ private fun EditorState.Ready.positionOf(
     itemUs: Long,
 ): Long =
     when (mode) {
-        ViewMode.EDIT -> itemUs
-        ViewMode.RESULT -> edit.outputStartUs(itemIndex.coerceAtMost(edit.segments.lastIndex)) + itemUs
+        ViewMode.EDIT -> sequence.fromItem(itemIndex, itemUs)
+        ViewMode.RESULT -> realEdit.let { it.outputStartUs(itemIndex.coerceAtMost(it.segments.lastIndex)) + itemUs }
     }
 
 private fun EditorState.Ready.markUs(mark: Mark): Long? =
@@ -208,10 +217,11 @@ private fun Source.restore(project: Project?): Pair<EditorState.Ready, Long> {
                 null
             }
         }
-    if (project == null || edit == null) return EditorState.Ready(this, History(Snapshot(Edit.of(this)))) to 0L
+    val sequence = Sequence(listOf(this))
+    if (project == null || edit == null) return EditorState.Ready(sequence, History(Snapshot(Edit.of(this)))) to 0L
 
     fun fitting(us: Long?) = us?.takeIf { it in 0..durationUs }
-    val ready = EditorState.Ready(this, History(Snapshot(edit, fitting(project.markInUs), fitting(project.markOutUs))))
+    val ready = EditorState.Ready(sequence, History(Snapshot(edit, fitting(project.markInUs), fitting(project.markOutUs))))
     return ready to (fitting(project.positionUs) ?: 0L)
 }
 
@@ -257,7 +267,10 @@ class EditorViewModel(
             state
                 .filterIsInstance<EditorState.Ready>()
                 .distinctUntilChanged { a, b ->
-                    a.source === b.source && a.edit.segments == b.edit.segments && a.markInUs == b.markInUs && a.markOutUs == b.markOutUs
+                    a.sequence === b.sequence &&
+                        a.edit.segments == b.edit.segments &&
+                        a.markInUs == b.markInUs &&
+                        a.markOutUs == b.markOutUs
                 }.collectLatest {
                     delay(SAVE_DELAY_MS)
                     save()
@@ -277,11 +290,11 @@ class EditorViewModel(
                 _state.value =
                     try {
                         val source = VideoIndexer.index(app, uri)
-                        showThumbnails(Thumbnails(app, uri, source.keyframes))
+                        showThumbnails(Thumbnails(app, Sequence(listOf(source))))
                         sourceName = app.displayName(uri) ?: uri.lastPathSegment.orEmpty()
                         val video = Project(source.uri, sourceName, source.durationUs, emptyList())
                         val (ready, positionUs) = source.restore(app.projects.find(video))
-                        preview.showSource(source.uri, positionUs)
+                        preview.showSequence(ready.sequence, 0, positionUs)
                         _positionUs.value = positionUs
                         ready
                     } catch (e: Mp4FormatException) {
@@ -321,9 +334,15 @@ class EditorViewModel(
             }
         getApplication<Application>().projects.save(
             Project(
-                uri = ready.source.uri,
+                uri =
+                    ready.sequence.parts
+                        .first()
+                        .uri,
                 name = sourceName,
-                durationUs = ready.source.durationUs,
+                durationUs =
+                    ready.sequence.parts
+                        .first()
+                        .durationUs,
                 segments = ready.edit.segments.map { it.startUs to it.endUs },
                 markInUs = ready.markInUs,
                 markOutUs = ready.markOutUs,
@@ -346,8 +365,8 @@ class EditorViewModel(
         preview.pause()
         val (index, itemUs) = next.playerTarget(us)
         when (mode) {
-            ViewMode.RESULT -> preview.showResult(edit.segments, index, itemUs)
-            ViewMode.EDIT -> preview.showSource(ready.source.uri, itemUs)
+            ViewMode.RESULT -> preview.showResult(next.realEdit.segments, index, itemUs)
+            ViewMode.EDIT -> preview.showSequence(ready.sequence, index, itemUs)
         }
         _positionUs.value = us
         _state.value = next
@@ -525,7 +544,8 @@ class EditorViewModel(
         updateEditing { ready ->
             val selection = ready.selection ?: return@updateEditing ready.copy(message = R.string.select_range_first)
             when (val result = operation(ready.edit, ready.source, selection)) {
-                is CutResult.Done if !getApplication<Application>().entitlement.allows(result.edit) -> ready.copy(showPro = true)
+                is CutResult.Done if !getApplication<Application>().entitlement.allows(ready.sequence.real(result.edit)) ->
+                    ready.copy(showPro = true)
                 is CutResult.Done ->
                     ready.copy(history = ready.history.push(Snapshot(result.edit)), selected = null, message = null)
                 CutResult.Unchanged -> ready.copy(message = R.string.cut_unchanged)

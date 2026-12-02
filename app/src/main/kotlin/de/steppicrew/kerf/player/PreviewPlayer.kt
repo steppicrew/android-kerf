@@ -11,11 +11,12 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.SeekParameters
 import de.steppicrew.kerf.edit.Segment
+import de.steppicrew.kerf.edit.Sequence
 
 /**
  * ExoPlayer with Kerf's seek strategy: while dragging, jump to the nearest keyframe (instant);
- * on release or a step, seek exactly. It shows either one source file or the edit's result as a
- * playlist of clipped items, one per segment. Times are µs; ExoPlayer's ms stay inside this class.
+ * on release or a step, seek exactly. It shows either the videos being edited, one item each, or
+ * the edit's result as a playlist of clipped items, one per segment. Times are µs; ExoPlayer's ms stay inside this class.
  */
 class PreviewPlayer(
     context: Context,
@@ -23,17 +24,40 @@ class PreviewPlayer(
     val player: Player get() = exo
     private val exo = ExoPlayer.Builder(context).build()
 
-    /** Playlist item playing now: always 0 for a source, the segment index for a result. */
+    /** Playlist item playing now: the video of a sequence, or the segment of a result. */
     val itemIndex: Int get() = exo.currentMediaItemIndex
 
-    /** Position within the current item: source time for a source, time into the segment for a result. */
+    /** Position within the current item: time since the video or segment began. */
     val positionUs: Long get() = exo.currentPosition * US_PER_MS
 
-    fun showSource(
-        uri: String,
-        positionUs: Long,
+    /**
+     * The videos of [sequence] one after another: item [index], at [itemUs] after where it begins.
+     * An appended part begins at its first keyframe, so its item is clipped to start there.
+     */
+    fun showSequence(
+        sequence: Sequence,
+        index: Int,
+        itemUs: Long,
     ) {
-        exo.setMediaItems(listOf(MediaItem.fromUri(uri)), 0, positionUs / US_PER_MS)
+        val items =
+            sequence.parts.mapIndexed { k, part ->
+                val start = sequence.startOf(k)
+                if (start == 0L) {
+                    MediaItem.fromUri(part.uri)
+                } else {
+                    MediaItem
+                        .Builder()
+                        .setUri(part.uri)
+                        .setClippingConfiguration(
+                            MediaItem.ClippingConfiguration
+                                .Builder()
+                                .setStartPositionUs(start)
+                                .setStartsAtKeyFrame(true)
+                                .build(),
+                        ).build()
+                }
+            }
+        exo.setMediaItems(items, index, itemUs / US_PER_MS)
         exo.prepare()
     }
 
