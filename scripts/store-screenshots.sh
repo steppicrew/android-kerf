@@ -83,7 +83,8 @@ done
 # Leave the emulator as found: no exported test videos, normal status bar, app language default.
 adb shell "content query --uri content://media/external/video/media --projection _id --where \"relative_path LIKE 'Movies/Kerf%'\"" |
     sed -n 's/.*_id=\([0-9]*\).*/\1/p' | while read -r export_id; do
-        adb shell content delete --uri "content://media/external/video/media/$export_id"
+        # </dev/null: adb would otherwise read the loop's remaining IDs from stdin.
+        adb shell content delete --uri "content://media/external/video/media/$export_id" </dev/null
     done
 demo exit
 adb shell cmd locale set-app-locales "$PKG" --locales ""
