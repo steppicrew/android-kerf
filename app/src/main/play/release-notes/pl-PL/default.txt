@@ -1,1 +1,4 @@
-Kerf jest teraz dostępny w 17 językach, w tym po polsku. Plik do pobrania jest znacznie mniejszy.
+Nowość: łączenie filmów (Kerf Pro). Dołącz film na końcu z menu i tnij oba jak jeden; filmy, których nie da się połączyć bezstratnie, są od razu odrzucane.
+Zapisywanie trwa teraz w tle, z postępem i przyciskiem Anuluj w powiadomieniu.
+Funkcje Pro mają małą plakietkę „Pro”.
+Naprawiono: zapis od samego początku niektórych filmów się nie udawał.

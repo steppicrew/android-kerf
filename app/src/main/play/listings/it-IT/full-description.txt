@@ -5,9 +5,11 @@ COSA PUOI FARE
 • Scorrerlo in modo fluido e avanzare fotogramma per fotogramma o di fotogramma chiave in fotogramma chiave
 • Vedere ogni fotogramma chiave sulla timeline, con le miniature: i punti in cui può iniziare un taglio senza perdita
 • Segnare una parte e mantenere solo quella, oppure rimuoverla; rimuovi tutte le parti che vuoi
+• Unisci più video uno dopo l’altro e tagliali come uno solo (Kerf Pro)
 • Annullare e ripetere ogni passaggio
 • Vedere l’anteprima del risultato esattamente come verrà salvato
 • Salvare il taglio come nuovo video in Movies/Kerf: l’originale resta intatto
+• Il salvataggio continua in background, con avanzamento e Annulla in una notifica
 
 SENZA PERDITA, E IN TUTTA ONESTÀ
 Un taglio senza perdita può iniziare solo su un fotogramma chiave. Kerf ti mostra dove si trovano e non rimuove mai nulla che hai scelto di mantenere: quando un taglio deve spostarsi su un fotogramma chiave, Kerf mantiene un po’ di più, non di meno. La fine di un taglio può trovarsi su qualsiasi fotogramma.
@@ -19,5 +21,7 @@ PRIVATO PER PROGETTAZIONE
 Kerf non ha alcuna autorizzazione di accesso a Internet. I tuoi video non lasciano mai il tuo dispositivo, e non ci sono pubblicità, tracciamento o account. Kerf non chiede l’accesso alla tua raccolta di foto: legge solo i video che scegli tu.
 
 Kerf funziona con video MP4 e MOV, comprese le registrazioni H.264 e HEVC degli smartphone, e con file MKV e WebM, mantenendo tutte le tracce audio, i sottotitoli e i capitoli. Un video tagliato resta nel suo formato originale.
+
+Accorciare un video – tagliarne inizio e fine – è gratis e senza limiti di durata. Kerf Pro, un acquisto unico senza abbonamento, toglie anche parti nel mezzo e unisce più video.
 
 Gli screenshot mostrano «Big Buck Bunny» © 2008 Blender Foundation | www.bigbuckbunny.org, con licenza CC BY 3.0.

@@ -1,1 +1,4 @@
-Kerf ya está disponible en 17 idiomas, también en español. La descarga es mucho más pequeña.
+Novedad: une vídeos (Kerf Pro). Añade un vídeo al final desde el menú y corta en ambos como si fueran uno; los vídeos que no se pueden unir sin pérdidas se rechazan al momento.
+El guardado ahora sigue en segundo plano, con el progreso y Cancelar en una notificación.
+Las funciones Pro llevan una pequeña insignia «Pro».
+Corregido: fallaba guardar desde el principio de algunos vídeos.

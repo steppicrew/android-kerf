@@ -1,1 +1,4 @@
-Kerf now speaks 17 languages: Arabic, Chinese, Dutch, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish and English. The download is much smaller.
+New: join videos (Kerf Pro). Append a video in the menu and cut across both as one; videos that can't be joined losslessly are refused right away.
+Saving now keeps running in the background, with progress and Cancel in a notification.
+Pro features show a small "Pro" badge.
+Fixed: saving from the very start of some videos failed.

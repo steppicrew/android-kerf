@@ -1,1 +1,4 @@
-Kerf artık Türkçe dahil 17 dilde. İndirme boyutu çok daha küçük.
+Yeni: videoları birleştirin (Kerf Pro). Menüden sona bir video ekleyin ve ikisinde tek video gibi kesin; kayıpsız birleştirilemeyen videolar hemen reddedilir.
+Kaydetme artık arka planda sürer; ilerleme ve İptal bir bildirimde görünür.
+Pro özelliklerinde küçük bir "Pro" rozeti var.
+Düzeltildi: bazı videoların en başından kaydetme başarısız oluyordu.

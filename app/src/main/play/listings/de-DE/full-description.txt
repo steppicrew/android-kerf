@@ -5,9 +5,11 @@ WAS DU TUN KANNST
 • Flüssig durchs Video scrollen und Bild für Bild oder Keyframe für Keyframe springen
 • Jeden Keyframe auf der Zeitleiste sehen, mit Vorschaubildern – die Stellen, an denen ein verlustfreier Schnitt beginnen kann
 • Einen Teil markieren und nur ihn behalten oder ihn entfernen; beliebig viele Teile entfernen
+• Videos aneinanderhängen und wie eines schneiden (Kerf Pro)
 • Jeden Schritt rückgängig machen und wiederholen
 • Das Ergebnis genau so ansehen, wie es gespeichert wird
 • Den Schnitt als neues Video in Movies/Kerf speichern – das Original bleibt unverändert
+• Das Speichern läuft im Hintergrund weiter, mit Fortschritt und Abbrechen in einer Benachrichtigung
 
 VERLUSTFREI – UND EHRLICH DABEI
 Ein verlustfreier Schnitt kann nur an einem Keyframe beginnen. Kerf zeigt dir, wo diese liegen, und schneidet nie etwas weg, das du behalten wolltest: Muss ein Schnitt zu einem Keyframe rücken, behält Kerf lieber etwas mehr als weniger. Das Ende eines Schnitts kann auf jedem Bild liegen.
@@ -19,5 +21,7 @@ PRIVAT VON GRUND AUF
 Kerf hat überhaupt keine Internet-Berechtigung. Deine Videos verlassen nie dein Gerät, es gibt keine Werbung, kein Tracking und kein Konto. Kerf fragt nach keinem Zugriff auf deine Mediathek: Es liest nur die Videos, die du auswählst.
 
 Kerf verarbeitet MP4- und MOV-Videos, auch H.264- und HEVC-Aufnahmen von Smartphones, sowie MKV- und WebM-Dateien mit allen Tonspuren, Untertiteln und Kapiteln. Ein geschnittenes Video bleibt in seinem ursprünglichen Format.
+
+Ein Video kürzen – Anfang und Ende abschneiden – ist kostenlos und ohne Längenbegrenzung. Kerf Pro, ein einmaliger Kauf ohne Abo, entfernt zusätzlich Teile aus der Mitte und verbindet Videos.
 
 Die Screenshots zeigen „Big Buck Bunny“ © 2008 Blender Foundation | www.bigbuckbunny.org, lizenziert unter CC BY 3.0.

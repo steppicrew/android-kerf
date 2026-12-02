@@ -1,1 +1,4 @@
-Kerf ora è disponibile in 17 lingue, tra cui l’italiano. Il download è molto più leggero.
+Novità: unisci video (Kerf Pro). Accoda un video dal menu e taglia su entrambi come se fossero uno; i video che non si possono unire senza perdita vengono rifiutati subito.
+Il salvataggio ora continua in background, con avanzamento e Annulla in una notifica.
+Le funzioni Pro hanno un piccolo badge "Pro".
+Corretto: il salvataggio dall’inizio di alcuni video non riusciva.

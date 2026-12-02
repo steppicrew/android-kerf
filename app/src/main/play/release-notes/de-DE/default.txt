@@ -1,1 +1,4 @@
-Kerf gibt es jetzt in 17 Sprachen, darunter Spanisch, Französisch, Japanisch und Arabisch. Der Download ist viel kleiner geworden.
+Neu: Videos verbinden (Kerf Pro). Im Menü ein Video anhängen und über beide hinweg schneiden; Videos, die sich nicht verlustfrei verbinden lassen, werden gleich abgelehnt.
+Das Speichern läuft jetzt im Hintergrund weiter, mit Fortschritt und Abbrechen in einer Benachrichtigung.
+Pro-Funktionen tragen ein kleines „Pro“-Abzeichen.
+Behoben: Speichern ab dem Anfang mancher Videos schlug fehl.

@@ -1,1 +1,4 @@
-Kerf kini tersedia dalam 17 bahasa, termasuk Bahasa Indonesia. Ukuran unduhan jauh lebih kecil.
+Baru: gabungkan video (Kerf Pro). Tambahkan video di akhir lewat menu dan potong keduanya seperti satu video; video yang tidak bisa digabung tanpa kehilangan kualitas langsung ditolak.
+Penyimpanan kini tetap berjalan di latar belakang, dengan progres dan Batal di notifikasi.
+Fitur Pro diberi lencana kecil "Pro".
+Diperbaiki: menyimpan dari paling awal pada beberapa video gagal.

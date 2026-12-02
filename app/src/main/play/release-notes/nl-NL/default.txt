@@ -1,1 +1,4 @@
-Kerf is nu beschikbaar in 17 talen, waaronder het Nederlands. De download is veel kleiner.
+Nieuw: video’s samenvoegen (Kerf Pro). Voeg via het menu een video achteraan toe en knip in beide als in één; video’s die niet verliesvrij samen kunnen, worden meteen geweigerd.
+Opslaan gaat nu op de achtergrond door, met voortgang en Annuleren in een melding.
+Pro-functies hebben een klein ‘Pro’-label.
+Opgelost: opslaan vanaf het begin van sommige video’s mislukte.

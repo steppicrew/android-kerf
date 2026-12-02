@@ -1,1 +1,4 @@
-Kerf est désormais disponible en 17 langues, dont le français. Le téléchargement est bien plus léger.
+Nouveau : assemblez des vidéos (Kerf Pro). Ajoutez une vidéo à la suite depuis le menu et coupez dans les deux comme dans une seule ; les vidéos impossibles à assembler sans perte sont refusées tout de suite.
+L’enregistrement continue désormais en arrière-plan, avec la progression et Annuler dans une notification.
+Les fonctions Pro portent un petit badge « Pro ».
+Corrigé : l’enregistrement depuis le tout début de certaines vidéos échouait.

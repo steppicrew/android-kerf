@@ -1,1 +1,4 @@
-O Kerf agora está disponível em 17 idiomas, incluindo português. O download ficou muito menor.
+Novo: junte vídeos (Kerf Pro). Adicione um vídeo ao final pelo menu e corte nos dois como se fossem um; vídeos que não podem ser unidos sem perda são recusados na hora.
+O salvamento agora continua em segundo plano, com o progresso e Cancelar em uma notificação.
+Recursos Pro têm um pequeno selo "Pro".
+Corrigido: salvar desde o início de alguns vídeos falhava.

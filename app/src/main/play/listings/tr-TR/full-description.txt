@@ -5,9 +5,11 @@ NELER YAPABİLİRSİNİZ
 • Video içinde akıcı biçimde gezinin, kare kare veya anahtar kareden anahtar kareye ilerleyin
 • Zaman çizelgesinde her anahtar kareyi küçük resimlerle görün: kayıpsız bir kesimin başlayabileceği noktalar
 • Bir kısmı işaretleyip yalnızca onu koruyun veya kaldırın; istediğiniz kadar kısım kaldırın
+• Videoları art arda birleştirin ve tek video gibi kesin (Kerf Pro)
 • Her adımı geri alın ve yineleyin
 • Sonucu tam olarak kaydedileceği gibi önizleyin
 • Kesimi Movies/Kerf klasörüne yeni bir video olarak kaydedin; orijinal olduğu gibi kalır
+• Kaydetme arka planda sürer; ilerleme ve İptal bir bildirimde görünür
 
 KAYIPSIZ VE DÜRÜST
 Kayıpsız bir kesim yalnızca bir anahtar karede başlayabilir. Kerf bunların nerede olduğunu gösterir ve korumayı seçtiğiniz hiçbir şeyi kaldırmaz: Bir kesimin anahtar kareye kayması gerektiğinde Kerf daha azını değil, biraz fazlasını korur. Bir kesimin sonu herhangi bir karede olabilir.
@@ -19,5 +21,7 @@ TASARIMDAN GELEN GİZLİLİK
 Kerf'in hiçbir internet izni yoktur. Videolarınız cihazınızdan asla çıkmaz; reklam, izleme veya hesap yoktur. Kerf fotoğraf kitaplığınıza erişim istemez: Yalnızca sizin seçtiğiniz videoları okur.
 
 Kerf, telefonlardaki H.264 ve HEVC kayıtları dahil MP4 ve MOV videolarla ve MKV ile WebM dosyalarıyla çalışır; tüm ses kanallarını, altyazıları ve bölümleri korur. Kesilen video orijinal biçiminde kalır.
+
+Bir videoyu kısaltmak – başını ve sonunu kesmek – ücretsizdir ve süre sınırı yoktur. Abonelik olmadan tek seferlik bir satın alma olan Kerf Pro, ayrıca ortadan kısımlar çıkarır ve videoları birleştirir.
 
 Ekran görüntülerinde “Big Buck Bunny” © 2008 Blender Foundation | www.bigbuckbunny.org, CC BY 3.0 lisansıyla gösterilmektedir.
