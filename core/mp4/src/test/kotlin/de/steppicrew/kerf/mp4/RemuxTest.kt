@@ -40,6 +40,17 @@ class RemuxTest {
     }
 
     @Test
+    fun `a segment starts at a keyframe whose time is not a whole microsecond`() {
+        // 29.97 fps (1001 / 30000 s), keyframes every 10 frames: frame 10 is at 333 666.67 µs, which
+        // the index reports rounded down. Rounding down again found no keyframe at or before it.
+        val ntsc = TestTrack(timescale = 30_000, stts = listOf(30 to 1001), stss = listOf(1, 11, 21), elst = listOf(1001L to 0L))
+        val keyframeUs = Mp4Parser.parse(ByteArraySource(fileWithData(ntsc))).videoTrack!!.keyframeTimesUs()[1]
+        assertEquals(333_666L, keyframeUs)
+        val (out, _) = export(fileWithData(ntsc), keyframeUs to 900_000L)
+        assertEquals(17, out.videoTrack!!.sampleCount)
+    }
+
+    @Test
     fun `segments are joined back to back`() {
         val (out, durationUs) = export(fileWithData(video), 0L to 120_000L, 400_000L to 600_000L)
         // Inner end at 120 ms is a frame boundary without B-frames: exact.

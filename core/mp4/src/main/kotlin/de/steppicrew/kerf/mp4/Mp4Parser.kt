@@ -201,6 +201,17 @@ fun ticksToUs(
     timescale: Long,
 ): Long = Math.floorDiv(ticks, timescale) * US_PER_SECOND + Math.floorMod(ticks, timescale) * US_PER_SECOND / timescale
 
+/**
+ * The inverse of [ticksToUs]: the first tick at or after [us], so a time that [ticksToUs] rounded
+ * down maps back to its own tick (exact while a tick is at least 1 µs, i.e. timescale ≤ 1 MHz).
+ * Keyframe and frame times reach the edit as such rounded microseconds; rounding them down again
+ * would land one tick before the keyframe, which then is not found.
+ */
+fun usToTicksUp(
+    us: Long,
+    timescale: Long,
+): Long = Math.floorDiv(us, US_PER_SECOND) * timescale + Math.ceilDiv(Math.floorMod(us, US_PER_SECOND) * timescale, US_PER_SECOND)
+
 private const val US_PER_SECOND = 1_000_000L
 
 // Creation + modification time in mvhd/mdhd/tkhd: two 32-bit fields in version 0, two 64-bit in version 1.

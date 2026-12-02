@@ -257,7 +257,7 @@ private class TrackTimeline(
 
     fun size(i: Int): Int = track.samples.layout.sizes[i]
 
-    fun mediaTicks(presentationUs: Long): Long = mediaTime + usToTicks((presentationUs - emptyUs).coerceAtLeast(0), track.timescale)
+    fun mediaTicks(presentationUs: Long): Long = mediaTime + usToTicksUp((presentationUs - emptyUs).coerceAtLeast(0), track.timescale)
 
     /** The last sample starting at or before [ticks] (decode time), or 0. */
     fun sampleAt(ticks: Long): Int = (decode.binarySearch(ticks).let { if (it >= 0) it else -it - 2 }).coerceIn(0, n - 1)
