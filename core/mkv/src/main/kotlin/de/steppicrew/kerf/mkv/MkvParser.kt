@@ -77,6 +77,19 @@ class MkvMovie internal constructor(
             .toLongArray()
     }
 
+    /**
+     * Where the video ends: after its last frame, which is where an export of all of it ends too.
+     * The segment's Duration may also count audio or subtitles that run on after the picture.
+     */
+    fun videoEndUs(): Long {
+        val pts = requireNotNull(videoTrack) { "No video track" }.frames.pts
+        if (pts.isEmpty()) return 0
+        val first = pts.min()
+        val last = pts.max()
+        val frame = if (pts.size > 1) (last - first) / (pts.size - 1) else 0
+        return ticksToUs(last + frame)
+    }
+
     /** Every video frame's presentation time in µs, ascending. */
     fun frameTimesUs(): LongArray =
         requireNotNull(videoTrack) { "No video track" }
@@ -101,7 +114,14 @@ object MkvParser {
     /** Whether [source] starts with an EBML header, as Matroska and WebM files do. */
     fun isMatroska(source: SeekableSource): Boolean = source.size >= Int.SIZE_BYTES && source.read(0, Int.SIZE_BYTES).int == Id.EBML
 
-    fun parse(source: SeekableSource): MkvMovie {
+    /**
+     * [videoOnly] collects only the first video track's frames: opening a video needs nothing else,
+     * and audio such as TrueHD (1200 frames a second) would take far more memory than the video.
+     */
+    fun parse(
+        source: SeekableSource,
+        videoOnly: Boolean = false,
+    ): MkvMovie {
         val reader = EbmlReader(source)
         val ebml = reader.header(0)
         mkvRequire(ebml.id == Id.EBML) { "Not a Matroska file" }
@@ -110,14 +130,17 @@ object MkvParser {
         val segment = reader.header(ebml.end)
         mkvRequire(segment.id == Id.SEGMENT) { "No Segment after the EBML header" }
         val end = if (segment.size == UNKNOWN_SIZE) reader.size else minOf(segment.end, reader.size)
-        return SegmentReader(reader, docType, reader.raw(ebml)).read(segment.dataStart, end)
+        return SegmentReader(reader, docType, reader.raw(ebml), videoOnly).read(segment.dataStart, end)
     }
 
     private class SegmentReader(
         val reader: EbmlReader,
         val docType: String,
         val ebmlHeader: ByteArray,
+        val videoOnly: Boolean,
     ) {
+        /** With [videoOnly], the one track whose frames are collected, once Tracks has been read. */
+        var onlyTrack: Long? = null
         var scale = DEFAULT_TIMESTAMP_SCALE
         var durationTicks: Double? = null
         val info = mutableListOf<ByteArray>()
@@ -183,6 +206,8 @@ object MkvParser {
                 val number = reader.children(entry.dataStart, entry.end).firstOrNull { it.id == Id.TRACK_NUMBER }?.let(reader::uint)
                 mkvRequire(number != null) { "Track without number" }
                 entries += number!! to entry
+                val type = reader.children(entry.dataStart, entry.end).firstOrNull { it.id == Id.TRACK_TYPE }?.let(reader::uint)
+                if (videoOnly && onlyTrack == null && type == TrackType.VIDEO.toLong()) onlyTrack = number
             }
         }
 
@@ -258,6 +283,7 @@ object MkvParser {
             val duration = group?.duration ?: -1
             val head = reader.read(start, minOf(size, BLOCK_HEAD).toInt())
             val track = head.readVint().value
+            if (onlyTrack != null && track != onlyTrack) return
             val time = clusterTime + head.short
             val flags = head.get().unsigned()
             val key = group?.key ?: (flags and FLAG_KEY != 0)

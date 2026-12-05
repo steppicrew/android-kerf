@@ -32,9 +32,11 @@ object VideoIndexer {
                 .use {
                     FileChannelSource(FileInputStream(it.fileDescriptor).channel).use { source ->
                         if (MkvParser.isMatroska(source)) {
-                            val movie = MkvParser.parse(source)
+                            val movie = MkvParser.parse(source, videoOnly = true)
                             movie.videoTrack ?: throw MkvFormatException("No video track")
-                            Source(uri.toString(), movie.durationUs, Timestamps(movie.keyframeTimesUs()), Timestamps(movie.frameTimesUs()))
+                            // An export ends with the picture, not with audio that runs on after it.
+                            val endUs = movie.videoEndUs()
+                            Source(uri.toString(), endUs, Timestamps(movie.keyframeTimesUs()), Timestamps(movie.frameTimesUs()))
                         } else {
                             val movie = Mp4Parser.parse(source)
                             val video = movie.videoTrack ?: throw Mp4FormatException("No video track")
