@@ -32,10 +32,13 @@ class MkvWriter internal constructor(
     /** "matroska" or "webm", which decides the file extension and MIME type. */
     val docType: String get() = header.docType
 
+    /** [frames] frames in interleaving order, from where the previous cluster ended. */
     private class Cluster(
         val time: Long,
-        val frames: List<Pair<Int, Int>>,
+        val frames: Int,
         val dataSize: Long,
+        /** Whether it starts with a video keyframe, which gets a cue. */
+        val cued: Boolean,
     )
 
     private val clusters: List<Cluster>
@@ -58,10 +61,8 @@ class MkvWriter internal constructor(
         }
         val video = tracks.first { it.isVideo }
         val cuePoints = mutableListOf<Pair<Long, Long>>()
-        val videoIndex = tracks.indexOf(video)
         for (cluster in clusters) {
-            val (t, i) = cluster.frames.first()
-            if (t == videoIndex && tracks[t].frames[i].key) cuePoints += tracks[t].frames[i].pts to position
+            if (cluster.cued) cuePoints += cluster.time to position
             position += CLUSTER_HEADER + cluster.dataSize
         }
         positions += Id.CUES to position
@@ -89,6 +90,7 @@ class MkvWriter internal constructor(
     ) {
         out.writeFully(head)
         var written = head.size.toLong()
+        val order = Interleaving()
         for (cluster in clusters) {
             val clusterHead =
                 EbmlWriter().apply {
@@ -98,8 +100,9 @@ class MkvWriter internal constructor(
                 }
             out.writeFully(clusterHead.toByteArray())
             written += clusterHead.size
-            for ((t, i) in cluster.frames) {
-                val frame = tracks[t].frames[i]
+            repeat(cluster.frames) {
+                val t = order.next()
+                val frame = tracks[t].frames[order.index(t)]
                 val blockHead = blockHeader(tracks[t], frame, cluster.time)
                 out.writeFully(blockHead)
                 sources[frame.sourceIndex].copyTo(frame.offset, frame.size, out)
@@ -110,31 +113,61 @@ class MkvWriter internal constructor(
         out.writeFully(cues)
     }
 
+    /**
+     * Walks all tracks' frames in interleaving order: by [OutFrame.order], then track. Each track's
+     * order never decreases, so merging the tracks gives that order without sorting every frame.
+     */
+    private inner class Interleaving {
+        private val next = IntArray(tracks.size)
+
+        /** The track of the next frame; [index] then gives that frame's index. */
+        fun next(): Int {
+            var best = -1
+            var bestOrder = Long.MAX_VALUE
+            for (t in tracks.indices) {
+                if (next[t] < tracks[t].frames.count) {
+                    val order = tracks[t].frames[next[t]].order
+                    if (best < 0 || order < bestOrder) {
+                        best = t
+                        bestOrder = order
+                    }
+                }
+            }
+            check(best >= 0) { "No frames left" }
+            return best
+        }
+
+        /** The index of the frame [next] returned for track [t], moving past it. */
+        fun index(t: Int): Int = next[t]++
+
+        val hasNext: Boolean get() = tracks.indices.any { next[it] < tracks[it].frames.count }
+    }
+
     /** All frames in interleaving order, grouped into clusters. */
     private fun buildClusters(): List<Cluster> {
-        val order =
-            tracks
-                .flatMapIndexed { t, track -> track.frames.indices.map { t to it } }
-                .sortedWith(compareBy<Pair<Int, Int>>({ tracks[it.first].frames[it.second].order }, { it.first }, { it.second }))
         val result = mutableListOf<Cluster>()
-        var current = mutableListOf<Pair<Int, Int>>()
+        val order = Interleaving()
+        var count = 0
+        var cued = false
         var time = 0L
         var size = 0L
-        for (ref in order) {
-            val track = tracks[ref.first]
-            val frame = track.frames[ref.second]
+        while (order.hasNext) {
+            val t = order.next()
+            val track = tracks[t]
+            val frame = track.frames[order.index(t)]
             val relative = frame.pts - time
-            val split = current.isNotEmpty() && ((track.isVideo && frame.key) || relative !in Short.MIN_VALUE..Short.MAX_VALUE)
-            if (current.isEmpty() || split) {
-                if (current.isNotEmpty()) result += Cluster(time, current, size)
-                current = mutableListOf()
+            val split = count > 0 && ((track.isVideo && frame.key) || relative !in Short.MIN_VALUE..Short.MAX_VALUE)
+            if (count == 0 || split) {
+                if (count > 0) result += Cluster(time, count, size, cued)
+                count = 0
+                cued = track.isVideo && frame.key
                 time = frame.pts
                 size = EbmlWriter.elementSize(Id.TIMESTAMP, EbmlWriter.uintLength(time).toLong())
             }
-            current += ref
+            count++
             size += blockSize(track, frame)
         }
-        if (current.isNotEmpty()) result += Cluster(time, current, size)
+        if (count > 0) result += Cluster(time, count, size, cued)
         return result
     }
 

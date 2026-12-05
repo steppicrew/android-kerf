@@ -23,11 +23,60 @@ internal class OutFrame(
     val order: Long,
 )
 
+/** A track's output frames, in interleaving order. */
+internal interface OutFrames {
+    val count: Int
+
+    operator fun get(i: Int): OutFrame
+}
+
+/** Frames planned one by one: video, subtitles and metadata, which have few. */
+internal class ListedFrames(
+    private val frames: List<OutFrame>,
+) : OutFrames {
+    override val count: Int get() = frames.size
+
+    override fun get(i: Int): OutFrame = frames[i]
+}
+
+/**
+ * Audio as runs of consecutive source frames, each shifted by a constant: no object per frame
+ * until the writer asks for one, since audio such as TrueHD has 1200 frames a second.
+ */
+internal class RunFrames(
+    private val runs: List<Run>,
+) : OutFrames {
+    /** Source frames `[from, from + count)` of [frames], shown at their time plus [shift]. */
+    class Run(
+        val sourceIndex: Int,
+        val frames: MkvFrames,
+        val from: Int,
+        val count: Int,
+        val shift: Long,
+    )
+
+    /** Output index of each run's first frame, plus the total at the end. */
+    private val starts = IntArray(runs.size + 1).also { for (r in runs.indices) it[r + 1] = it[r] + runs[r].count }
+
+    override val count: Int get() = starts.last()
+
+    override fun get(i: Int): OutFrame {
+        val found = starts.binarySearch(i, 0, runs.size)
+        // An exact hit can be an empty run's start too; take the last run starting there.
+        var r = if (found >= 0) found else -found - 2
+        while (r + 1 < runs.size && starts[r + 1] <= i) r++
+        val run = runs[r]
+        val s = run.from + i - starts[r]
+        val pts = run.frames.pts[s] + run.shift
+        return OutFrame(run.sourceIndex, run.frames.offsets[s], run.frames.sizes[s], pts, run.frames.key[s], -1, pts)
+    }
+}
+
 internal class OutTrack(
     val number: Long,
     val entry: ByteArray,
     val isVideo: Boolean,
-    val frames: List<OutFrame>,
+    val frames: OutFrames,
 )
 
 /**
@@ -58,12 +107,12 @@ object MkvRemuxer {
                 .mapIndexed { t, template ->
                     val frames =
                         when {
-                            template === video -> pieces.frames
+                            template === video -> ListedFrames(pieces.frames)
                             template.isAudio -> planAudio(segments, movies, tracksOf, t, pieces)
-                            else -> planTimed(segments, tracksOf, t, pieces)
+                            else -> ListedFrames(planTimed(segments, tracksOf, t, pieces))
                         }
                     OutTrack(template.number, template.entry, template === video, frames)
-                }.filter { it.frames.isNotEmpty() || it.isVideo }
+                }.filter { it.frames.count > 0 || it.isVideo }
         val durationTicks = pieces.outStarts.last()
         val chapters =
             first.chapters?.let {
@@ -167,26 +216,29 @@ object MkvRemuxer {
         tracksOf: List<List<MkvTrack>>,
         t: Int,
         pieces: VideoPieces,
-    ): List<OutFrame> {
-        val frames = mutableListOf<OutFrame>()
+    ): OutFrames {
+        val runs = mutableListOf<RunFrames.Run>()
         var cursor = 0L
         segments.forEachIndexed { i, segment ->
             val src = tracksOf[segment.sourceIndex][t].frames
             if (src.count == 0) return@forEachIndexed
             val start = movies[segment.sourceIndex].usToTicks(segment.startUs)
-            var s = nearest(src.pts, start)
+            val from = nearest(src.pts, start)
+            // Each frame lasts until the next one, so within the run a frame lands at its own time plus a constant.
+            val shift = cursor - src.pts[from]
+            var s = from
             val target = pieces.outStarts[i + 1]
             val isLast = i == segments.lastIndex
             // Inner segments stop at the frame boundary nearest the target; the last one covers it fully.
             while (s < src.count) {
                 val duration = duration(src, s)
                 if (if (isLast) cursor >= target else cursor + duration / 2 >= target) break
-                frames += OutFrame(segment.sourceIndex, src.offsets[s], src.sizes[s], cursor, src.key[s], -1, cursor)
                 cursor += duration
                 s++
             }
+            runs += RunFrames.Run(segment.sourceIndex, src, from, s - from, shift)
         }
-        return frames
+        return RunFrames(runs)
     }
 
     /** Subtitles and metadata: the part of each entry overlapping a segment, at its output time. */
@@ -204,10 +256,10 @@ object MkvRemuxer {
             val outStart = pieces.outStarts[i]
             for (s in (0 until src.count).sortedBy { src.pts[it] }) {
                 val pts = src.pts[s]
-                val end = if (src.durations[s] >= 0) pts + src.durations[s] else pts + 1
+                val end = if (src.duration(s) >= 0) pts + src.duration(s) else pts + 1
                 if (pts >= until || end <= from) continue
                 val shown = maxOf(pts, from)
-                val duration = if (src.durations[s] >= 0) minOf(end, until) - shown else -1
+                val duration = if (src.duration(s) >= 0) minOf(end, until) - shown else -1
                 val out = outStart + shown - from
                 frames += OutFrame(segment.sourceIndex, src.offsets[s], src.sizes[s], out, true, duration, out)
             }
@@ -222,7 +274,7 @@ object MkvRemuxer {
     ): Long =
         when {
             i + 1 < frames.count -> frames.pts[i + 1] - frames.pts[i]
-            frames.durations[i] >= 0 -> frames.durations[i]
+            frames.duration(i) >= 0 -> frames.duration(i)
             i > 0 -> frames.pts[i] - frames.pts[i - 1]
             else -> 0
         }

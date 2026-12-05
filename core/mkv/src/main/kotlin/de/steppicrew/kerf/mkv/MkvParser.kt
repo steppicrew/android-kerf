@@ -21,10 +21,13 @@ class MkvFrames internal constructor(
     val offsets: LongArray,
     val sizes: IntArray,
     val key: BitSet,
-    /** From a BlockGroup's BlockDuration, else -1. */
-    val durations: LongArray,
+    /** Only if a frame has a BlockDuration: few tracks do, and audio can have millions of frames. */
+    private val durations: LongArray?,
 ) {
     val count: Int get() = pts.size
+
+    /** Frame [i]'s BlockDuration, else -1. */
+    fun duration(i: Int): Long = durations?.get(i) ?: -1
 }
 
 class MkvTrack internal constructor(
@@ -290,7 +293,7 @@ object MkvParser {
             val builder = frames.getOrPut(track) { FrameBuilder() }
             val lacing = flags and LACING_MASK
             if (lacing == 0) {
-                builder.add(time, start + head.position(), (size - head.position()).toInt(), key, duration, 1)
+                builder.add(time, start + head.position(), (size - head.position()).toInt(), key, duration)
                 return
             }
             // Laced: a frame count and the frame sizes follow; the header may be longer than first read.
@@ -299,8 +302,9 @@ object MkvParser {
             val count = laced.get().unsigned() + 1
             val sizes = laceSizes(laced, lacing, count, size)
             var offset = start + laced.position()
+            builder.laced(count)
             sizes.forEach { frameSize ->
-                builder.add(time, offset, frameSize, key, if (duration >= 0) duration / count else -1, count)
+                builder.add(time, offset, frameSize, key, if (duration >= 0) duration / count else -1)
                 offset += frameSize
             }
         }
@@ -351,69 +355,107 @@ object MkvParser {
     private const val LACE_HEAD = 4096L
 }
 
-/** Collects a track's frames; laced frames get their times once the next block's time is known. */
+/**
+ * Collects a track's frames; laced frames get their times once the next block's time is known.
+ * Values go into fixed-size chunks, so growing never holds an old and a new copy of everything:
+ * a TrueHD track has 1200 frames a second, millions in a film.
+ */
 private class FrameBuilder {
     private var n = 0
-    private var pts = LongArray(INITIAL)
-    private var offsets = LongArray(INITIAL)
-    private var sizes = IntArray(INITIAL)
-    private var durations = LongArray(INITIAL)
-    private var laceCount = IntArray(INITIAL)
+    private val pts = LongChunks()
+    private val offsets = LongChunks()
+    private val sizes = IntChunks()
     private val key = BitSet()
 
-    @Suppress("LongParameterList") // one frame's fields, appended per frame without an object for each
+    /** Created at the first frame with a BlockDuration; -1 for the frames before it. */
+    private var durations: LongChunks? = null
+
+    /** First frame and frame count of each laced block. */
+    private val lacedStarts = IntChunks()
+    private val lacedCounts = IntChunks()
+
+    /** The next [count] frames come from one laced block and share its time. */
+    fun laced(count: Int) {
+        lacedStarts.add(n)
+        lacedCounts.add(count)
+    }
+
     fun add(
         time: Long,
         offset: Long,
         size: Int,
         isKey: Boolean,
         duration: Long,
-        count: Int,
     ) {
-        if (n == pts.size) grow()
-        pts[n] = time
-        offsets[n] = offset
-        sizes[n] = size
-        durations[n] = duration
-        laceCount[n] = count
+        pts.add(time)
+        offsets.add(offset)
+        sizes.add(size)
         key[n] = isKey
+        if (duration >= 0 && durations == null) durations = LongChunks().also { d -> repeat(n) { d.add(-1) } }
+        durations?.add(duration)
         n++
     }
 
     /** [defaultDuration] is the track's frame duration in ticks, if it declares one. */
     fun build(defaultDuration: Double?): MkvFrames {
-        val times = pts.copyOf(n)
-        var i = 0
-        while (i < n) {
-            val count = laceCount[i]
-            if (count > 1) {
-                // A block's frames share its time; spread them by the default duration, else over the gap to the next block.
-                val blockTime = pts[i]
-                val next = i + count
-                val each =
-                    defaultDuration
-                        ?: when {
-                            next < n -> (pts[next] - blockTime).toDouble() / count
-                            durations[i] >= 0 -> durations[i].toDouble()
-                            else -> 0.0
-                        }
-                for (k in 0 until count) times[i + k] = blockTime + Math.round(k * each)
-            }
-            i += count.coerceAtLeast(1)
+        val times = pts.toArray()
+        val frameDurations = durations?.toArray()
+        val starts = lacedStarts.toArray()
+        val counts = lacedCounts.toArray()
+        for (b in starts.indices) {
+            // A block's frames share its time; spread them by the default duration, else over the gap to the next block.
+            val i = starts[b]
+            val count = counts[b]
+            val blockTime = times[i]
+            val next = i + count
+            val each =
+                defaultDuration
+                    ?: when {
+                        next < n -> (times[next] - blockTime).toDouble() / count
+                        frameDurations != null && frameDurations[i] >= 0 -> frameDurations[i].toDouble()
+                        else -> 0.0
+                    }
+            for (k in 0 until count) times[i + k] = blockTime + Math.round(k * each)
         }
-        return MkvFrames(times, offsets.copyOf(n), sizes.copyOf(n), key.get(0, n), durations.copyOf(n))
+        return MkvFrames(times, offsets.toArray(), sizes.toArray(), key.get(0, n), frameDurations)
+    }
+}
+
+private const val CHUNK = 1 shl 16
+
+/** Longs appended in chunks; [toArray] hands them over in one array and frees the chunks. */
+private class LongChunks {
+    private val chunks = ArrayList<LongArray>()
+    private var size = 0
+
+    fun add(value: Long) {
+        if (size % CHUNK == 0) chunks += LongArray(CHUNK)
+        chunks[size / CHUNK][size % CHUNK] = value
+        size++
     }
 
-    private fun grow() {
-        val size = pts.size * 2
-        pts = pts.copyOf(size)
-        offsets = offsets.copyOf(size)
-        sizes = sizes.copyOf(size)
-        durations = durations.copyOf(size)
-        laceCount = laceCount.copyOf(size)
+    fun toArray(): LongArray {
+        val result = LongArray(size)
+        chunks.forEachIndexed { c, chunk -> chunk.copyInto(result, c * CHUNK, 0, minOf(CHUNK, size - c * CHUNK)) }
+        chunks.clear()
+        return result
+    }
+}
+
+private class IntChunks {
+    private val chunks = ArrayList<IntArray>()
+    private var size = 0
+
+    fun add(value: Int) {
+        if (size % CHUNK == 0) chunks += IntArray(CHUNK)
+        chunks[size / CHUNK][size % CHUNK] = value
+        size++
     }
 
-    private companion object {
-        const val INITIAL = 1024
+    fun toArray(): IntArray {
+        val result = IntArray(size)
+        chunks.forEachIndexed { c, chunk -> chunk.copyInto(result, c * CHUNK, 0, minOf(CHUNK, size - c * CHUNK)) }
+        chunks.clear()
+        return result
     }
 }

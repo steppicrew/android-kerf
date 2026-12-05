@@ -64,7 +64,7 @@ class MkvRemuxTest {
         val subtitles = copy.tracks.first { it.type == TrackType.SUBTITLE }.frames
         assertEquals(2, subtitles.count)
         assertEquals(500L, subtitles.pts[0])
-        assertEquals(200L, subtitles.durations[1]) // ticks are ms
+        assertEquals(200L, subtitles.duration(1)) // ticks are ms
     }
 
     @Test
@@ -104,5 +104,32 @@ class MkvRemuxTest {
                     .frames.count > 10,
             )
         }
+    }
+}
+
+class RunFramesTest {
+    private val source =
+        MkvFrames(
+            pts = LongArray(10) { it * 32L },
+            offsets = LongArray(10) { 1000L + it * 100 },
+            sizes = IntArray(10) { 100 },
+            key = java.util.BitSet().apply { set(0, 10) },
+            durations = null,
+        )
+
+    @Test
+    fun `runs are read through, an empty one in between too`() {
+        val frames =
+            RunFrames(
+                listOf(
+                    RunFrames.Run(0, source, from = 2, count = 3, shift = -64),
+                    RunFrames.Run(1, source, from = 5, count = 0, shift = 0),
+                    RunFrames.Run(1, source, from = 0, count = 2, shift = 96),
+                ),
+            )
+        assertEquals(5, frames.count)
+        assertEquals(listOf(0L, 32, 64, 96, 128), (0 until 5).map { frames[it].pts })
+        assertEquals(listOf(0, 0, 0, 1, 1), (0 until 5).map { frames[it].sourceIndex })
+        assertEquals(listOf(1200L, 1300, 1400, 1000, 1100), (0 until 5).map { frames[it].offset })
     }
 }
