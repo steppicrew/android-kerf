@@ -33,6 +33,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -58,6 +59,7 @@ import de.steppicrew.kerf.edit.cutPointsUs
 import de.steppicrew.kerf.edit.keepStartUs
 import de.steppicrew.kerf.edit.locate
 import de.steppicrew.kerf.edit.removeEndUs
+import de.steppicrew.kerf.export.ExportState
 import de.steppicrew.kerf.export.ExportViewModel
 
 private val VIDEO_TYPES = arrayOf("video/mp4", "video/quicktime", "video/x-matroska", "video/webm")
@@ -74,6 +76,10 @@ fun EditorScreen(
         }
     val openVideo = { picker.launch(VIDEO_TYPES) }
     val askNotifications = rememberNotificationRequest()
+    // When an export really starts: not on Save, which may first open the track sheet and be cancelled.
+    val exportState by exportViewModel.state.collectAsStateWithLifecycle()
+    val exporting = exportState is ExportState.Running
+    LaunchedEffect(exporting) { if (exporting) askNotifications() }
 
     Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
         when (val s = state) {
@@ -84,10 +90,7 @@ fun EditorScreen(
                 FailedMessage(s.reason, openVideo)
             }
             is EditorState.Ready ->
-                Editor(viewModel, s, openVideo) {
-                    askNotifications()
-                    exportViewModel.save(s.realEdit)
-                }
+                Editor(viewModel, s, openVideo) { exportViewModel.save(s.realEdit) }
         }
     }
     ExportDialogs(exportViewModel)
