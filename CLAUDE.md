@@ -52,7 +52,7 @@ The free version must be genuinely useful – a crippled free tier leads to bad 
 | Remove multiple parts (multi-segment edit) |  –   |  ✓  |
 | Concatenate videos                         |  –   |  ✓  |
 | Smart cut (once implemented)               |  –   |  ✓  |
-| Track handling (remove/select audio)       |  –   |  ✓  |
+| Track handling (choose audio/subtitles)    |  –   |  ✓  |
 | Future: batch processing, presets          |  –   |  ✓  |
 
 Open question: alternatively allow multi-segment / concatenation in free with a small
@@ -158,6 +158,14 @@ app/           Android app, package de.steppicrew.kerf (debug: de.steppicrew.ker
   preview and export. Appending first plans the export (`Exporter.check`), so incompatible videos
   are refused up front. Projects save the appended parts; if one is gone, only the first reopens.
   Debug: `--es kerf.debug.append uri,...` (the emulator only grants the VIEW intent's own URI).
+
+### Track selection (Pro)
+- Save asks which audio and subtitle tracks to keep (`TrackSheet`) only if the first video has more than
+  one audio track or any subtitles. `Exporter.streams` lists them (`streams()` in core:mp4/core:mkv;
+  Matroska reads the header alone, `MkvParser.Frames.NONE`); both remuxers take `drop` (indices in the
+  first video's track list, never the video). Without Pro the sheet shows a badge, changing a track
+  opens the paywall and all are kept (`Entitlement.allowsTrackSelection`, checked in `ExportViewModel`).
+- Debug: `--es kerf.debug.drop 3,4` with `kerf.debug.keep`; `--ez kerf.debug.save true` opens the sheet.
 
 ### Result preview
 - ExoPlayer playlist of `MediaItem`s with `ClippingConfiguration`, one per segment
