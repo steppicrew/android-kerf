@@ -40,6 +40,11 @@ internal object Id {
     const val TRACK_TYPE = 0x83
     const val CODEC_ID = 0x86
     const val CODEC_PRIVATE = 0x63A2
+    const val NAME = 0x536E
+    const val LANGUAGE = 0x22B59C
+    const val LANGUAGE_BCP47 = 0x22B59D
+    const val AUDIO = 0xE1
+    const val CHANNELS = 0x9F
     const val DEFAULT_DURATION = 0x23E383
     const val CONTENT_ENCODINGS = 0x6D80
     const val CLUSTER = 0x1F43B675

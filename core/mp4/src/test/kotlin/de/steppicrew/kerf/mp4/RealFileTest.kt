@@ -44,3 +44,41 @@ class RealFileTest {
         assertArrayEquals(longArrayOf(0, 1_000_000, 2_000_000), video.keyframeTimesUs())
     }
 }
+
+class StreamsTest {
+    private val file = File(requireNotNull(javaClass.classLoader.getResource("h264_bframes_aac.mp4")).toURI())
+
+    @Test
+    fun `the audio track is listed and can be left out`() {
+        FileChannelSource.open(file).use { source ->
+            val movie = Mp4Parser.parse(source)
+            val streams = movie.streams()
+            assertEquals(1, streams.size)
+            val audio = streams.single()
+            assertEquals(StreamKind.AUDIO, audio.kind)
+            assertEquals(1, audio.track)
+            assertEquals("AAC", audio.codec)
+            assertEquals(1, audio.channels)
+            assertEquals(null, audio.language) // "und"
+            val plan = Remuxer.plan(listOf(movie), listOf(source), listOf(RemuxSegment(0, 0, 4_000_000)), drop = setOf(audio.track))
+            val bytes = java.io.ByteArrayOutputStream()
+            java.nio.channels.Channels
+                .newChannel(bytes)
+                .use { plan.writer.write(it) }
+            assertEquals(listOf("vide"), Mp4Parser.parse(ByteArraySource(bytes.toByteArray())).tracks.map { it.handler })
+        }
+    }
+
+    @Test
+    fun `the video is never dropped`() {
+        FileChannelSource.open(file).use { source ->
+            val movie = Mp4Parser.parse(source)
+            val plan = Remuxer.plan(listOf(movie), listOf(source), listOf(RemuxSegment(0, 0, 4_000_000)), drop = setOf(0))
+            val bytes = java.io.ByteArrayOutputStream()
+            java.nio.channels.Channels
+                .newChannel(bytes)
+                .use { plan.writer.write(it) }
+            assertEquals(listOf("vide", "soun"), Mp4Parser.parse(ByteArraySource(bytes.toByteArray())).tracks.map { it.handler })
+        }
+    }
+}

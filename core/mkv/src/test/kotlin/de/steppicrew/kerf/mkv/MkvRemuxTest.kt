@@ -133,3 +133,32 @@ class RunFramesTest {
         assertEquals(listOf(1200L, 1300, 1400, 1000, 1100), (0 until 5).map { frames[it].offset })
     }
 }
+
+class MkvStreamsTest {
+    private fun export(drop: Set<Int>): MkvMovie =
+        FileChannelSource.open(fixture("h264_bframes_aac_subs.mkv")).use { source ->
+            val movie = MkvParser.parse(source)
+            val plan = MkvRemuxer.plan(listOf(movie), listOf(source), listOf(RemuxSegment(0, 0, 4_000_000)), drop)
+            val bytes = ByteArrayOutputStream()
+            Channels.newChannel(bytes).use { plan.writer.write(it) }
+            MkvParser.parse(ByteArraySource(bytes.toByteArray()))
+        }
+
+    @Test
+    fun `audio and subtitles are listed from the header alone`() {
+        val movie = FileChannelSource.open(fixture("h264_bframes_aac_subs.mkv")).use { MkvParser.parse(it, MkvParser.Frames.NONE) }
+        val streams = movie.streams()
+        assertEquals(listOf(de.steppicrew.kerf.mp4.StreamKind.AUDIO, de.steppicrew.kerf.mp4.StreamKind.SUBTITLE), streams.map { it.kind })
+        assertEquals(listOf(1, 2), streams.map { it.track })
+        assertEquals(listOf("AAC", "SRT"), streams.map { it.codec })
+        assertEquals(1, streams[0].channels)
+        assertEquals(0, movie.videoTrack!!.frames.count) // no cluster was read
+    }
+
+    @Test
+    fun `a dropped track is left out, the others are kept`() {
+        assertEquals(listOf(TrackType.VIDEO, TrackType.SUBTITLE), export(setOf(1)).tracks.map { it.type })
+        assertEquals(listOf(TrackType.VIDEO, TrackType.AUDIO), export(setOf(2)).tracks.map { it.type })
+        assertEquals(listOf(TrackType.VIDEO), export(setOf(0, 1, 2)).tracks.map { it.type })
+    }
+}

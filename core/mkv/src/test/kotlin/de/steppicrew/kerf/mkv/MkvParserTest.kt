@@ -46,7 +46,7 @@ class MkvParserTest {
     @Test
     fun `opening reads only the video`() {
         val all = parse("h264_bframes_aac_subs.mkv")
-        val video = FileChannelSource.open(fixture("h264_bframes_aac_subs.mkv")).use { MkvParser.parse(it, videoOnly = true) }
+        val video = FileChannelSource.open(fixture("h264_bframes_aac_subs.mkv")).use { MkvParser.parse(it, MkvParser.Frames.VIDEO) }
         assertArrayEquals(all.frameTimesUs(), video.frameTimesUs())
         assertArrayEquals(all.keyframeTimesUs(), video.keyframeTimesUs())
         assertEquals(listOf(0, 0), video.tracks.drop(1).map { it.frames.count })

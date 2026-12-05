@@ -35,6 +35,10 @@ class MkvTrack internal constructor(
     val type: Int,
     val codecId: String,
     val codecPrivate: ByteArray?,
+    /** Language as BCP 47 or ISO 639-2 ("eng" if the file says nothing, as the spec defaults). */
+    val language: String,
+    val name: String?,
+    val channels: Int?,
     /** The whole TrackEntry element, copied to the output as is. */
     val entry: ByteArray,
     val frames: MkvFrames,
@@ -117,13 +121,24 @@ object MkvParser {
     /** Whether [source] starts with an EBML header, as Matroska and WebM files do. */
     fun isMatroska(source: SeekableSource): Boolean = source.size >= Int.SIZE_BYTES && source.read(0, Int.SIZE_BYTES).int == Id.EBML
 
-    /**
-     * [videoOnly] collects only the first video track's frames: opening a video needs nothing else,
-     * and audio such as TrueHD (1200 frames a second) would take far more memory than the video.
-     */
+    /** Which tracks' frames [parse] collects. */
+    enum class Frames {
+        /** Every track's, for an export. */
+        ALL,
+
+        /**
+         * Only the first video track's: opening a video needs nothing else, and audio such as TrueHD
+         * (1200 frames a second) would take far more memory than the video.
+         */
+        VIDEO,
+
+        /** None: only the header elements, e.g. to list the tracks. Stops at the first Cluster. */
+        NONE,
+    }
+
     fun parse(
         source: SeekableSource,
-        videoOnly: Boolean = false,
+        frames: Frames = Frames.ALL,
     ): MkvMovie {
         val reader = EbmlReader(source)
         val ebml = reader.header(0)
@@ -133,16 +148,16 @@ object MkvParser {
         val segment = reader.header(ebml.end)
         mkvRequire(segment.id == Id.SEGMENT) { "No Segment after the EBML header" }
         val end = if (segment.size == UNKNOWN_SIZE) reader.size else minOf(segment.end, reader.size)
-        return SegmentReader(reader, docType, reader.raw(ebml), videoOnly).read(segment.dataStart, end)
+        return SegmentReader(reader, docType, reader.raw(ebml), frames).read(segment.dataStart, end)
     }
 
     private class SegmentReader(
         val reader: EbmlReader,
         val docType: String,
         val ebmlHeader: ByteArray,
-        val videoOnly: Boolean,
+        val wanted: Frames,
     ) {
-        /** With [videoOnly], the one track whose frames are collected, once Tracks has been read. */
+        /** With [Frames.VIDEO], the one track whose frames are collected, once Tracks has been read. */
         var onlyTrack: Long? = null
         var scale = DEFAULT_TIMESTAMP_SCALE
         var durationTicks: Double? = null
@@ -160,37 +175,52 @@ object MkvParser {
             var position = start
             while (position < end) {
                 val element = reader.header(position)
-                position =
-                    when (element.id) {
-                        Id.CLUSTER -> cluster(element, end)
-                        else -> {
-                            if (element.size == UNKNOWN_SIZE) break
-                            when (element.id) {
-                                Id.INFO -> info(element)
-                                Id.TRACKS -> tracks(element)
-                                Id.CHAPTERS -> chapters = reader.raw(element)
-                                Id.TAGS -> tags += reader.raw(element)
-                                Id.ATTACHMENTS -> attachments += reader.raw(element)
-                            }
-                            element.end
-                        }
-                    }
+                // A cluster of unknown size can only be skipped by reading it; without frames, stop there.
+                val stop = if (element.id == Id.CLUSTER) wanted == Frames.NONE else element.size == UNKNOWN_SIZE
+                if (stop) break
+                position = if (element.id == Id.CLUSTER) cluster(element, end) else header(element)
             }
             mkvRequire(entries.isNotEmpty()) { "No tracks" }
-            val tracks =
-                entries.map { (number, entry) ->
-                    val fields = reader.children(entry.dataStart, entry.end).associateBy { it.id }
-                    val defaultDuration = fields[Id.DEFAULT_DURATION]?.let(reader::uint)
-                    MkvTrack(
-                        number = number,
-                        type = fields[Id.TRACK_TYPE]?.let(reader::uint)?.toInt() ?: 0,
-                        codecId = fields[Id.CODEC_ID]?.let(reader::string).orEmpty(),
-                        codecPrivate = fields[Id.CODEC_PRIVATE]?.let(reader::bytes),
-                        entry = reader.raw(entry),
-                        frames = (frames[number] ?: FrameBuilder()).build(defaultDuration?.let { it.toDouble() / scale }),
-                    )
-                }
+            val tracks = entries.map { (number, entry) -> track(number, entry) }
             return MkvMovie(docType, ebmlHeader, info, scale, durationTicks, tracks, chapters, tags, attachments)
+        }
+
+        /** Reads a top-level element other than a Cluster; returns where the next one starts. */
+        fun header(element: ElementHeader): Long {
+            when (element.id) {
+                Id.INFO -> info(element)
+                Id.TRACKS -> tracks(element)
+                Id.CHAPTERS -> chapters = reader.raw(element)
+                Id.TAGS -> tags += reader.raw(element)
+                Id.ATTACHMENTS -> attachments += reader.raw(element)
+            }
+            return element.end
+        }
+
+        fun track(
+            number: Long,
+            entry: ElementHeader,
+        ): MkvTrack {
+            val fields = reader.children(entry.dataStart, entry.end).associateBy { it.id }
+            val defaultDuration = fields[Id.DEFAULT_DURATION]?.let(reader::uint)
+            return MkvTrack(
+                number = number,
+                type = fields[Id.TRACK_TYPE]?.let(reader::uint)?.toInt() ?: 0,
+                codecId = fields[Id.CODEC_ID]?.let(reader::string).orEmpty(),
+                codecPrivate = fields[Id.CODEC_PRIVATE]?.let(reader::bytes),
+                language = (fields[Id.LANGUAGE_BCP47] ?: fields[Id.LANGUAGE])?.let(reader::string) ?: "eng",
+                name = fields[Id.NAME]?.let(reader::string)?.takeIf { it.isNotBlank() },
+                channels =
+                    fields[Id.AUDIO]?.let { audio ->
+                        reader
+                            .children(audio.dataStart, audio.end)
+                            .firstOrNull { it.id == Id.CHANNELS }
+                            ?.let(reader::uint)
+                            ?.toInt()
+                    },
+                entry = reader.raw(entry),
+                frames = (frames[number] ?: FrameBuilder()).build(defaultDuration?.let { it.toDouble() / scale }),
+            )
         }
 
         fun info(element: ElementHeader) {
@@ -210,7 +240,7 @@ object MkvParser {
                 mkvRequire(number != null) { "Track without number" }
                 entries += number!! to entry
                 val type = reader.children(entry.dataStart, entry.end).firstOrNull { it.id == Id.TRACK_TYPE }?.let(reader::uint)
-                if (videoOnly && onlyTrack == null && type == TrackType.VIDEO.toLong()) onlyTrack = number
+                if (wanted == Frames.VIDEO && onlyTrack == null && type == TrackType.VIDEO.toLong()) onlyTrack = number
             }
         }
 

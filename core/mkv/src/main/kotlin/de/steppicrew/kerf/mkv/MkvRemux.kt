@@ -90,15 +90,20 @@ internal class OutTrack(
  * moved to where their content lands, and statistics tags, which would be stale, are dropped.
  */
 object MkvRemuxer {
+    /** [drop]: indices in the first source's tracks to leave out (see [streams]); never its video. */
     fun plan(
         movies: List<MkvMovie>,
         sources: List<SeekableSource>,
         segments: List<RemuxSegment>,
+        drop: Set<Int> = emptySet(),
     ): MkvPlan {
         require(segments.isNotEmpty()) { "Nothing to export" }
         val first = movies[segments.first().sourceIndex]
         val video = first.videoTrack ?: throw MkvFormatException("No video track")
-        val layout = first.tracks.filter { it === video || it.isAudio || it.type == TrackType.SUBTITLE || it.type == TrackType.METADATA }
+        val layout =
+            first.tracks
+                .filterIndexed { i, track -> track === video || i !in drop }
+                .filter { it === video || it.isAudio || it.type == TrackType.SUBTITLE || it.type == TrackType.METADATA }
         val tracksOf = movies.map { movie -> matchTracks(first, movie, layout) }
 
         val pieces = planVideo(segments, movies, tracksOf, layout.indexOf(video))

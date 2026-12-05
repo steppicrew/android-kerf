@@ -36,16 +36,20 @@ class RemuxPlan(
  * any other track is left out.
  */
 object Remuxer {
+    /** [drop]: indices in the first source's tracks to leave out (see [streams]); never its video. */
     fun plan(
         movies: List<Mp4Movie>,
         sources: List<SeekableSource>,
         segments: List<RemuxSegment>,
+        drop: Set<Int> = emptySet(),
     ): RemuxPlan {
         require(segments.isNotEmpty()) { "Nothing to export" }
         val first = movies[segments.first().sourceIndex]
         // Hint tracks point into other tracks' bytes, which a cut moves; they cannot be kept.
         val layout =
-            first.tracks.filter { it.isVideo || it.isAudio || (it.samples.syncSamples == null && it.handler != "hint") }
+            first.tracks
+                .filterIndexed { i, track -> track.isVideo || i !in drop }
+                .filter { it.isVideo || it.isAudio || (it.samples.syncSamples == null && it.handler != "hint") }
         val video = layout.firstOrNull { it.isVideo } ?: throw Mp4FormatException("No video track")
         val timelines = TimelineCache(movies)
 
