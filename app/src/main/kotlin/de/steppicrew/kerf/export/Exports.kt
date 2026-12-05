@@ -53,7 +53,11 @@ class Exports(
     @Volatile
     var screenVisible = false
 
-    fun export(edit: Edit) {
+    /** Exports [edit] without the first video's tracks in [drop]. */
+    fun export(
+        edit: Edit,
+        drop: Set<Int> = emptySet(),
+    ) {
         if (job?.isActive == true) return
         _state.value = ExportState.Running(0f)
         ExportService.start(context)
@@ -61,7 +65,7 @@ class Exports(
             scope.launch {
                 _state.value =
                     try {
-                        val uri = exporter.export(edit) { _state.value = ExportState.Running(it) }
+                        val uri = exporter.export(edit, drop) { _state.value = ExportState.Running(it) }
                         ExportState.Done(uri, context.contentResolver.getType(uri) ?: "video/*")
                     } catch (e: CancellationException) {
                         _state.value = ExportState.Idle

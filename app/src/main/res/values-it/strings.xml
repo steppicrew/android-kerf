@@ -47,7 +47,7 @@
     <string name="restore_done">Kerf Pro è sbloccato.</string>
     <string name="restore_none">Nessun acquisto di Kerf Pro trovato per questo account Google.</string>
     <string name="restore_unavailable">Al momento Google Play non è raggiungibile. Riprova più tardi.</string>
-    <string name="pro_explain">Gratis: accorcia un video tagliandone l’inizio e la fine. Nessun limite di durata, e l’esportazione è senza perdita.\n\nKerf Pro: taglia anche parti nel mezzo, quante ne vuoi, e unisci più video uno dopo l’altro.\n\nKerf Pro è un acquisto unico di %1$s. Nessun abbonamento, nessuna pubblicità. Le funzioni Pro aggiunte in futuro sono incluse.</string>
+    <string name="pro_explain">Gratis: accorcia un video tagliandone l’inizio e la fine. Nessun limite di durata, e l’esportazione è senza perdita.\n\nKerf Pro: taglia anche parti nel mezzo, quante ne vuoi, unisci più video uno dopo l’altro e scegli quali tracce audio e sottotitoli tenere.\n\nKerf Pro è un acquisto unico di %1$s. Nessun abbonamento, nessuna pubblicità. Le funzioni Pro aggiunte in futuro sono incluse.</string>
     <string name="pro_price_unknown">pochi euro (al momento Google Play non è raggiungibile)</string>
     <string name="pro_unlocked">Kerf Pro è sbloccato. Grazie per il tuo sostegno a Kerf!</string>
     <string name="pro_pending">Il tuo acquisto è in attesa di pagamento. Kerf Pro si sblocca non appena viene pagato.</string>
@@ -65,4 +65,13 @@
     <string name="hint_no_cut_points">Ancora nessun punto di taglio. Imposta prima un inizio o una fine della selezione.</string>
     <string name="error_no_access">Kerf non può più leggere questo video: è stato condiviso o aperto da un’altra app, e quell’autorizzazione termina quando Kerf si chiude. Sceglilo invece con «Apri video» e i tuoi tagli torneranno.</string>
     <string name="recent_just_now">proprio ora</string>
+    <string name="tracks_title">Tracce da tenere</string>
+    <string name="tracks_audio">Audio</string>
+    <string name="tracks_subtitles">Sottotitoli</string>
+    <string name="tracks_pro_hint">Togliere tracce richiede Kerf Pro. Senza Pro, si tengono tutte.</string>
+    <string name="tracks_later_left_out">Le tracce presenti solo nei video accodati vengono omesse.</string>
+    <string name="track_language_unknown">Lingua sconosciuta</string>
+    <string name="track_mono">Mono</string>
+    <string name="track_stereo">Stereo</string>
+    <string name="track_channels">%1$d canali</string>
 </resources>

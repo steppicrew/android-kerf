@@ -47,7 +47,7 @@
     <string name="restore_done">Kerf Pro est débloqué.</string>
     <string name="restore_none">Aucun achat de Kerf Pro trouvé pour ce compte Google.</string>
     <string name="restore_unavailable">Google Play est injoignable pour le moment. Réessayez plus tard.</string>
-    <string name="pro_explain">Gratuit : raccourcir une vidéo en coupant son début et sa fin. Sans limite de durée, et l’exportation est sans perte.\n\nKerf Pro : couper aussi des passages au milieu, autant que vous voulez, et assembler des vidéos à la suite.\n\nKerf Pro est un achat unique de %1$s. Pas d’abonnement, pas de publicité. Les fonctions Pro ajoutées plus tard sont incluses.</string>
+    <string name="pro_explain">Gratuit : raccourcir une vidéo en coupant son début et sa fin. Sans limite de durée, et l’exportation est sans perte.\n\nKerf Pro : couper aussi des passages au milieu, autant que vous voulez, assembler des vidéos à la suite et choisir les pistes audio et sous-titres à conserver.\n\nKerf Pro est un achat unique de %1$s. Pas d’abonnement, pas de publicité. Les fonctions Pro ajoutées plus tard sont incluses.</string>
     <string name="pro_price_unknown">quelques euros (Google Play est injoignable pour le moment)</string>
     <string name="pro_unlocked">Kerf Pro est débloqué. Merci de soutenir Kerf !</string>
     <string name="pro_pending">Votre achat est en attente de paiement. Kerf Pro sera débloqué dès qu’il sera payé.</string>
@@ -65,4 +65,13 @@
     <string name="hint_no_cut_points">Aucun point de coupe pour l’instant. Définissez d’abord un début ou une fin de sélection.</string>
     <string name="error_no_access">Kerf ne peut plus lire cette vidéo : elle a été partagée ou ouverte depuis une autre appli, et cette autorisation prend fin à la fermeture de Kerf. Choisissez-la plutôt avec « Ouvrir une vidéo », et vos coupes seront de retour.</string>
     <string name="recent_just_now">à l’instant</string>
+    <string name="tracks_title">Pistes à conserver</string>
+    <string name="tracks_audio">Audio</string>
+    <string name="tracks_subtitles">Sous-titres</string>
+    <string name="tracks_pro_hint">Retirer des pistes nécessite Kerf Pro. Sans Pro, toutes les pistes sont conservées.</string>
+    <string name="tracks_later_left_out">Les pistes que seules les vidéos ajoutées possèdent sont omises.</string>
+    <string name="track_language_unknown">Langue inconnue</string>
+    <string name="track_mono">Mono</string>
+    <string name="track_stereo">Stéréo</string>
+    <string name="track_channels">%1$d canaux</string>
 </resources>

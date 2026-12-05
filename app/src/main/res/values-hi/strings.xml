@@ -47,7 +47,7 @@
     <string name="restore_done">Kerf Pro अनलॉक है।</string>
     <string name="restore_none">इस Google खाते के लिए Kerf Pro की कोई खरीदारी नहीं मिली।</string>
     <string name="restore_unavailable">अभी Google Play से कनेक्ट नहीं हो पा रहा है। बाद में फिर से कोशिश करें।</string>
-    <string name="pro_explain">मुफ़्त: वीडियो का शुरुआती और आख़िरी हिस्सा काटकर उसे छोटा करें। लंबाई की कोई सीमा नहीं, और एक्सपोर्ट में क्वालिटी नहीं घटती।\n\nKerf Pro: बीच के हिस्से भी काटें, जितने चाहें, और कई वीडियो एक के बाद एक जोड़ें।\n\nKerf Pro, %1$s की एक बार की खरीदारी है। कोई सदस्यता नहीं, कोई विज्ञापन नहीं। बाद में जोड़ी जाने वाली Pro सुविधाएं भी शामिल हैं।</string>
+    <string name="pro_explain">मुफ़्त: वीडियो का शुरुआती और आख़िरी हिस्सा काटकर उसे छोटा करें। लंबाई की कोई सीमा नहीं, और एक्सपोर्ट में क्वालिटी नहीं घटती।\n\nKerf Pro: बीच के हिस्से भी काटें, जितने चाहें, कई वीडियो एक के बाद एक जोड़ें, और चुनें कि कौन-से ऑडियो ट्रैक और सबटाइटल रखने हैं।\n\nKerf Pro, %1$s की एक बार की खरीदारी है। कोई सदस्यता नहीं, कोई विज्ञापन नहीं। बाद में जोड़ी जाने वाली Pro सुविधाएं भी शामिल हैं।</string>
     <string name="pro_price_unknown">कुछ यूरो (अभी Google Play से कनेक्ट नहीं हो पा रहा है)</string>
     <string name="pro_unlocked">Kerf Pro अनलॉक है। Kerf का साथ देने के लिए धन्यवाद!</string>
     <string name="pro_pending">आपकी खरीदारी पेमेंट का इंतज़ार कर रही है। पेमेंट होते ही Kerf Pro अनलॉक हो जाएगा।</string>
@@ -65,4 +65,13 @@
     <string name="hint_no_cut_points">अभी कोई कट पॉइंट नहीं है। पहले चुने गए हिस्से की शुरुआत या अंत सेट करें।</string>
     <string name="error_no_access">Kerf अब यह वीडियो नहीं पढ़ सकता: इसे किसी दूसरे ऐप से शेयर किया गया या खोला गया था, और Kerf बंद होते ही वह अनुमति ख़त्म हो जाती है। इसकी जगह इसे “वीडियो खोलें” से चुनें, आपके कट वापस आ जाएंगे।</string>
     <string name="recent_just_now">अभी-अभी</string>
+    <string name="tracks_title">रखने वाले ट्रैक</string>
+    <string name="tracks_audio">ऑडियो</string>
+    <string name="tracks_subtitles">सबटाइटल</string>
+    <string name="tracks_pro_hint">ट्रैक हटाने के लिए Kerf Pro चाहिए। Pro के बिना सभी ट्रैक रखे जाते हैं।</string>
+    <string name="tracks_later_left_out">जो ट्रैक सिर्फ़ जोड़े गए वीडियो में हैं, वे शामिल नहीं होते।</string>
+    <string name="track_language_unknown">अज्ञात भाषा</string>
+    <string name="track_mono">मोनो</string>
+    <string name="track_stereo">स्टीरियो</string>
+    <string name="track_channels">%1$d चैनल</string>
 </resources>

@@ -47,7 +47,7 @@
     <string name="restore_done">Kerf Pro is ontgrendeld.</string>
     <string name="restore_none">Geen aankoop van Kerf Pro gevonden voor dit Google-account.</string>
     <string name="restore_unavailable">Google Play is nu niet bereikbaar. Probeer het later opnieuw.</string>
-    <string name="pro_explain">Gratis: een video inkorten door het begin en einde weg te knippen. Geen lengtelimiet, en de export is verliesvrij.\n\nKerf Pro: knip ook delen uit het midden, zoveel als je wilt, en voeg video’s achter elkaar samen.\n\nKerf Pro is een eenmalige aankoop van %1$s. Geen abonnement, geen advertenties. Pro-functies die later worden toegevoegd, zijn inbegrepen.</string>
+    <string name="pro_explain">Gratis: een video inkorten door het begin en einde weg te knippen. Geen lengtelimiet, en de export is verliesvrij.\n\nKerf Pro: knip ook delen uit het midden, zoveel als je wilt, voeg video’s achter elkaar samen en kies welke audiosporen en ondertitels blijven.\n\nKerf Pro is een eenmalige aankoop van %1$s. Geen abonnement, geen advertenties. Pro-functies die later worden toegevoegd, zijn inbegrepen.</string>
     <string name="pro_price_unknown">een paar euro (Google Play is nu niet bereikbaar)</string>
     <string name="pro_unlocked">Kerf Pro is ontgrendeld. Bedankt dat je Kerf steunt!</string>
     <string name="pro_pending">Je aankoop wacht op betaling. Kerf Pro wordt ontgrendeld zodra er betaald is.</string>
@@ -65,4 +65,13 @@
     <string name="hint_no_cut_points">Nog geen knippunten. Stel eerst een begin of einde van de selectie in.</string>
     <string name="error_no_access">Kerf kan deze video niet meer lezen: hij is gedeeld of geopend vanuit een andere app, en die toestemming vervalt als Kerf sluit. Kies hem in plaats daarvan met ‘Video openen’, dan zijn je knippen terug.</string>
     <string name="recent_just_now">zojuist</string>
+    <string name="tracks_title">Sporen behouden</string>
+    <string name="tracks_audio">Audio</string>
+    <string name="tracks_subtitles">Ondertitels</string>
+    <string name="tracks_pro_hint">Sporen weglaten kan met Kerf Pro. Zonder Pro blijven alle sporen behouden.</string>
+    <string name="tracks_later_left_out">Sporen die alleen de toegevoegde video’s hebben, worden weggelaten.</string>
+    <string name="track_language_unknown">Onbekende taal</string>
+    <string name="track_mono">Mono</string>
+    <string name="track_stereo">Stereo</string>
+    <string name="track_channels">%1$d kanalen</string>
 </resources>

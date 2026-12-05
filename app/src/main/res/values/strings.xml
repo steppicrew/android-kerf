@@ -53,7 +53,7 @@
     <string name="restore_unavailable">Google Play can\'t be reached right now. Try again later.</string>
     <string name="pro_title" translatable="false">Kerf Pro</string>
     <string name="pro_badge" translatable="false">Pro</string>
-    <string name="pro_explain">Free: trim a video, cutting away its start and end. No length limit, and the export is lossless.\n\nKerf Pro: also cut out parts from the middle, as many as you like, and join videos one after another.\n\nKerf Pro is a one-time purchase of %1$s. No subscription, no ads. Pro features added later are included.</string>
+    <string name="pro_explain">Free: trim a video, cutting away its start and end. No length limit, and the export is lossless.\n\nKerf Pro: also cut out parts from the middle, as many as you like, join videos one after another, and choose which audio tracks and subtitles to keep.\n\nKerf Pro is a one-time purchase of %1$s. No subscription, no ads. Pro features added later are included.</string>
     <string name="pro_price_unknown">a few euros (Google Play can\'t be reached right now)</string>
     <string name="pro_unlocked">Kerf Pro is unlocked. Thank you for supporting Kerf!</string>
     <string name="pro_pending">Your purchase is waiting for payment. Kerf Pro unlocks as soon as it is paid.</string>
@@ -71,4 +71,13 @@
     <string name="hint_no_cut_points">No cut points yet. Set a selection start or end first.</string>
     <string name="error_no_access">Kerf can no longer read this video: it was shared or opened from another app, and that permission ends when Kerf closes. Pick it with “Open video” instead, and your cuts are back.</string>
     <string name="recent_just_now">just now</string>
+    <string name="tracks_title">Tracks to keep</string>
+    <string name="tracks_audio">Audio</string>
+    <string name="tracks_subtitles">Subtitles</string>
+    <string name="tracks_pro_hint">Leaving tracks out needs Kerf Pro. Without it, all tracks are kept.</string>
+    <string name="tracks_later_left_out">Tracks that only the appended videos have are left out.</string>
+    <string name="track_language_unknown">Unknown language</string>
+    <string name="track_mono">Mono</string>
+    <string name="track_stereo">Stereo</string>
+    <string name="track_channels">%1$d channels</string>
 </resources>

@@ -47,7 +47,7 @@
     <string name="restore_done">Kerf Pro jest odblokowany.</string>
     <string name="restore_none">Nie znaleziono zakupu Kerf Pro dla tego konta Google.</string>
     <string name="restore_unavailable">Google Play jest teraz niedostępny. Spróbuj ponownie później.</string>
-    <string name="pro_explain">Za darmo: przytnij film, odcinając jego początek i koniec. Bez limitu długości, a eksport jest bezstratny.\n\nKerf Pro: wycinaj też fragmenty ze środka, ile tylko chcesz, i łącz filmy jeden po drugim.\n\nKerf Pro to jednorazowy zakup za %1$s. Bez subskrypcji, bez reklam. Funkcje Pro dodane później są w cenie.</string>
+    <string name="pro_explain">Za darmo: przytnij film, odcinając jego początek i koniec. Bez limitu długości, a eksport jest bezstratny.\n\nKerf Pro: wycinaj też fragmenty ze środka, ile tylko chcesz, łącz filmy jeden po drugim i wybieraj, które ścieżki dźwiękowe i napisy zachować.\n\nKerf Pro to jednorazowy zakup za %1$s. Bez subskrypcji, bez reklam. Funkcje Pro dodane później są w cenie.</string>
     <string name="pro_price_unknown">kilka euro (Google Play jest teraz niedostępny)</string>
     <string name="pro_unlocked">Kerf Pro jest odblokowany. Dziękujemy za wsparcie Kerf!</string>
     <string name="pro_pending">Twój zakup czeka na płatność. Kerf Pro zostanie odblokowany, gdy tylko zostanie opłacony.</string>
@@ -65,4 +65,13 @@
     <string name="hint_no_cut_points">Brak punktów cięcia. Najpierw ustaw początek lub koniec zaznaczenia.</string>
     <string name="error_no_access">Kerf nie może już odczytać tego filmu: został udostępniony lub otwarty z innej aplikacji, a to uprawnienie wygasa po zamknięciu Kerf. Wybierz go za pomocą „Otwórz film”, a Twoje cięcia wrócą.</string>
     <string name="recent_just_now">przed chwilą</string>
+    <string name="tracks_title">Ścieżki do zachowania</string>
+    <string name="tracks_audio">Dźwięk</string>
+    <string name="tracks_subtitles">Napisy</string>
+    <string name="tracks_pro_hint">Usuwanie ścieżek wymaga Kerf Pro. Bez Pro wszystkie ścieżki zostają.</string>
+    <string name="tracks_later_left_out">Ścieżki, które mają tylko dołączone filmy, są pomijane.</string>
+    <string name="track_language_unknown">Nieznany język</string>
+    <string name="track_mono">Mono</string>
+    <string name="track_stereo">Stereo</string>
+    <string name="track_channels">Kanały: %1$d</string>
 </resources>

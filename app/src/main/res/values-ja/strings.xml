@@ -47,7 +47,7 @@
     <string name="restore_done">Kerf Pro のロックが解除されました。</string>
     <string name="restore_none">この Google アカウントでは Kerf Pro の購入が見つかりません。</string>
     <string name="restore_unavailable">現在 Google Play に接続できません。しばらくしてからもう一度お試しください。</string>
-    <string name="pro_explain">無料: 動画の最初と最後を切り取ってトリミングできます。長さの制限はなく、書き出しは無劣化です。\n\nKerf Pro: 途中の部分もいくつでもカットでき、複数の動画を順につなげることもできます。\n\nKerf Pro は %1$s の買い切りです。サブスクリプションも広告もありません。今後追加される Pro 機能も含まれます。</string>
+    <string name="pro_explain">無料: 動画の最初と最後を切り取ってトリミングできます。長さの制限はなく、書き出しは無劣化です。\n\nKerf Pro: 途中の部分もいくつでもカットでき、複数の動画を順につなげたり、残す音声トラックと字幕を選んだりすることもできます。\n\nKerf Pro は %1$s の買い切りです。サブスクリプションも広告もありません。今後追加される Pro 機能も含まれます。</string>
     <string name="pro_price_unknown">数ユーロ（現在 Google Play に接続できません）</string>
     <string name="pro_unlocked">Kerf Pro のロックが解除されています。Kerf を応援していただきありがとうございます！</string>
     <string name="pro_pending">ご購入はお支払い待ちです。お支払いが完了するとすぐに Kerf Pro のロックが解除されます。</string>
@@ -65,4 +65,13 @@
     <string name="hint_no_cut_points">カットポイントはまだありません。まず選択範囲の開始または終了を設定してください。</string>
     <string name="error_no_access">Kerf はこの動画を読み込めなくなりました。他のアプリから共有または開かれた動画で、その許可は Kerf を閉じると終了します。代わりに「動画を開く」から選ぶと、カットが元に戻ります。</string>
     <string name="recent_just_now">たった今</string>
+    <string name="tracks_title">残すトラック</string>
+    <string name="tracks_audio">音声</string>
+    <string name="tracks_subtitles">字幕</string>
+    <string name="tracks_pro_hint">トラックを除くには Kerf Pro が必要です。Pro がない場合はすべてのトラックが残ります。</string>
+    <string name="tracks_later_left_out">追加した動画にしかないトラックは含まれません。</string>
+    <string name="track_language_unknown">不明な言語</string>
+    <string name="track_mono">モノラル</string>
+    <string name="track_stereo">ステレオ</string>
+    <string name="track_channels">%1$d チャンネル</string>
 </resources>

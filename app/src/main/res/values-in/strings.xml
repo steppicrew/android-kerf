@@ -47,7 +47,7 @@
     <string name="restore_done">Kerf Pro sudah terbuka.</string>
     <string name="restore_none">Tidak ditemukan pembelian Kerf Pro untuk Akun Google ini.</string>
     <string name="restore_unavailable">Google Play tidak dapat dijangkau saat ini. Coba lagi nanti.</string>
-    <string name="pro_explain">Gratis: pangkas video dengan memotong bagian awal dan akhirnya. Tanpa batas durasi, dan ekspor tanpa kehilangan kualitas.\n\nKerf Pro: potong juga bagian di tengah, sebanyak yang Anda mau, dan gabungkan beberapa video berurutan.\n\nKerf Pro adalah pembelian satu kali seharga %1$s. Tanpa langganan, tanpa iklan. Fitur Pro yang ditambahkan nanti sudah termasuk.</string>
+    <string name="pro_explain">Gratis: pangkas video dengan memotong bagian awal dan akhirnya. Tanpa batas durasi, dan ekspor tanpa kehilangan kualitas.\n\nKerf Pro: potong juga bagian di tengah, sebanyak yang Anda mau, gabungkan beberapa video berurutan, dan pilih trek audio serta subtitel yang disimpan.\n\nKerf Pro adalah pembelian satu kali seharga %1$s. Tanpa langganan, tanpa iklan. Fitur Pro yang ditambahkan nanti sudah termasuk.</string>
     <string name="pro_price_unknown">beberapa euro (Google Play tidak dapat dijangkau saat ini)</string>
     <string name="pro_unlocked">Kerf Pro sudah terbuka. Terima kasih telah mendukung Kerf!</string>
     <string name="pro_pending">Pembelian Anda menunggu pembayaran. Kerf Pro terbuka segera setelah dibayar.</string>
@@ -65,4 +65,13 @@
     <string name="hint_no_cut_points">Belum ada titik potong. Tetapkan dulu awal atau akhir pilihan.</string>
     <string name="error_no_access">Kerf tidak dapat lagi membaca video ini: video dibagikan atau dibuka dari aplikasi lain, dan izin itu berakhir saat Kerf ditutup. Pilih video dengan “Buka video”, dan potongan Anda akan kembali.</string>
     <string name="recent_just_now">baru saja</string>
+    <string name="tracks_title">Trek yang disimpan</string>
+    <string name="tracks_audio">Audio</string>
+    <string name="tracks_subtitles">Subtitel</string>
+    <string name="tracks_pro_hint">Menghapus trek memerlukan Kerf Pro. Tanpa Pro, semua trek disimpan.</string>
+    <string name="tracks_later_left_out">Trek yang hanya ada di video tambahan tidak disertakan.</string>
+    <string name="track_language_unknown">Bahasa tidak dikenal</string>
+    <string name="track_mono">Mono</string>
+    <string name="track_stereo">Stereo</string>
+    <string name="track_channels">%1$d saluran</string>
 </resources>

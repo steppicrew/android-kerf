@@ -51,6 +51,7 @@ import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
 import de.steppicrew.kerf.R
 import de.steppicrew.kerf.billing.ProBadge
 import de.steppicrew.kerf.billing.ProDialog
+import de.steppicrew.kerf.billing.proLocked
 import de.steppicrew.kerf.edit.Segment
 import de.steppicrew.kerf.edit.cutEdges
 import de.steppicrew.kerf.edit.cutPointsUs
@@ -85,11 +86,21 @@ fun EditorScreen(
             is EditorState.Ready ->
                 Editor(viewModel, s, openVideo) {
                     askNotifications()
-                    exportViewModel.export(s.realEdit)
+                    exportViewModel.save(s.realEdit)
                 }
         }
     }
     ExportDialogs(exportViewModel)
+    val choosing by exportViewModel.choosing.collectAsStateWithLifecycle()
+    choosing?.let { pending ->
+        TrackSheet(
+            choice = pending.choice,
+            locked = proLocked(),
+            onShowPro = { viewModel.showPro(true) },
+            onSave = exportViewModel::choose,
+            onDismiss = exportViewModel::dismissChoice,
+        )
+    }
 }
 
 /**

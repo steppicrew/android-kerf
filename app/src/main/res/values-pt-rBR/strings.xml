@@ -47,7 +47,7 @@
     <string name="restore_done">O Kerf Pro está desbloqueado.</string>
     <string name="restore_none">Nenhuma compra do Kerf Pro encontrada para esta Conta do Google.</string>
     <string name="restore_unavailable">Não é possível acessar o Google Play agora. Tente de novo mais tarde.</string>
-    <string name="pro_explain">Grátis: apare um vídeo, cortando o início e o fim. Sem limite de duração, e a exportação é sem perdas.\n\nKerf Pro: corte também partes do meio, quantas quiser, e junte vídeos um após o outro.\n\nO Kerf Pro é uma compra única de %1$s. Sem assinatura, sem anúncios. Os recursos Pro adicionados depois estão incluídos.</string>
+    <string name="pro_explain">Grátis: apare um vídeo, cortando o início e o fim. Sem limite de duração, e a exportação é sem perdas.\n\nKerf Pro: corte também partes do meio, quantas quiser, junte vídeos um após o outro e escolha quais faixas de áudio e legendas manter.\n\nO Kerf Pro é uma compra única de %1$s. Sem assinatura, sem anúncios. Os recursos Pro adicionados depois estão incluídos.</string>
     <string name="pro_price_unknown">alguns euros (não é possível acessar o Google Play agora)</string>
     <string name="pro_unlocked">O Kerf Pro está desbloqueado. Obrigado por apoiar o Kerf!</string>
     <string name="pro_pending">Sua compra está aguardando pagamento. O Kerf Pro será desbloqueado assim que for pago.</string>
@@ -65,4 +65,13 @@
     <string name="hint_no_cut_points">Ainda não há pontos de corte. Primeiro defina um início ou fim de seleção.</string>
     <string name="error_no_access">O Kerf não pode mais ler este vídeo: ele foi compartilhado ou aberto por outro app, e essa permissão termina quando o Kerf fecha. Escolha o vídeo com “Abrir vídeo” e seus cortes voltam.</string>
     <string name="recent_just_now">agora mesmo</string>
+    <string name="tracks_title">Faixas a manter</string>
+    <string name="tracks_audio">Áudio</string>
+    <string name="tracks_subtitles">Legendas</string>
+    <string name="tracks_pro_hint">Remover faixas requer o Kerf Pro. Sem o Pro, todas as faixas são mantidas.</string>
+    <string name="tracks_later_left_out">As faixas que só os vídeos adicionados têm são deixadas de fora.</string>
+    <string name="track_language_unknown">Idioma desconhecido</string>
+    <string name="track_mono">Mono</string>
+    <string name="track_stereo">Estéreo</string>
+    <string name="track_channels">%1$d canais</string>
 </resources>

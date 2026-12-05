@@ -47,7 +47,7 @@
     <string name="restore_done">Kerf Pro\'nun kilidi açıldı.</string>
     <string name="restore_none">Bu Google Hesabı için Kerf Pro satın alımı bulunamadı.</string>
     <string name="restore_unavailable">Google Play\'e şu anda ulaşılamıyor. Daha sonra tekrar deneyin.</string>
-    <string name="pro_explain">Ücretsiz: Bir videonun başını ve sonunu keserek kırpın. Süre sınırı yok ve dışa aktarma kayıpsız.\n\nKerf Pro: Ayrıca ortadan istediğiniz kadar kısım kesin ve videoları art arda birleştirin.\n\nKerf Pro, %1$s tutarında tek seferlik bir satın alımdır. Abonelik yok, reklam yok. Daha sonra eklenen Pro özellikleri de dahildir.</string>
+    <string name="pro_explain">Ücretsiz: Bir videonun başını ve sonunu keserek kırpın. Süre sınırı yok ve dışa aktarma kayıpsız.\n\nKerf Pro: Ayrıca ortadan istediğiniz kadar kısım kesin videoları art arda birleştirin ve hangi ses parçalarının ve altyazıların kalacağını seçin.\n\nKerf Pro, %1$s tutarında tek seferlik bir satın alımdır. Abonelik yok, reklam yok. Daha sonra eklenen Pro özellikleri de dahildir.</string>
     <string name="pro_price_unknown">birkaç avro (Google Play\'e şu anda ulaşılamıyor)</string>
     <string name="pro_unlocked">Kerf Pro\'nun kilidi açık. Kerf\'i desteklediğiniz için teşekkürler!</string>
     <string name="pro_pending">Satın alımınız ödeme bekliyor. Ödeme yapılır yapılmaz Kerf Pro\'nun kilidi açılır.</string>
@@ -65,4 +65,13 @@
     <string name="hint_no_cut_points">Henüz kesim noktası yok. Önce bir seçim başlangıcı veya sonu ayarlayın.</string>
     <string name="error_no_access">Kerf bu videoyu artık okuyamıyor: Video başka bir uygulamadan paylaşıldı veya açıldı ve bu izin Kerf kapanınca sona erer. Videoyu bunun yerine “Video aç” ile seçin; kesimleriniz geri gelir.</string>
     <string name="recent_just_now">az önce</string>
+    <string name="tracks_title">Tutulacak parçalar</string>
+    <string name="tracks_audio">Ses</string>
+    <string name="tracks_subtitles">Altyazılar</string>
+    <string name="tracks_pro_hint">Parça çıkarmak için Kerf Pro gerekir. Pro olmadan tüm parçalar tutulur.</string>
+    <string name="tracks_later_left_out">Yalnızca eklenen videolarda olan parçalar dahil edilmez.</string>
+    <string name="track_language_unknown">Bilinmeyen dil</string>
+    <string name="track_mono">Mono</string>
+    <string name="track_stereo">Stereo</string>
+    <string name="track_channels">%1$d kanal</string>
 </resources>

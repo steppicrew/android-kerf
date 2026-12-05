@@ -47,7 +47,7 @@
     <string name="restore_done">Kerf Pro разблокирован.</string>
     <string name="restore_none">Для этого аккаунта Google покупка Kerf Pro не найдена.</string>
     <string name="restore_unavailable">Сейчас Google Play недоступен. Повторите попытку позже.</string>
-    <string name="pro_explain">Бесплатно: обрезка видео — удаление начала и конца. Без ограничения длительности, экспорт без потерь.\n\nKerf Pro: также вырезайте фрагменты из середины, сколько угодно, и склеивайте видео одно за другим.\n\nKerf Pro — разовая покупка за %1$s. Без подписки и без рекламы. Функции Pro, добавленные позже, включены.</string>
+    <string name="pro_explain">Бесплатно: обрезка видео — удаление начала и конца. Без ограничения длительности, экспорт без потерь.\n\nKerf Pro: также вырезайте фрагменты из середины, сколько угодно, склеивайте видео одно за другим и выбирайте, какие аудиодорожки и субтитры оставить.\n\nKerf Pro — разовая покупка за %1$s. Без подписки и без рекламы. Функции Pro, добавленные позже, включены.</string>
     <string name="pro_price_unknown">несколько евро (сейчас Google Play недоступен)</string>
     <string name="pro_unlocked">Kerf Pro разблокирован. Спасибо за поддержку Kerf!</string>
     <string name="pro_pending">Ваша покупка ожидает оплаты. Kerf Pro будет разблокирован сразу после оплаты.</string>
@@ -65,4 +65,13 @@
     <string name="hint_no_cut_points">Точек разреза пока нет. Сначала задайте начало или конец выделения.</string>
     <string name="error_no_access">Kerf больше не может прочитать это видео: им поделились или его открыли из другого приложения, а такое разрешение действует только до закрытия Kerf. Выберите его через «Открыть видео» — и ваши разрезы вернутся.</string>
     <string name="recent_just_now">только что</string>
+    <string name="tracks_title">Оставить дорожки</string>
+    <string name="tracks_audio">Аудио</string>
+    <string name="tracks_subtitles">Субтитры</string>
+    <string name="tracks_pro_hint">Удаление дорожек доступно в Kerf Pro. Без Pro сохраняются все дорожки.</string>
+    <string name="tracks_later_left_out">Дорожки, которые есть только в добавленных видео, не сохраняются.</string>
+    <string name="track_language_unknown">Неизвестный язык</string>
+    <string name="track_mono">Моно</string>
+    <string name="track_stereo">Стерео</string>
+    <string name="track_channels">Каналов: %1$d</string>
 </resources>

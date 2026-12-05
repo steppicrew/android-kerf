@@ -47,7 +47,7 @@
     <string name="restore_done">Kerf Pro 已解鎖。</string>
     <string name="restore_none">找不到這個 Google 帳戶的 Kerf Pro 購買記錄。</string>
     <string name="restore_unavailable">目前無法連線至 Google Play，請稍後再試。</string>
-    <string name="pro_explain">免費：剪掉影片的開頭和結尾。不限長度，無損匯出。\n\nKerf Pro：還能剪掉中間的片段，想剪幾段都可以，並把多部影片依序接在一起。\n\nKerf Pro 為一次性購買，價格 %1$s。沒有訂閱，沒有廣告。日後新增的 Pro 功能也包含在內。</string>
+    <string name="pro_explain">免費：剪掉影片的開頭和結尾。不限長度，無損匯出。\n\nKerf Pro：還能剪掉中間的片段，想剪幾段都可以，把多部影片依序接在一起，並選擇要保留的音軌和字幕。\n\nKerf Pro 為一次性購買，價格 %1$s。沒有訂閱，沒有廣告。日後新增的 Pro 功能也包含在內。</string>
     <string name="pro_price_unknown">幾歐元（目前無法連線至 Google Play）</string>
     <string name="pro_unlocked">Kerf Pro 已解鎖。感謝你支持 Kerf！</string>
     <string name="pro_pending">你的購買項目正在等待付款。付款完成後，Kerf Pro 會立即解鎖。</string>
@@ -65,4 +65,13 @@
     <string name="hint_no_cut_points">還沒有剪接點。請先設定選取範圍的起點或終點。</string>
     <string name="error_no_access">Kerf 已無法讀取這部影片：它是從其他應用程式分享或開啟的，而該權限會在 Kerf 關閉時失效。請改用「開啟影片」選取，你的剪接就會回來。</string>
     <string name="recent_just_now">剛剛</string>
+    <string name="tracks_title">要保留的音軌</string>
+    <string name="tracks_audio">音訊</string>
+    <string name="tracks_subtitles">字幕</string>
+    <string name="tracks_pro_hint">移除音軌需要 Kerf Pro。沒有 Pro 時會保留所有音軌。</string>
+    <string name="tracks_later_left_out">只有加入的影片才有的音軌不會保留。</string>
+    <string name="track_language_unknown">未知語言</string>
+    <string name="track_mono">單聲道</string>
+    <string name="track_stereo">立體聲</string>
+    <string name="track_channels">%1$d 聲道</string>
 </resources>

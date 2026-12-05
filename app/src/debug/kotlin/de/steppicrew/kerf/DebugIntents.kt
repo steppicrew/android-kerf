@@ -32,6 +32,8 @@ import kotlinx.coroutines.launch
  * - `kerf.debug.mode result`   switches to the result preview
  * - `kerf.debug.tool cut_points` moves cut points instead of the playhead (selects the nearest)
  * - `kerf.debug.keep a:b,…`    keeps those ranges (starts snapped back to keyframes) and exports
+ * - `kerf.debug.drop i,…`      with `keep`: leaves out those tracks of the first video (indices in its track list)
+ * - `--ez kerf.debug.save true` taps Save: opens the track sheet if the video has tracks to choose
  */
 object DebugIntents {
     fun handle(
@@ -51,7 +53,15 @@ object DebugIntents {
             }
             intent.getStringExtra("kerf.debug.append")?.split(',')?.forEach { editor.appendNow(Uri.parse(it.trim())) }
             stage(intent, editor)
-            intent.getStringExtra("kerf.debug.keep")?.let { keepAndExport(editor, export, it) }
+            val drop =
+                intent
+                    .getStringExtra("kerf.debug.drop")
+                    ?.split(',')
+                    ?.map { it.trim().toInt() }
+                    ?.toSet()
+                    .orEmpty()
+            intent.getStringExtra("kerf.debug.keep")?.let { keepAndExport(editor, export, it, drop) }
+            if (intent.getBooleanExtra("kerf.debug.save", false)) export.save((editor.state.value as EditorState.Ready).realEdit)
             Log.i("Kerf", "debug scene ready") // scripts/store-screenshots.sh waits for this line
         }
     }
@@ -97,6 +107,7 @@ object DebugIntents {
         editor: EditorViewModel,
         export: ExportViewModel,
         keep: String,
+        drop: Set<Int>,
     ) {
         val sequence = (editor.state.value as EditorState.Ready).sequence
         val source = sequence.source
@@ -107,7 +118,7 @@ object DebugIntents {
         var edit = Edit.of(source).keepRange(source.uri, ranges.first().first, ranges.last().second)
         ranges.zipWithNext().forEach { (a, b) -> edit = edit.removeRange(source.uri, a.second, b.first) }
         val real = sequence.real(edit)
-        Log.i("Kerf", "debug export of ${real.segments}")
-        export.export(real)
+        Log.i("Kerf", "debug export of ${real.segments} without tracks $drop")
+        export.export(real, drop)
     }
 }

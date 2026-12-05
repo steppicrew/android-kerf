@@ -47,7 +47,7 @@
     <string name="restore_done">Kerf Pro está desbloqueado.</string>
     <string name="restore_none">No se ha encontrado ninguna compra de Kerf Pro para esta cuenta de Google.</string>
     <string name="restore_unavailable">Ahora mismo no se puede acceder a Google Play. Inténtalo más tarde.</string>
-    <string name="pro_explain">Gratis: recorta un vídeo quitando su principio y su final. Sin límite de duración, y la exportación es sin pérdidas.\n\nKerf Pro: además, quita partes del medio, tantas como quieras, y une vídeos uno tras otro.\n\nKerf Pro es una compra única de %1$s. Sin suscripción, sin anuncios. Las funciones Pro que se añadan más adelante están incluidas.</string>
+    <string name="pro_explain">Gratis: recorta un vídeo quitando su principio y su final. Sin límite de duración, y la exportación es sin pérdidas.\n\nKerf Pro: además, quita partes del medio, tantas como quieras, une vídeos uno tras otro y elige qué pistas de audio y subtítulos conservar.\n\nKerf Pro es una compra única de %1$s. Sin suscripción, sin anuncios. Las funciones Pro que se añadan más adelante están incluidas.</string>
     <string name="pro_price_unknown">unos pocos euros (ahora mismo no se puede acceder a Google Play)</string>
     <string name="pro_unlocked">Kerf Pro está desbloqueado. ¡Gracias por apoyar Kerf!</string>
     <string name="pro_pending">Tu compra está pendiente de pago. Kerf Pro se desbloquea en cuanto se pague.</string>
@@ -65,4 +65,13 @@
     <string name="hint_no_cut_points">Aún no hay puntos de corte. Primero fija un inicio o un final de selección.</string>
     <string name="error_no_access">Kerf ya no puede leer este vídeo: se compartió o abrió desde otra app, y ese permiso termina al cerrar Kerf. Elígelo con «Abrir vídeo» y tus cortes volverán.</string>
     <string name="recent_just_now">ahora mismo</string>
+    <string name="tracks_title">Pistas que conservar</string>
+    <string name="tracks_audio">Audio</string>
+    <string name="tracks_subtitles">Subtítulos</string>
+    <string name="tracks_pro_hint">Quitar pistas requiere Kerf Pro. Sin Pro, se conservan todas.</string>
+    <string name="tracks_later_left_out">Las pistas que solo tienen los vídeos añadidos se omiten.</string>
+    <string name="track_language_unknown">Idioma desconocido</string>
+    <string name="track_mono">Mono</string>
+    <string name="track_stereo">Estéreo</string>
+    <string name="track_channels">%1$d canales</string>
 </resources>
