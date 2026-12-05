@@ -200,6 +200,12 @@ app/           Android app, package de.steppicrew.kerf (debug: de.steppicrew.ker
   ReferenceBlock); laced blocks are split into frames. Cues are not read. Small reads go through a
   64 KB read-ahead window in `EbmlReader` (one reused buffer; the source size is asked once,
   since `fstat` on shared storage is slow). Opening 10 min 1080p: ~0.7 s warm, release build.
+- Memory: the app has a 256 MB heap and TrueHD has 1200 frames/s (4 million in an episode). Opening
+  parses only the video's frames (`parse(videoOnly = true)`); export parses all, stores 20 bytes per
+  frame in chunks, plans audio as runs of source frames (`RunFrames`) and the writer merges tracks
+  in order, never one object per audio frame. A 55-min episode with TrueHD: 8 MB to open, 95 MB to save.
+- A Matroska video's length is where its picture ends (`videoEndUs`), as the export's; the segment
+  Duration may count audio running on after it. A later part with extra tracks joins; they are dropped.
 - Output keeps all audio, subtitle and metadata tracks (further video tracks are dropped), copies
   Tracks, Attachments and Info verbatim (new Duration; SegmentUID and links dropped), moves
   chapters with the content and drops statistics tags (DURATION, BPS, NUMBER_OF_*, `_STATISTICS_*`).
