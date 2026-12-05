@@ -6,6 +6,7 @@ O QUE VOCÊ PODE FAZER
 • Ver cada quadro-chave na linha do tempo, com miniaturas: os pontos onde um corte sem perdas pode começar
 • Marcar uma parte e manter só ela, ou removê-la; remova quantas partes quiser
 • Junte vídeos um após o outro e corte-os como um só (Kerf Pro)
+• Escolha quais faixas de áudio e legendas manter ao salvar (Kerf Pro)
 • Desfazer e refazer cada etapa
 • Visualizar o resultado exatamente como será salvo
 • Salvar o corte como um novo vídeo em Movies/Kerf: o original fica intacto
@@ -22,6 +23,6 @@ O Kerf não tem nenhuma permissão de acesso à internet. Seus vídeos nunca sae
 
 O Kerf funciona com vídeos MP4 e MOV, incluindo gravações H.264 e HEVC de celulares, e com arquivos MKV e WebM, mantendo todas as faixas de áudio, legendas e capítulos. Um vídeo cortado continua no formato original.
 
-Encurtar um vídeo – cortar o início e o fim – é grátis e sem limite de duração. O Kerf Pro, uma compra única sem assinatura, também remove partes do meio e junta vídeos.
+Encurtar um vídeo – cortar o início e o fim – é grátis e sem limite de duração. O Kerf Pro, uma compra única sem assinatura, também remove partes do meio, junta vídeos e permite escolher faixas de áudio e legendas.
 
 As capturas de tela mostram “Big Buck Bunny” © 2008 Blender Foundation | www.bigbuckbunny.org, licenciado sob CC BY 3.0.

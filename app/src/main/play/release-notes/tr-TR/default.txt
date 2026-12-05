@@ -1,4 +1,4 @@
-Yeni: videoları birleştirin (Kerf Pro). Menüden sona bir video ekleyin ve ikisinde tek video gibi kesin; kayıpsız birleştirilemeyen videolar hemen reddedilir.
-Kaydetme artık arka planda sürer; ilerleme ve İptal bir bildirimde görünür.
-Pro özelliklerinde küçük bir "Pro" rozeti var.
-Düzeltildi: bazı videoların en başından kaydetme başarısız oluyordu.
+Yeni: Kaydederken hangi ses parçalarının ve altyazıların kalacağını seçin (Kerf Pro). Kerf yalnızca videoda birden fazla ses parçası veya altyazı varsa sorar.
+Düzeltildi: TrueHD sesli uzun MKV videolar açılırken veya kaydedilirken çöküyordu.
+Düzeltildi: Bir MKV videonun süresi artık kaydedilen video gibi görüntüyle bitiyor.
+Düzeltildi: Sondayken Oynat'a bir dokunuş videoyu en baştan oynatır.

@@ -1,4 +1,4 @@
-Nouveau : assemblez des vidéos (Kerf Pro). Ajoutez une vidéo à la suite depuis le menu et coupez dans les deux comme dans une seule ; les vidéos impossibles à assembler sans perte sont refusées tout de suite.
-L’enregistrement continue désormais en arrière-plan, avec la progression et Annuler dans une notification.
-Les fonctions Pro portent un petit badge « Pro ».
-Corrigé : l’enregistrement depuis le tout début de certaines vidéos échouait.
+Nouveau : choisissez les pistes audio et les sous-titres à conserver à l’enregistrement (Kerf Pro). Kerf ne demande que si une vidéo a plusieurs pistes audio ou des sous-titres.
+Corrigé : les longues vidéos MKV avec audio TrueHD plantaient à l’ouverture ou à l’enregistrement.
+Corrigé : la durée d’une vidéo MKV s’arrête désormais avec l’image, comme la vidéo enregistrée.
+Corrigé : un appui sur Lecture à la fin relit depuis le tout début.

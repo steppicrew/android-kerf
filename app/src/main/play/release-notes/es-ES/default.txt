@@ -1,4 +1,4 @@
-Novedad: une vídeos (Kerf Pro). Añade un vídeo al final desde el menú y corta en ambos como si fueran uno; los vídeos que no se pueden unir sin pérdidas se rechazan al momento.
-El guardado ahora sigue en segundo plano, con el progreso y Cancelar en una notificación.
-Las funciones Pro llevan una pequeña insignia «Pro».
-Corregido: fallaba guardar desde el principio de algunos vídeos.
+Novedad: elige qué pistas de audio y subtítulos conservar al guardar (Kerf Pro). Kerf solo pregunta si un vídeo tiene más de una pista de audio o subtítulos.
+Corregido: los vídeos MKV largos con audio TrueHD fallaban al abrirlos o guardarlos.
+Corregido: la duración de un vídeo MKV ahora termina con la imagen, como el vídeo guardado.
+Corregido: un toque en Reproducir al final vuelve a empezar desde el principio.

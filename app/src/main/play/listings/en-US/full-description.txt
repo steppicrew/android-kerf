@@ -6,6 +6,7 @@ WHAT YOU CAN DO
 • See every keyframe on the timeline, with thumbnails – the points where a lossless cut can start
 • Mark a part and keep only it, or remove it; remove as many parts as you like
 • Join videos one after another and cut them as one (Kerf Pro)
+• Choose which audio tracks and subtitles to keep when saving (Kerf Pro)
 • Undo and redo every step
 • Preview the result exactly as it will be saved
 • Save the cut as a new video in Movies/Kerf – the original stays untouched
@@ -22,6 +23,6 @@ Kerf has no internet permission at all. Your videos never leave your device, and
 
 Kerf works with MP4 and MOV videos, including H.264 and HEVC recordings from phones, and with MKV and WebM files, keeping all their audio tracks, subtitles and chapters. A cut video stays in its original format.
 
-Trimming a video – cutting away its start and end – is free, with no length limit. Kerf Pro, a one-time purchase with no subscription, also removes parts from the middle and joins videos.
+Trimming a video – cutting away its start and end – is free, with no length limit. Kerf Pro, a one-time purchase with no subscription, also removes parts from the middle, joins videos and lets you choose audio tracks and subtitles.
 
 Screenshots show "Big Buck Bunny" © 2008 Blender Foundation | www.bigbuckbunny.org, licensed under CC BY 3.0.

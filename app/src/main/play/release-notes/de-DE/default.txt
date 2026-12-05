@@ -1,4 +1,4 @@
-Neu: Videos verbinden (Kerf Pro). Im Menü ein Video anhängen und über beide hinweg schneiden; Videos, die sich nicht verlustfrei verbinden lassen, werden gleich abgelehnt.
-Das Speichern läuft jetzt im Hintergrund weiter, mit Fortschritt und Abbrechen in einer Benachrichtigung.
-Pro-Funktionen tragen ein kleines „Pro“-Abzeichen.
-Behoben: Speichern ab dem Anfang mancher Videos schlug fehl.
+Neu: Beim Speichern auswählen, welche Tonspuren und Untertitel bleiben (Kerf Pro). Kerf fragt nur, wenn ein Video mehr als eine Tonspur oder Untertitel hat.
+Behoben: Lange MKV-Videos mit TrueHD-Ton stürzten beim Öffnen oder Speichern ab.
+Behoben: Die Länge eines MKV-Videos endet jetzt mit dem Bild, wie beim gespeicherten Video.
+Behoben: Ein Tipp auf Abspielen am Ende spielt wieder von ganz vorn.

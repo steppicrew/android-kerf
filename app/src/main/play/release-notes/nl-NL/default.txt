@@ -1,4 +1,4 @@
-Nieuw: video’s samenvoegen (Kerf Pro). Voeg via het menu een video achteraan toe en knip in beide als in één; video’s die niet verliesvrij samen kunnen, worden meteen geweigerd.
-Opslaan gaat nu op de achtergrond door, met voortgang en Annuleren in een melding.
-Pro-functies hebben een klein ‘Pro’-label.
-Opgelost: opslaan vanaf het begin van sommige video’s mislukte.
+Nieuw: kies bij het opslaan welke audiosporen en ondertitels blijven (Kerf Pro). Kerf vraagt het alleen als een video meer dan één audiospoor of ondertitels heeft.
+Opgelost: lange MKV-video’s met TrueHD-audio crashten bij openen of opslaan.
+Opgelost: de lengte van een MKV-video eindigt nu bij het beeld, net als de opgeslagen video.
+Opgelost: één tik op Afspelen aan het eind speelt weer vanaf het begin.

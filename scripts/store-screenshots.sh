@@ -31,6 +31,27 @@ id=$(adb shell "content query --uri content://media/external/video/media --proje
 [ -n "$id" ] || { echo "demo video not in MediaStore" >&2; exit 1; }
 uri=content://media/external/video/media/$id
 
+# The same film as Matroska with language-tagged audio and subtitles, for the track sheet (scene 5).
+tracks=build/demo/kerf-demo-tracks.mkv
+if [ ! -f "$tracks" ]; then
+    for lang in eng:"Big Buck Bunny" deu:"Big Buck Bunny – ein Film der Blender Foundation" fra:"Big Buck Bunny – un film de la Blender Foundation"; do
+        printf '1\n00:00:01,000 --> 00:00:05,000\n%s\n' "${lang#*:}" > "build/demo/${lang%%:*}.srt"
+    done
+    ffmpeg -v error -y -i "$video" -i build/demo/eng.srt -i build/demo/deu.srt -i build/demo/fra.srt \
+        -map 0:v -map 0:a:0 -map 0:a:1 -map 1 -map 2 -map 3 -c copy -c:s srt \
+        -metadata:s:a:0 language=eng -metadata:s:a:1 language=eng \
+        -metadata:s:s:0 language=eng -metadata:s:s:1 language=deu -metadata:s:s:2 language=fra "$tracks"
+fi
+tracks_remote=/sdcard/Movies/kerf-demo-tracks.mkv
+if ! adb shell ls "$tracks_remote" >/dev/null 2>&1; then
+    adb push "$tracks" "$tracks_remote" >/dev/null
+    adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$tracks_remote" >/dev/null
+    sleep 3
+fi
+tracks_id=$(adb shell "content query --uri content://media/external/video/media --projection _id --where \"_display_name='kerf-demo-tracks.mkv'\"" |
+    sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
+[ -n "$tracks_id" ] || { echo "track demo video not in MediaStore" >&2; exit 1; }
+
 # A busy emulator's own apps hit "isn't responding"; such a dialog must not land in a screenshot.
 adb shell settings put global hide_error_dialogs 1
 
@@ -45,14 +66,15 @@ demo notifications -e visible false
 
 # scene <file> <seconds to settle> [debug extras...]: open the demo video, wait until the extras
 # are applied (a slow emulator needs a while to index a long video), let the frame render, capture.
+# VIDEO_URI and VIDEO_TYPE open another video.
 scene() {
-    local file=$1 settle=${SETTLE:-$2}
+    local file=$1 settle=${SETTLE:-$2} target=${VIDEO_URI:-$uri} type=${VIDEO_TYPE:-video/mp4}
     shift 2
     adb shell am force-stop "$PKG"
     # Each scene starts from the bare video: a saved project (e.g. a join) would carry over.
     adb shell run-as "$PKG" rm -rf files/projects
     adb logcat -c
-    adb shell am start -a android.intent.action.VIEW -t video/mp4 -d "$uri" --grant-read-uri-permission \
+    adb shell am start -a android.intent.action.VIEW -t "$type" -d "$target" --grant-read-uri-permission \
         -n "$ACTIVITY" "$@" >/dev/null
     timeout 120 sh -c 'until adb logcat -d -s Kerf:I | grep -q "debug scene ready"; do sleep 1; done'
     sleep "$settle"
@@ -78,6 +100,9 @@ for locale in "${LOCALES[@]}"; do
     # Two videos joined on one timeline (the demo twice), a part removed across the join.
     scene "$out/4.png" 10 --ez kerf.debug.pro true --es kerf.debug.append "$uri" \
         --es kerf.debug.remove "560000000:700000000" --es kerf.debug.position 520000000
+    # Saving a video with several audio tracks and subtitles: choose which to keep.
+    VIDEO_URI=content://media/external/video/media/$tracks_id VIDEO_TYPE=video/x-matroska \
+        scene "$out/5.png" 10 --ez kerf.debug.pro true --es kerf.debug.position 201000000 --ez kerf.debug.save true
 done
 
 # Leave the emulator as found: no exported test videos, normal status bar, app language default.

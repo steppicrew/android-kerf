@@ -6,6 +6,7 @@ CO MOŻESZ ZROBIĆ
 • Zobaczyć każdą klatkę kluczową na osi czasu, z miniaturami: miejsca, w których może zacząć się bezstratne cięcie
 • Zaznaczyć fragment i zachować tylko jego albo go usunąć; usuń tyle fragmentów, ile chcesz
 • Łącz filmy jeden po drugim i tnij je jak jeden (Kerf Pro)
+• Wybieraj przy zapisie, które ścieżki dźwiękowe i napisy zachować (Kerf Pro)
 • Cofać i ponawiać każdy krok
 • Obejrzeć wynik dokładnie tak, jak zostanie zapisany
 • Zapisać przycięty film jako nowy plik w Movies/Kerf – oryginał pozostaje nietknięty
@@ -22,6 +23,6 @@ Kerf nie ma żadnego uprawnienia dostępu do internetu. Twoje filmy nigdy nie op
 
 Kerf obsługuje filmy MP4 i MOV, w tym nagrania H.264 i HEVC z telefonów, a także pliki MKV i WebM, zachowując wszystkie ścieżki dźwiękowe, napisy i rozdziały. Przycięty film zachowuje swój pierwotny format.
 
-Skracanie filmu – obcinanie początku i końca – jest bezpłatne i bez limitu długości. Kerf Pro, jednorazowy zakup bez subskrypcji, pozwala też wycinać fragmenty ze środka i łączyć filmy.
+Skracanie filmu – obcinanie początku i końca – jest bezpłatne i bez limitu długości. Kerf Pro, jednorazowy zakup bez subskrypcji, pozwala też wycinać fragmenty ze środka, łączyć filmy i wybierać ścieżki dźwiękowe oraz napisy.
 
 Zrzuty ekranu przedstawiają „Big Buck Bunny” © 2008 Blender Foundation | www.bigbuckbunny.org, na licencji CC BY 3.0.

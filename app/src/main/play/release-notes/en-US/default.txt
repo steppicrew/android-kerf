@@ -1,4 +1,4 @@
-New: join videos (Kerf Pro). Append a video in the menu and cut across both as one; videos that can't be joined losslessly are refused right away.
-Saving now keeps running in the background, with progress and Cancel in a notification.
-Pro features show a small "Pro" badge.
-Fixed: saving from the very start of some videos failed.
+New: choose which audio tracks and subtitles to keep when saving (Kerf Pro). Kerf only asks when a video has more than one audio track or subtitles.
+Fixed: long MKV videos with TrueHD audio crashed when opened or saved.
+Fixed: an MKV video's length now ends with its picture, like the saved video.
+Fixed: one tap on Play at the end plays again from the very start.

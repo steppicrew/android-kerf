@@ -1,4 +1,4 @@
-Baru: gabungkan video (Kerf Pro). Tambahkan video di akhir lewat menu dan potong keduanya seperti satu video; video yang tidak bisa digabung tanpa kehilangan kualitas langsung ditolak.
-Penyimpanan kini tetap berjalan di latar belakang, dengan progres dan Batal di notifikasi.
-Fitur Pro diberi lencana kecil "Pro".
-Diperbaiki: menyimpan dari paling awal pada beberapa video gagal.
+Baru: pilih trek audio dan subtitel yang disimpan saat menyimpan (Kerf Pro). Kerf hanya bertanya jika video punya lebih dari satu trek audio atau subtitel.
+Diperbaiki: video MKV panjang dengan audio TrueHD mogok saat dibuka atau disimpan.
+Diperbaiki: durasi video MKV kini berakhir bersama gambarnya, seperti video yang disimpan.
+Diperbaiki: satu ketukan Putar di akhir memutar lagi dari paling awal.
