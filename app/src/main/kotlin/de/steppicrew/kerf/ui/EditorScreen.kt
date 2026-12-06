@@ -389,10 +389,12 @@ private fun Transport(
         IconButton(onClick = viewModel::undo, enabled = editing && state.history.canUndo) {
             Icon(painterResource(R.drawable.ic_undo), stringResource(R.string.undo))
         }
-        FilledTonalIconButton(onClick = { viewModel.step(-1) }) {
+        val previousKeyframe = rememberRepeatingClick { viewModel.step(-1) }
+        FilledTonalIconButton(onClick = previousKeyframe.onClick, interactionSource = previousKeyframe.interactionSource) {
             Icon(painterResource(R.drawable.ic_previous_keyframe), stringResource(previous))
         }
-        IconButton(onClick = { viewModel.stepFrame(-1) }, enabled = editing) {
+        val previousFrame = rememberRepeatingClick { viewModel.stepFrame(-1) }
+        IconButton(onClick = previousFrame.onClick, enabled = editing, interactionSource = previousFrame.interactionSource) {
             Icon(painterResource(R.drawable.ic_previous_frame), stringResource(R.string.previous_frame))
         }
         FilledIconButton(onClick = {
@@ -404,10 +406,12 @@ private fun Transport(
                 Icon(painterResource(R.drawable.ic_pause), stringResource(R.string.pause))
             }
         }
-        IconButton(onClick = { viewModel.stepFrame(1) }, enabled = editing) {
+        val nextFrame = rememberRepeatingClick { viewModel.stepFrame(1) }
+        IconButton(onClick = nextFrame.onClick, enabled = editing, interactionSource = nextFrame.interactionSource) {
             Icon(painterResource(R.drawable.ic_next_frame), stringResource(R.string.next_frame))
         }
-        FilledTonalIconButton(onClick = { viewModel.step(1) }) {
+        val nextKeyframe = rememberRepeatingClick { viewModel.step(1) }
+        FilledTonalIconButton(onClick = nextKeyframe.onClick, interactionSource = nextKeyframe.interactionSource) {
             Icon(painterResource(R.drawable.ic_next_keyframe), stringResource(next))
         }
         IconButton(onClick = viewModel::redo, enabled = editing && state.history.canRedo) {
