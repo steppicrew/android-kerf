@@ -155,6 +155,16 @@ private fun Snapshot.withMark(
         Mark.OUT -> copy(markOutUs = us)
     }
 
+/** [us] for [mark], stopped at the other mark: dragged or stepped, the start never passes the end. */
+private fun Snapshot.clamped(
+    mark: Mark,
+    us: Long,
+): Long =
+    when (mark) {
+        Mark.IN -> markOutUs?.let { minOf(us, it) } ?: us
+        Mark.OUT -> markInUs?.let { maxOf(us, it) } ?: us
+    }
+
 /** With other marks, as an undo step of its own: setting, moving or deleting a mark can be undone. */
 private fun EditorState.Ready.withMarks(
     inUs: Long?,
@@ -498,17 +508,29 @@ class EditorViewModel(
 
     /**
      * Sets a mark on the frame shown; while moving cut points, it becomes the selected one. Already
-     * on that frame, the mark goes again: a misplaced one is taken back with the same button.
+     * on that frame, the mark goes again: a misplaced one is taken back with the same button. The
+     * start never lies after the end: set on the wrong side of the other mark, it replaces it.
      */
     fun mark(mark: Mark) =
         updateEditing {
             val frame = it.source.frameAt(_positionUs.value)
-            if (it.markUs(mark) == frame) {
-                val selected = it.selected.takeUnless { s -> s == Border.OfMark(mark) }
-                it.withMark(mark, null).copy(selected = selected, message = null)
-            } else {
-                val selected = if (it.tool == Tool.CUT_POINTS) Border.OfMark(mark) else it.selected
-                it.withMark(mark, frame).copy(selected = selected, message = null)
+            val other = if (mark == Mark.IN) Mark.OUT else Mark.IN
+            val otherUs = it.markUs(other)
+            val wrongSide = otherUs != null && if (mark == Mark.IN) frame > otherUs else frame < otherUs
+            when {
+                it.markUs(mark) == frame -> {
+                    val selected = it.selected.takeUnless { s -> s == Border.OfMark(mark) }
+                    it.withMark(mark, null).copy(selected = selected, message = null)
+                }
+                wrongSide -> {
+                    val marks = if (mark == Mark.IN) frame to null else null to frame
+                    val selected = if (it.tool == Tool.CUT_POINTS) Border.OfMark(mark) else null
+                    it.withMarks(marks.first, marks.second).copy(selected = selected, message = null)
+                }
+                else -> {
+                    val selected = if (it.tool == Tool.CUT_POINTS) Border.OfMark(mark) else it.selected
+                    it.withMark(mark, frame).copy(selected = selected, message = null)
+                }
             }
         }
 
@@ -532,8 +554,8 @@ class EditorViewModel(
         val ready = editing() ?: return
         when (border) {
             is Border.OfMark -> {
-                val frame = ready.source.frameAt(us)
                 val base = dragBase ?: ready.history.also { dragBase = it }
+                val frame = base.present.clamped(border.mark, ready.source.frameAt(us))
                 _state.value = ready.copy(history = base.push(base.present.withMark(border.mark, frame)), selected = border, message = null)
                 if (done) dragBase = null
                 seek(frame, exact = done)
