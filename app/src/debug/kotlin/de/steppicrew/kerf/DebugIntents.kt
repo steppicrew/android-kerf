@@ -7,7 +7,10 @@ import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import de.steppicrew.kerf.edit.Edit
 import de.steppicrew.kerf.export.ExportViewModel
+import de.steppicrew.kerf.export.Exporter
 import de.steppicrew.kerf.export.HeadEncoder
+import de.steppicrew.kerf.mp4.ReencodedHead
+import de.steppicrew.kerf.mp4.RemuxSegment
 import de.steppicrew.kerf.ui.EditorState
 import de.steppicrew.kerf.ui.EditorViewModel
 import de.steppicrew.kerf.ui.Mark
@@ -38,6 +41,8 @@ import java.io.File
  * - `kerf.debug.keep a:b,…`    keeps those ranges (starts snapped back to keyframes) and exports
  * - `kerf.debug.drop i,…`      with `keep`: leaves out those tracks of the first video (indices in its track list)
  * - `--ez kerf.debug.save true` taps Save: opens the track sheet if the video has tracks to choose
+ * - `kerf.debug.smartexport a:b` smart cut spike: exports `[a, b)` of the opened video, re-encoding from
+ *   `a` to the next keyframe, into Movies/Kerf
  * - `kerf.debug.smarthead us`  smart cut spike: re-encodes from that frame to the next keyframe into
  *   `cache/smarthead.h264` (Annex B, parameter sets first) and logs what the encoder did
  */
@@ -67,6 +72,7 @@ object DebugIntents {
                     ?.toSet()
                     .orEmpty()
             intent.getStringExtra("kerf.debug.keep")?.let { keepAndExport(editor, export, it, drop) }
+            intent.getStringExtra("kerf.debug.smartexport")?.let { smartExport(activity, editor, it) }
             intent.getStringExtra("kerf.debug.smarthead")?.let { smartHead(activity, editor, it.toLong()) }
             if (intent.getBooleanExtra("kerf.debug.save", false)) export.save((editor.state.value as EditorState.Ready).realEdit)
             Log.i("Kerf", "debug scene ready") // scripts/store-screenshots.sh waits for this line
@@ -93,6 +99,33 @@ object DebugIntents {
         intent.getStringExtra("kerf.debug.position")?.let { editor.seekTo(it.toLong()) }
         if (intent.getStringExtra("kerf.debug.tool") == "cut_points") editor.setTool(Tool.CUT_POINTS)
         if (intent.getStringExtra("kerf.debug.mode") == "result") editor.setMode(ViewMode.RESULT)
+    }
+
+    private suspend fun smartExport(
+        activity: ComponentActivity,
+        editor: EditorViewModel,
+        range: String,
+    ) {
+        val (fromUs, toUs) = ranges(range).single()
+        val source = (editor.state.value as EditorState.Ready).source
+        val from = fromUs ?: 0
+        val keyframe = source.keyframes.ceil(from + 1)
+        val result =
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    val head =
+                        if (source.keyframes.isKeyframe(from) || keyframe == null) {
+                            null
+                        } else {
+                            HeadEncoder.encode(activity, Uri.parse(source.uri), from, keyframe)
+                        }
+                    val reencoded = head?.let { h -> ReencodedHead(h.frames.map { it.data }, h.parameterSets) }
+                    val segment = RemuxSegment(0, from, toUs ?: source.durationUs, reencoded)
+                    val uri = Exporter(activity).export(listOf(source.uri), listOf(segment), emptySet()) {}
+                    "${head?.frames?.size ?: 0} frames re-encoded by ${head?.encoder} in ${head?.tookMs} ms -> $uri"
+                }
+            }
+        result.onSuccess { Log.i("Kerf", "smart export $it") }.onFailure { Log.w("Kerf", "smart export failed", it) }
     }
 
     private suspend fun smartHead(

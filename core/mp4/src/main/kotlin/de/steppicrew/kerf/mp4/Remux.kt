@@ -2,11 +2,15 @@ package de.steppicrew.kerf.mp4
 
 import java.util.BitSet
 
-/** A part of the output: source [sourceIndex]'s presentation range `[startUs, endUs)`; [startUs] is a keyframe. */
+/**
+ * A part of the output: source [sourceIndex]'s presentation range `[startUs, endUs)`. [startUs] is a
+ * keyframe, or with [head] (smart cut) any frame: [head] holds the frames from it to the next keyframe.
+ */
 class RemuxSegment(
     val sourceIndex: Int,
     val startUs: Long,
     val endUs: Long,
+    val head: ReencodedHead? = null,
 )
 
 /** The sources' streams differ (codec configuration, timescale, track layout), so they cannot be joined. */
@@ -53,7 +57,9 @@ object Remuxer {
         val video = layout.firstOrNull { it.isVideo } ?: throw Mp4FormatException("No video track")
         val timelines = TimelineCache(movies)
 
-        val pieces = planVideo(segments, layout.indexOf(video), layout, timelines)
+        val extras = mutableListOf<SeekableSource>()
+        val heads = HeadSources(sources, extras)
+        val pieces = planVideo(segments, layout.indexOf(video), layout, timelines, heads)
         val boundariesUs = pieces.outputBoundariesUs()
         val tracks =
             layout.mapIndexedNotNull { t, template ->
@@ -63,7 +69,7 @@ object Remuxer {
                     else -> planTimed(segments, t, layout, timelines, boundariesUs)
                 }
             }
-        return RemuxPlan(Mp4Writer(MovieTemplate(first), tracks, sources), boundariesUs.last())
+        return RemuxPlan(Mp4Writer(MovieTemplate(first), tracks, sources + extras), boundariesUs.last())
     }
 
     private class VideoPlan(
@@ -78,11 +84,13 @@ object Remuxer {
         }
     }
 
+    @Suppress("LongMethod", "CyclomaticComplexMethod") // spike: smart cut heads inline
     private fun planVideo(
         segments: List<RemuxSegment>,
         t: Int,
         layout: List<Mp4Track>,
         timelines: TimelineCache,
+        heads: HeadSources,
     ): VideoPlan {
         val samples = SampleList()
         val lengths = LongArray(segments.size)
@@ -95,24 +103,39 @@ object Remuxer {
             val tl = timelines.get(segment.sourceIndex, t, layout[t])
             timescale = tl.track.timescale
             val isLast = i == segments.lastIndex
-            val piece = tl.videoPiece(segment.startUs, segment.endUs, isLast)
-            val base = tl.decode[piece.firstSample]
-            if (i == 0) editMediaTime = piece.showStart - base
+            val head = segment.head?.let { tl.headFor(it, segment, isLast, heads) }
+            val piece = head?.piece ?: tl.videoPiece(segment.startUs, segment.endUs, isLast)
+            val showStart = head?.showStart ?: piece.showStart
+            val base = head?.decode?.first() ?: tl.decode[piece.firstSample]
+            if (i == 0) editMediaTime = showStart - base
             // Place the segment so its first shown frame continues the previous one. If that would
             // reorder decode times (its keyframe has a longer decode delay), decode later and lower
             // the composition offsets by as much, so presentation still lines up exactly.
-            val wanted = if (i == 0) 0L else nextShowAt - (piece.showStart - base) + editMediaTime
+            val wanted = if (i == 0) 0L else nextShowAt - (showStart - base) + editMediaTime
             val cursor = if (i == 0) 0L else maxOf(wanted, lastDts + 1)
             val ctsShift = (cursor - wanted).toInt()
+            if (head != null) {
+                // The new frames decode in presentation order, with the keyframe's decode delay.
+                for (h in head.decode.indices) {
+                    lastDts = head.decode[h] - base + cursor
+                    samples.add(head.source, head.offsets[h], head.sizes[h], lastDts, head.cts - ctsShift, h == 0)
+                }
+                lastDuration = head.lastDuration
+            }
             for (s in piece.firstSample..piece.lastSample) {
                 // Leading frames shown before the segment start (open GOP) can't be hidden mid-file; they
                 // reference the previous GOP, so drop them. In the first segment the edit list hides them.
                 if (i > 0 && tl.isOpenGopLeading(s, piece)) continue
                 lastDts = tl.decode[s] - base + cursor
-                samples.add(segment.sourceIndex, tl.offset(s), tl.size(s), lastDts, tl.cts[s] - ctsShift, tl.sync[s])
+                if (head != null && s == piece.firstSample) {
+                    // The keyframe after the head, with the source's parameter sets in front.
+                    samples.add(head.source, head.keyframe.first, head.keyframe.second, lastDts, tl.cts[s] - ctsShift, true)
+                } else {
+                    samples.add(segment.sourceIndex, tl.offset(s), tl.size(s), lastDts, tl.cts[s] - ctsShift, tl.sync[s])
+                }
                 lastDuration = tl.duration(s)
             }
-            lengths[i] = piece.showEnd - piece.showStart
+            lengths[i] = piece.showEnd - showStart
             nextShowAt += lengths[i]
         }
         val template = layout[t]
@@ -190,6 +213,38 @@ object Remuxer {
         }
         if (samples.size == 0) return null
         return OutputTrack(layout[t].boxes, timescale, samples, lastDuration, 0, boundariesUs.last())
+    }
+}
+
+/**
+ * Where re-encoded heads go: each head's samples, and the keyframe after it with the source's
+ * parameter sets in front, as one in-memory source after the real ones.
+ */
+private class HeadSources(
+    val sources: List<SeekableSource>,
+    val extras: MutableList<SeekableSource>,
+) {
+    fun read(
+        sourceIndex: Int,
+        position: Long,
+        length: Int,
+    ): ByteArray {
+        val buffer = sources[sourceIndex].read(position, length)
+        return ByteArray(buffer.remaining()).also { buffer.get(it) }
+    }
+
+    /** Adds [samples] back to back as a new source; returns its index and each sample's offset. */
+    fun addSamples(samples: List<ByteArray>): Pair<Int, LongArray> {
+        val offsets = LongArray(samples.size)
+        var at = 0
+        samples.forEachIndexed { i, sample ->
+            offsets[i] = at.toLong()
+            at += sample.size
+        }
+        val bytes = ByteArray(at)
+        samples.forEachIndexed { i, sample -> sample.copyInto(bytes, offsets[i].toInt()) }
+        extras += ByteArraySource(bytes)
+        return sources.size + extras.size - 1 to offsets
     }
 }
 
@@ -278,6 +333,77 @@ private class TrackTimeline(
     fun sampleNearest(ticks: Long): Int {
         val at = sampleAt(ticks)
         return if (at + 1 < n && decode[at + 1] - ticks < ticks - decode[at]) at + 1 else at
+    }
+
+    /** A segment's re-encoded head placed in this track: see [headFor]. */
+    class HeadPlacement(
+        val source: Int,
+        val offsets: LongArray,
+        val sizes: IntArray,
+        /** Decode times (media ticks) of the new frames: their presentation minus [cts]. */
+        val decode: LongArray,
+        val cts: Int,
+        val lastDuration: Long,
+        val showStart: Long,
+        /** Offset and size of the keyframe after the head, parameter sets in front, in [source]. */
+        val keyframe: Pair<Long, Int>,
+        /** From the keyframe after the head on, copied as usual. */
+        val piece: VideoPiece,
+    )
+
+    /**
+     * Places [head]: it replaces the source frames shown from the segment start up to the next
+     * keyframe, which must be as many. They take those frames' exact times and the keyframe's
+     * decode delay, so decode times keep rising into the copied part.
+     */
+    fun headFor(
+        head: ReencodedHead,
+        segment: RemuxSegment,
+        isLast: Boolean,
+        heads: HeadSources,
+    ): HeadPlacement {
+        val showStart = mediaTicks(segment.startUs)
+        val cut = mediaTicks(segment.endUs)
+        val keyframe =
+            (0 until n).filter { sync[it] && pts(it) >= showStart }.minByOrNull { pts(it) }
+                ?: throw Mp4FormatException("Smart cut needs a keyframe after the segment start")
+        mp4Require(pts(keyframe) < cut) { "Smart cut needs a keyframe inside the segment" }
+        val shown = (0 until n).map { pts(it) }.filter { it >= showStart && it < pts(keyframe) }.sorted()
+        mp4Require(shown.size == head.frames.size) { "Re-encoded ${head.frames.size} frames, the source shows ${shown.size}" }
+        val config = codecConfig(track.boxes.stsd) ?: throw Mp4FormatException("Smart cut needs an avcC or hvcC sample entry")
+        val encoderSets = head.parameterSets.flatMap { annexBNals(it) }
+        val samples =
+            head.frames.mapIndexed { i, frame ->
+                val nals = annexBNals(frame)
+                lengthPrefixed(if (i == 0) encoderSets + nals else nals, config.nalLengthSize)
+            }
+        val original = heads.read(segment.sourceIndex, offset(keyframe), size(keyframe))
+        val keyframeBytes = lengthPrefixed(config.parameterSets, config.nalLengthSize) + original
+        val (source, offsets) = heads.addSamples(samples + listOf(keyframeBytes))
+        val cts = cts[keyframe]
+        val decode = LongArray(shown.size) { shown[it] - cts }
+        val piece = videoPieceFrom(keyframe, cut, isLast)
+        return HeadPlacement(
+            source = source,
+            offsets = offsets.copyOf(samples.size),
+            sizes = IntArray(samples.size) { samples[it].size },
+            decode = decode,
+            cts = cts,
+            lastDuration = pts(keyframe) - shown.last(),
+            showStart = shown.first(),
+            keyframe = offsets.last() to keyframeBytes.size,
+            piece = piece,
+        )
+    }
+
+    private fun videoPieceFrom(
+        first: Int,
+        cut: Long,
+        isLast: Boolean,
+    ): VideoPiece {
+        val last = lastShownBefore(first, cut)
+        if (isLast) return VideoPiece(first, last, pts(first), cut)
+        return extendToCleanEnd(first, last, pts(first))
     }
 
     class VideoPiece(

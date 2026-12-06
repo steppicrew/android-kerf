@@ -46,13 +46,23 @@ class Exporter(
         edit: Edit,
         drop: Set<Int>,
         onProgress: (Float) -> Unit,
+    ): Uri {
+        val uris = edit.segments.map { it.sourceUri }.distinct()
+        val segments = edit.segments.map { RemuxSegment(uris.indexOf(it.sourceUri), it.startUs, it.endUs) }
+        return export(uris, segments, drop, onProgress)
+    }
+
+    /** Exports [segments] of [uris] as planned, e.g. with smart cut heads (spike: debug only so far). */
+    suspend fun export(
+        uris: List<String>,
+        segments: List<RemuxSegment>,
+        drop: Set<Int>,
+        onProgress: (Float) -> Unit,
     ): Uri =
         withContext(Dispatchers.IO) {
-            val uris = edit.segments.map { it.sourceUri }.distinct()
             val descriptors = uris.map { open(Uri.parse(it), "r") }
             try {
                 val sources = descriptors.map { FileChannelSource(FileInputStream(it.fileDescriptor).channel) }
-                val segments = edit.segments.map { RemuxSegment(uris.indexOf(it.sourceUri), it.startUs, it.endUs) }
                 val plan = plan(sources, segments, drop)
                 val target = createPending(displayName(Uri.parse(uris.first()), plan.extension), plan.mimeType)
                 var published = false
