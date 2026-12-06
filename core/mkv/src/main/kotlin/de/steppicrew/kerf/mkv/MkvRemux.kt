@@ -192,43 +192,88 @@ object MkvRemuxer {
         val showEnds = LongArray(segments.size)
         val outStarts = LongArray(segments.size + 1)
         var lastOrder = Long.MIN_VALUE
+        // After a segment that is all new frames, the decoder holds the encoder's parameter sets.
+        var afterNewFrames = false
         segments.forEachIndexed { i, segment ->
             val movie = movies[segment.sourceIndex]
             val track = tracksOf[segment.sourceIndex][t]
             val timeline = VideoTimeline(track.frames)
             val cut = movie.usToTicks(segment.endUs)
             val head = segment.head?.let { timeline.headFor(it, track, segment, movie.usToTicks(segment.startUs) to cut, heads) }
-            val piece = head?.piece ?: timeline.piece(movie.usToTicks(segment.startUs), cut)
-            val showStart = head?.shown?.first() ?: piece.showStart
+            // A segment ending before its next keyframe is all head: nothing is copied.
+            val piece = if (head == null) timeline.piece(movie.usToTicks(segment.startUs), cut) else head.piece
+            val showStart = head?.shown?.first() ?: piece?.showStart ?: 0
             val outStart = outStarts[i]
-            val src = timeline.frames
-            head?.let {
-                // The new frames decode in presentation order.
-                for (h in it.shown.indices) {
-                    val pts = outStart + it.shown[h] - showStart
-                    lastOrder = maxOf(pts, lastOrder)
-                    frames += OutFrame(it.source, it.offsets[h], it.sizes[h], pts, h == 0, -1, lastOrder)
-                }
-            }
-            for (s in piece.first..piece.last) {
-                // An open GOP's leading frames are shown before the keyframe and need the GOP before it.
-                if (s != piece.first && !src.key[s] && src.pts[s] < piece.showStart) continue
-                val order = maxOf(outStart + timeline.suffixMin(s) - showStart, lastOrder)
-                lastOrder = order
-                val pts = outStart + src.pts[s] - showStart
-                frames +=
-                    if (head != null && s == piece.first) {
-                        // The keyframe after the head, with the source's parameter sets in front.
-                        OutFrame(head.source, head.keyframe.first, head.keyframe.second, pts, true, -1, order)
+            if (head != null) lastOrder = addHead(frames, head, outStart - showStart, lastOrder)
+            val firstKeyframe =
+                head?.keyframe?.let { head.source to it }
+                    ?: if (afterNewFrames &&
+                        piece != null
+                    ) {
+                        timeline.withParameterSets(piece.first, track, segment.sourceIndex, heads)
                     } else {
-                        OutFrame(segment.sourceIndex, src.offsets[s], src.sizes[s], pts, src.key[s], -1, order)
+                        null
                     }
+            afterNewFrames = head != null && head.keyframe == null
+            if (piece !=
+                null
+            ) {
+                lastOrder = addPiece(frames, timeline, piece, segment.sourceIndex, outStart - showStart, firstKeyframe, lastOrder)
             }
             showStarts[i] = showStart
-            showEnds[i] = piece.showEnd
-            outStarts[i + 1] = outStart + piece.showEnd - showStart
+            val showEnd = piece?.showEnd ?: head?.showEnd ?: showStart
+            showEnds[i] = showEnd
+            outStarts[i + 1] = outStart + showEnd - showStart
         }
         return VideoPieces(frames, showStarts, showEnds, outStarts)
+    }
+
+    /**
+     * Adds [piece]'s frames of source [sourceIndex] shifted by [shift]; with [firstKeyframe] (source,
+     * offset and size), its first is that: the keyframe with parameter sets in front. Returns the last order.
+     */
+    @Suppress("LongParameterList")
+    private fun addPiece(
+        frames: MutableList<OutFrame>,
+        timeline: VideoTimeline,
+        piece: VideoTimeline.Piece,
+        sourceIndex: Int,
+        shift: Long,
+        firstKeyframe: Pair<Int, Pair<Long, Int>>?,
+        lastOrder: Long,
+    ): Long {
+        val src = timeline.frames
+        var order = lastOrder
+        for (s in piece.first..piece.last) {
+            // An open GOP's leading frames are shown before the keyframe and need the GOP before it.
+            if (s != piece.first && !src.key[s] && src.pts[s] < piece.showStart) continue
+            order = maxOf(shift + timeline.suffixMin(s), order)
+            val pts = shift + src.pts[s]
+            val keyframe = firstKeyframe?.takeIf { s == piece.first }
+            frames +=
+                if (keyframe != null) {
+                    OutFrame(keyframe.first, keyframe.second.first, keyframe.second.second, pts, true, -1, order)
+                } else {
+                    OutFrame(sourceIndex, src.offsets[s], src.sizes[s], pts, src.key[s], -1, order)
+                }
+        }
+        return order
+    }
+
+    /** Adds [head]'s new frames, which decode in presentation order, shifted by [shift]; returns the last order. */
+    private fun addHead(
+        frames: MutableList<OutFrame>,
+        head: VideoTimeline.Head,
+        shift: Long,
+        lastOrder: Long,
+    ): Long {
+        var order = lastOrder
+        for (h in head.shown.indices) {
+            val pts = shift + head.shown[h]
+            order = maxOf(pts, order)
+            frames += OutFrame(head.source, head.offsets[h], head.sizes[h], pts, h == 0, -1, order)
+        }
+        return order
     }
 
     private fun planAudio(
@@ -394,9 +439,12 @@ private class VideoTimeline(
         val sizes: IntArray,
         /** Presentation times (ticks) of the source frames the new ones replace. */
         val shown: LongArray,
-        /** Offset and size of the keyframe after the head, parameter sets in front, in [source]. */
-        val keyframe: Pair<Long, Int>,
-        val piece: Piece,
+        /** After the last new frame: where the copied part starts, or the next frame if it is all head. */
+        val showEnd: Long,
+        /** Offset and size of the keyframe after the head, parameter sets in front, in [source]; null if all head. */
+        val keyframe: Pair<Long, Int>?,
+        /** From the keyframe after the head on; null if the segment ends before it. */
+        val piece: Piece?,
     )
 
     /** Places [head]: it replaces the frames shown from [showStart] up to the next keyframe, which must be as many. */
@@ -409,23 +457,47 @@ private class VideoTimeline(
     ): Head {
         val (showStart, cut) = range
         val keyframe =
-            (0 until n).filter { frames.key[it] && frames.pts[it] >= showStart }.minByOrNull { frames.pts[it] }
-                ?: throw MkvFormatException("Smart cut needs a keyframe after the segment start")
-        mkvRequire(frames.pts[keyframe] < cut) { "Smart cut needs a keyframe inside the segment" }
-        val shown = (0 until n).map { frames.pts[it] }.filter { it >= showStart && it < frames.pts[keyframe] }.sorted()
-        mkvRequire(shown.size == head.frames.size) { "Re-encoded ${head.frames.size} frames, the source shows ${shown.size}" }
+            (0 until n)
+                .filter {
+                    frames.key[it] && frames.pts[it] >= showStart && frames.pts[it] < cut
+                }.minByOrNull { frames.pts[it] }
+        val until = keyframe?.let { frames.pts[it] } ?: cut
+        val all = frames.pts.sorted()
+        val shown = all.filter { it >= showStart && it < until }
+        mkvRequire(shown.isNotEmpty() && shown.size == head.frames.size) {
+            "Re-encoded ${head.frames.size} frames, the source shows ${shown.size}"
+        }
         val config = track.codecConfig()
         val samples = config.samples(head)
-        val keyframeBytes = config.withParameterSets(bytes.read(segment.sourceIndex, frames.offsets[keyframe], frames.sizes[keyframe]))
-        val (source, offsets) = bytes.add(samples + listOf(keyframeBytes))
+        val keyframeBytes =
+            keyframe?.let {
+                config.withParameterSets(
+                    bytes.read(segment.sourceIndex, frames.offsets[it], frames.sizes[it]),
+                )
+            }
+        val (source, offsets) = bytes.add(samples + listOfNotNull(keyframeBytes))
+        // No edit list in Matroska: an all-head segment ends where the frame after its last starts.
+        val showEnd = until.takeIf { keyframe != null } ?: all.firstOrNull { it > shown.last() } ?: (shown.last() + frameDuration)
         return Head(
             source,
             offsets.copyOf(samples.size),
             IntArray(samples.size) { samples[it].size },
             shown.toLongArray(),
-            offsets.last() to keyframeBytes.size,
-            piece(keyframe, cut),
+            showEnd,
+            keyframeBytes?.let { offsets.last() to it.size },
+            keyframe?.let { piece(it, cut) },
         )
+    }
+
+    /** Frame [s] of source [sourceIndex] with [track]'s parameter sets in front, as a new in-memory source. */
+    fun withParameterSets(
+        s: Int,
+        track: MkvTrack,
+        sourceIndex: Int,
+        bytes: HeadBytes,
+    ): Pair<Int, Pair<Long, Int>> {
+        val frame = track.codecConfig().withParameterSets(bytes.read(sourceIndex, frames.offsets[s], frames.sizes[s]))
+        return bytes.add(listOf(frame)).first to (0L to frame.size)
     }
 
     /** The frames that show `[showStart, cut)`, from its keyframe to the first clean end at or after the cut. */

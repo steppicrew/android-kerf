@@ -32,8 +32,22 @@ class SmartCutTest {
 
     @Test
     fun `a start moves frame by frame`() {
-        val edit = Edit.of(smart).keep(smart, Selection(3 * S, 7 * S)).segments().let { Edit.of(smart, it.map { s -> s.startUs to s.endUs }) }
-        assertEquals(seg(3 * S + S / 4, 7 * S), edit.moveCut(smart, CutEdge(0, isStart = true), 3 * S + S / 4).edit.segments.single())
+        val edit =
+            Edit.of(smart).keep(smart, Selection(3 * S, 7 * S)).segments().let {
+                Edit.of(
+                    smart,
+                    it.map { s ->
+                        s.startUs to s.endUs
+                    },
+                )
+            }
+        assertEquals(
+            seg(3 * S + S / 4, 7 * S),
+            edit
+                .moveCut(smart, CutEdge(0, isStart = true), 3 * S + S / 4)
+                .edit.segments
+                .single(),
+        )
     }
 
     @Test
