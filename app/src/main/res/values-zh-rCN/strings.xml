@@ -87,4 +87,16 @@
     <string name="export_folder_choose">选择文件夹…</string>
     <string name="export_folder_default">使用 %1$s</string>
     <string name="export_error_folder">导出文件夹已无法使用。请在菜单的“导出文件夹”中选择其他文件夹。</string>
+    <string name="tour_welcome">欢迎使用 Kerf！这个简短的导览会演示一次简单的剪切。Kerf 直接复制视频而不重新编码，因此画质不会损失。</string>
+    <string name="tour_timeline">时间轴：拖动可移动播放位置。双指捏合可放大。放大后，下方的滚动条可以移动视图，点按其线条附近可回到播放位置。</string>
+    <string name="tour_marks">在播放位置用“开始”和“结束”标记一段。在标记所在处再次点按该按钮，即可移除标记。</string>
+    <string name="tour_cut">“删除”会剪掉标记的部分，“保留”只保留这一部分。“撤销”可以撤回任何一步。</string>
+    <string name="tour_jump">这个按钮可以在标记之间、剪切点之间跳转。在“剪切点”模式下，可以拖动或用步进按钮移动选中的点。</string>
+    <string name="tour_steps">外侧按钮按关键帧跳转，内侧按钮逐帧移动。长按按钮可连续移动。</string>
+    <string name="tour_save">“结果”会播放编辑后的视频。“保存”会将其写入新文件，原文件保持不变。</string>
+    <string name="tour_pro">Kerf Pro 可在菜单中一次性购买。它增加了删除中间部分、合并视频、智能剪切（可从任意帧剪切）以及选择音轨和字幕轨的功能。</string>
+    <string name="tour_next">下一步</string>
+    <string name="tour_skip">跳过</string>
+    <string name="tour_done">完成</string>
+    <string name="menu_tour">显示导览</string>
 </resources>

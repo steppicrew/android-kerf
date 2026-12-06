@@ -93,4 +93,16 @@
     <string name="export_folder_choose">Choose folder…</string>
     <string name="export_folder_default">Use %1$s</string>
     <string name="export_error_folder">The export folder can\'t be used any more. Choose another one in the menu under Export folder.</string>
+    <string name="tour_welcome">Welcome to Kerf! This quick tour shows a simple cut. Kerf copies the video instead of re-encoding it, so nothing loses quality.</string>
+    <string name="tour_timeline">The timeline: drag to move the playhead. Pinch with two fingers to zoom in. Then the bar below scrolls, and a tap near its line brings the playhead back.</string>
+    <string name="tour_marks">Mark a part at the playhead with In and Out. Tapping a button again where its mark is removes the mark.</string>
+    <string name="tour_cut">Remove cuts the marked part out, Keep keeps only that part. Undo takes back any step.</string>
+    <string name="tour_jump">This button jumps from mark to mark and cut to cut. In the Cut points mode, you move the selected one by dragging or with the step buttons.</string>
+    <string name="tour_steps">The outer buttons step from keyframe to keyframe, the inner ones frame by frame. Hold a button to keep going.</string>
+    <string name="tour_save">Result plays the edited video. Save writes it as a new file; the original stays untouched.</string>
+    <string name="tour_pro">Kerf Pro is a one-time purchase in the menu. It adds removing parts from the middle, joining videos, smart cut (cuts at any frame) and choosing audio and subtitle tracks.</string>
+    <string name="tour_next">Next</string>
+    <string name="tour_skip">Skip</string>
+    <string name="tour_done">Done</string>
+    <string name="menu_tour">Show tour</string>
 </resources>

@@ -87,4 +87,16 @@
     <string name="export_folder_choose">Escolher pasta…</string>
     <string name="export_folder_default">Usar %1$s</string>
     <string name="export_error_folder">A pasta de exportação não pode mais ser usada. Escolha outra no menu, em Pasta de exportação.</string>
+    <string name="tour_welcome">Boas-vindas ao Kerf! Este tour rápido mostra um corte simples. O Kerf copia o vídeo em vez de recodificá-lo, então nada perde qualidade.</string>
+    <string name="tour_timeline">A linha do tempo: arraste para mover o cursor de reprodução. Faça pinça com dois dedos para ampliar. Aí a barra de baixo rola a visão, e um toque perto da linha dela traz o cursor de volta.</string>
+    <string name="tour_marks">Marque uma parte no cursor com Início e Fim. Tocar de novo num botão onde está a marca dele remove a marca.</string>
+    <string name="tour_cut">Remover corta a parte marcada, Manter mantém só essa parte. Desfazer volta qualquer passo.</string>
+    <string name="tour_jump">Este botão pula de marca em marca e de corte em corte. No modo Pontos de corte, você move o selecionado arrastando ou com os botões de passo.</string>
+    <string name="tour_steps">Os botões de fora pulam de quadro-chave em quadro-chave, os de dentro quadro a quadro. Segure um botão para continuar.</string>
+    <string name="tour_save">Resultado reproduz o vídeo editado. Salvar grava como um novo arquivo; o original fica intacto.</string>
+    <string name="tour_pro">O Kerf Pro é uma compra única, no menu. Ele adiciona remover partes do meio, juntar vídeos, o corte inteligente (cortes em qualquer quadro) e escolher faixas de áudio e legendas.</string>
+    <string name="tour_next">Próximo</string>
+    <string name="tour_skip">Pular</string>
+    <string name="tour_done">Concluir</string>
+    <string name="menu_tour">Mostrar tour</string>
 </resources>

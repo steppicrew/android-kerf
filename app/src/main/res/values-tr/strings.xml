@@ -87,4 +87,16 @@
     <string name="export_folder_choose">Klasör seç…</string>
     <string name="export_folder_default">%1$s kullan</string>
     <string name="export_error_folder">Dışa aktarma klasörü artık kullanılamıyor. Lütfen menüdeki Dışa aktarma klasörü bölümünden başka bir klasör seçin.</string>
+    <string name="tour_welcome">Kerf’e hoş geldiniz! Bu kısa tur basit bir kesimi gösterir. Kerf videoyu yeniden kodlamak yerine kopyalar, bu yüzden hiçbir kalite kaybı olmaz.</string>
+    <string name="tour_timeline">Zaman çizelgesi: oynatma konumunu taşımak için sürükleyin. Yakınlaştırmak için iki parmakla sıkıştırın. Ardından alttaki çubuk görünümü kaydırır; çizgisinin yakınına dokunmak oynatma konumunu geri getirir.</string>
+    <string name="tour_marks">Oynatma konumunda Başlangıç ve Bitiş ile bir bölümü işaretleyin. İşaretin olduğu yerde düğmeye yeniden dokunmak işareti kaldırır.</string>
+    <string name="tour_cut">Kaldır işaretli bölümü keser, Tut yalnızca o bölümü tutar. Geri al her adımı geri alır.</string>
+    <string name="tour_jump">Bu düğme işaretten işarete ve kesimden kesime atlar. Kesim noktaları modunda seçili noktayı sürükleyerek veya adım düğmeleriyle taşırsınız.</string>
+    <string name="tour_steps">Dış düğmeler anahtar kareden anahtar kareye, iç düğmeler kare kare ilerler. Devam etmek için bir düğmeyi basılı tutun.</string>
+    <string name="tour_save">Sonuç düzenlenmiş videoyu oynatır. Kaydet onu yeni bir dosya olarak yazar; orijinal değişmez.</string>
+    <string name="tour_pro">Kerf Pro, menüdeki tek seferlik bir satın alımdır. Ortadan bölüm kaldırma, videoları birleştirme, akıllı kesim (herhangi bir karede kesim) ve ses ile altyazı parçalarını seçme özelliklerini ekler.</string>
+    <string name="tour_next">İleri</string>
+    <string name="tour_skip">Atla</string>
+    <string name="tour_done">Bitti</string>
+    <string name="menu_tour">Turu göster</string>
 </resources>

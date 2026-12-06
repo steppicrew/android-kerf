@@ -154,6 +154,29 @@ private fun Editor(
     onExport: () -> Unit,
 ) {
     val positionUs by viewModel.positionUs.collectAsStateWithLifecycle()
+    val tourTargets = remember { TourTargets() }
+    val tour by viewModel.tour.step.collectAsStateWithLifecycle()
+    // Back closes the video, to the recent projects; from there it leaves the app. During the tour it ends the tour.
+    BackHandler(onBack = viewModel::close)
+    BackHandler(enabled = tour != null, onBack = viewModel.tour::end)
+
+    TourHost(tourTargets) {
+        Box(Modifier.fillMaxSize()) {
+            EditorContent(viewModel, state, positionUs, onOpen, onExport)
+            tour?.let { TourOverlay(tourTargets, it, onNext = viewModel.tour::next, onEnd = viewModel.tour::end) }
+        }
+    }
+    if (state.showPro) ProDialog(onDismiss = { viewModel.showPro(false) })
+}
+
+@Composable
+private fun EditorContent(
+    viewModel: EditorViewModel,
+    state: EditorState.Ready,
+    positionUs: Long,
+    onOpen: () -> Unit,
+    onExport: () -> Unit,
+) {
     val appendPicker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             uri?.let(viewModel::append)
@@ -163,42 +186,41 @@ private fun Editor(
     val edit = state.edit
     val source = state.source
     val keyframeTicks = remember(source) { source.keyframes.toLongArray() }
-    // Back closes the video, to the recent projects; from there it leaves the app.
-    BackHandler(onBack = viewModel::close)
-
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ModeSwitch(state.mode, viewModel::setMode, Modifier.weight(1f))
+            ModeSwitch(state.mode, viewModel::setMode, Modifier.weight(1f).tourTarget(TourTarget.MODE))
             IconButton(onClick = onOpen) {
                 Icon(painterResource(R.drawable.ic_open), stringResource(R.string.open_other_video))
             }
-            FilledTonalIconButton(onClick = onExport) {
+            FilledTonalIconButton(onClick = onExport, modifier = Modifier.tourTarget(TourTarget.SAVE)) {
                 Icon(painterResource(R.drawable.ic_export), stringResource(R.string.export))
             }
-            OverflowMenu(
-                smartCut = state.sequence.smartCut,
-                onShowPro = { viewModel.showPro(true) },
-                onClose = viewModel::close,
-                onAppend = appendVideo,
-                onSmartCut = viewModel::setSmartCut,
-            )
+            Box(Modifier.tourTarget(TourTarget.MENU)) {
+                OverflowMenu(
+                    smartCut = state.sequence.smartCut,
+                    onShowPro = { viewModel.showPro(true) },
+                    onClose = viewModel::close,
+                    onAppend = appendVideo,
+                    onSmartCut = viewModel::setSmartCut,
+                    onTour = viewModel.tour::start,
+                )
+            }
         }
         VideoView(viewModel.preview.player, Modifier.weight(1f).fillMaxWidth())
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Ltr { EditorTimeline(viewModel, state, positionUs, keyframeTicks) }
+            Box(Modifier.tourTarget(TourTarget.TIMELINE)) { Ltr { EditorTimeline(viewModel, state, positionUs, keyframeTicks) } }
             Ltr {
                 TimeRow(positionUs, if (editing) source.durationUs else edit.durationUs, edit.durationUs.takeIf { editing })
             }
-            if (editing) ToolSwitch(state.tool, viewModel::setTool)
+            if (editing) Box(Modifier.tourTarget(TourTarget.TOOL)) { ToolSwitch(state.tool, viewModel::setTool) }
             Ltr { EditActions(viewModel, state) }
             Hint(state)
-            Ltr { Transport(viewModel, state) }
+            Box(Modifier.tourTarget(TourTarget.STEPS)) { Ltr { Transport(viewModel, state) } }
         }
     }
-    if (state.showPro) ProDialog(onDismiss = { viewModel.showPro(false) })
 }
 
 /**
@@ -355,25 +377,39 @@ private fun EditActions(
     val editing = state.mode == ViewMode.EDIT
     val canCut = editing && state.selection != null
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-        MarkButton(isSet = state.markInUs != null, enabled = editing, onClick = { viewModel.mark(Mark.IN) }) {
+        MarkButton(
+            isSet = state.markInUs != null,
+            enabled = editing,
+            onClick = { viewModel.mark(Mark.IN) },
+            modifier = Modifier.tourTarget(TourTarget.MARK_IN),
+        ) {
             Icon(painterResource(R.drawable.ic_mark_in), stringResource(R.string.mark_in))
         }
-        MarkButton(isSet = state.markOutUs != null, enabled = editing, onClick = { viewModel.mark(Mark.OUT) }) {
+        MarkButton(
+            isSet = state.markOutUs != null,
+            enabled = editing,
+            onClick = { viewModel.mark(Mark.OUT) },
+            modifier = Modifier.tourTarget(TourTarget.MARK_OUT),
+        ) {
             Icon(painterResource(R.drawable.ic_mark_out), stringResource(R.string.mark_out))
         }
         val hasMarks = editing && (state.markInUs != null || state.markOutUs != null)
-        IconButton(onClick = viewModel::nextBorder, enabled = editing && state.borders().isNotEmpty()) {
+        IconButton(
+            onClick = viewModel::nextBorder,
+            enabled = editing && state.borders().isNotEmpty(),
+            modifier = Modifier.tourTarget(TourTarget.NEXT_MARK),
+        ) {
             Icon(painterResource(R.drawable.ic_next_mark), stringResource(R.string.next_mark))
         }
         IconButton(onClick = viewModel::deleteBorder, enabled = hasMarks || (editing && state.selected != null)) {
             Icon(painterResource(R.drawable.ic_delete_mark), stringResource(R.string.delete_mark))
         }
-        FilledTonalIconButton(onClick = viewModel::keep, enabled = canCut) {
+        FilledTonalIconButton(onClick = viewModel::keep, enabled = canCut, modifier = Modifier.tourTarget(TourTarget.KEEP)) {
             Icon(painterResource(R.drawable.ic_keep), stringResource(R.string.keep))
         }
         // Removing at the start or end is free; a part from the middle needs Pro.
         ProBadge {
-            FilledTonalIconButton(onClick = viewModel::remove, enabled = canCut) {
+            FilledTonalIconButton(onClick = viewModel::remove, enabled = canCut, modifier = Modifier.tourTarget(TourTarget.REMOVE)) {
                 Icon(painterResource(R.drawable.ic_remove), stringResource(R.string.remove))
             }
         }
@@ -435,10 +471,11 @@ private fun MarkButton(
     isSet: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     icon: @Composable () -> Unit,
 ) {
     val setLabel = stringResource(R.string.mark_is_set)
-    val modifier = Modifier.semantics { if (isSet) stateDescription = setLabel }
+    val modifier = modifier.semantics { if (isSet) stateDescription = setLabel }
     if (isSet) {
         val colors =
             IconButtonDefaults.filledTonalIconButtonColors(

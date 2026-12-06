@@ -87,4 +87,16 @@
     <string name="export_folder_choose">Map kiezen…</string>
     <string name="export_folder_default">%1$s gebruiken</string>
     <string name="export_error_folder">De exportmap is niet meer bruikbaar. Kies een andere in het menu onder Exportmap.</string>
+    <string name="tour_welcome">Welkom bij Kerf! Deze korte rondleiding laat een eenvoudige knip zien. Kerf kopieert de video in plaats van hem opnieuw te coderen, dus er gaat geen kwaliteit verloren.</string>
+    <string name="tour_timeline">De tijdlijn: sleep om de afspeelpositie te verplaatsen. Knijp met twee vingers om in te zoomen. Dan schuift de balk eronder het beeld, en een tik bij zijn streep haalt de afspeelpositie terug.</string>
+    <string name="tour_marks">Markeer een deel bij de afspeelpositie met Begin en Eind. Tik je opnieuw op een knop waar zijn markering staat, dan verdwijnt die.</string>
+    <string name="tour_cut">Verwijderen knipt het gemarkeerde deel eruit, Behouden houdt alleen dat deel. Ongedaan maken draait elke stap terug.</string>
+    <string name="tour_jump">Deze knop springt van markering naar markering en van knip naar knip. In de modus Knippunten verplaats je het geselecteerde punt door te slepen of met de stapknoppen.</string>
+    <string name="tour_steps">De buitenste knoppen springen van keyframe naar keyframe, de binnenste beeld voor beeld. Houd een knop ingedrukt om door te gaan.</string>
+    <string name="tour_save">Resultaat speelt de bewerkte video af. Opslaan schrijft hem als nieuw bestand; het origineel blijft ongewijzigd.</string>
+    <string name="tour_pro">Kerf Pro is een eenmalige aankoop in het menu. Daarmee verwijder je delen uit het midden, voeg je video’s samen, knip je slim bij elk beeld en kies je audio- en ondertitelsporen.</string>
+    <string name="tour_next">Volgende</string>
+    <string name="tour_skip">Overslaan</string>
+    <string name="tour_done">Klaar</string>
+    <string name="menu_tour">Rondleiding tonen</string>
 </resources>

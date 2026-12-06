@@ -87,4 +87,16 @@
     <string name="export_folder_choose">Wybierz folder…</string>
     <string name="export_folder_default">Użyj %1$s</string>
     <string name="export_error_folder">Folderu eksportu nie można już używać. Wybierz inny w menu, w pozycji Folder eksportu.</string>
+    <string name="tour_welcome">Witaj w Kerf! Ta krótka prezentacja pokazuje proste cięcie. Kerf kopiuje film zamiast go ponownie kodować, więc nic nie traci na jakości.</string>
+    <string name="tour_timeline">Oś czasu: przeciągnij, aby przesunąć znacznik odtwarzania. Zsuń lub rozsuń dwa palce, aby powiększyć. Wtedy pasek poniżej przewija widok, a dotknięcie przy jego kresce przywraca znacznik.</string>
+    <string name="tour_marks">Zaznacz fragment przy znaczniku przyciskami Początek i Koniec. Ponowne dotknięcie przycisku w miejscu jego znacznika usuwa znacznik.</string>
+    <string name="tour_cut">Usuń wycina zaznaczony fragment, Zachowaj zostawia tylko ten fragment. Cofnij cofa każdy krok.</string>
+    <string name="tour_jump">Ten przycisk przeskakuje od znacznika do znacznika i od cięcia do cięcia. W trybie Punkty cięcia przesuwasz zaznaczony punkt przeciąganiem lub przyciskami kroku.</string>
+    <string name="tour_steps">Zewnętrzne przyciski przeskakują między klatkami kluczowymi, wewnętrzne klatka po klatce. Przytrzymaj przycisk, aby iść dalej.</string>
+    <string name="tour_save">Wynik odtwarza edytowany film. Zapisz zapisuje go jako nowy plik; oryginał pozostaje nietknięty.</string>
+    <string name="tour_pro">Kerf Pro to jednorazowy zakup w menu. Dodaje usuwanie fragmentów ze środka, łączenie filmów, inteligentne cięcie (cięcia od dowolnej klatki) i wybór ścieżek audio oraz napisów.</string>
+    <string name="tour_next">Dalej</string>
+    <string name="tour_skip">Pomiń</string>
+    <string name="tour_done">Gotowe</string>
+    <string name="menu_tour">Pokaż prezentację</string>
 </resources>

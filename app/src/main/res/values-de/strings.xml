@@ -87,4 +87,16 @@
     <string name="export_folder_choose">Ordner wählen…</string>
     <string name="export_folder_default">%1$s verwenden</string>
     <string name="export_error_folder">Der Exportordner ist nicht mehr nutzbar. Wähle im Menü unter Exportordner einen anderen.</string>
+    <string name="tour_welcome">Willkommen bei Kerf! Diese kurze Tour zeigt einen einfachen Schnitt. Kerf kopiert das Video, statt es neu zu codieren, daher geht keine Qualität verloren.</string>
+    <string name="tour_timeline">Die Zeitleiste: Ziehen verschiebt die Abspielposition. Mit zwei Fingern zoomst du hinein. Dann scrollt die Leiste darunter, und ein Tippen nahe ihrer Linie holt die Abspielposition zurück.</string>
+    <string name="tour_marks">Markiere einen Teil an der Abspielposition mit Anfang und Ende. Tippst du dort, wo die Markierung ist, noch einmal auf den Knopf, verschwindet sie.</string>
+    <string name="tour_cut">Entfernen schneidet den markierten Teil heraus, Behalten behält nur diesen Teil. Rückgängig nimmt jeden Schritt zurück.</string>
+    <string name="tour_jump">Dieser Knopf springt von Markierung zu Markierung und von Schnitt zu Schnitt. Im Modus Schnittpunkte verschiebst du den ausgewählten Punkt durch Ziehen oder mit den Schrittknöpfen.</string>
+    <string name="tour_steps">Die äußeren Knöpfe springen von Keyframe zu Keyframe, die inneren Bild für Bild. Halte einen Knopf gedrückt, um weiterzulaufen.</string>
+    <string name="tour_save">Ergebnis spielt das geschnittene Video ab. Speichern schreibt es als neue Datei; das Original bleibt unverändert.</string>
+    <string name="tour_pro">Kerf Pro ist ein einmaliger Kauf im Menü. Damit kannst du Teile aus der Mitte entfernen, Videos zusammenfügen, mit Smart Cut an jedem Bild schneiden und Ton- und Untertitelspuren wählen.</string>
+    <string name="tour_next">Weiter</string>
+    <string name="tour_skip">Überspringen</string>
+    <string name="tour_done">Fertig</string>
+    <string name="menu_tour">Tour zeigen</string>
 </resources>

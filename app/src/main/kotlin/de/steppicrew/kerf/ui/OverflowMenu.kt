@@ -1,6 +1,7 @@
 package de.steppicrew.kerf.ui
 
 import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -33,6 +34,7 @@ fun OverflowMenu(
     onClose: () -> Unit,
     onAppend: () -> Unit,
     onSmartCut: (Boolean) -> Unit,
+    onTour: () -> Unit,
 ) {
     val context = LocalContext.current
     val entitlement = context.entitlement
@@ -44,13 +46,7 @@ fun OverflowMenu(
             Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.menu_close)) },
-                onClick = {
-                    open = false
-                    onClose()
-                },
-            )
+            MenuAction(R.string.menu_close, close = { open = false }, action = onClose)
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.menu_append)) },
                 // Joining needs Pro; without it, the paywall opens instead of the picker.
@@ -69,13 +65,7 @@ fun OverflowMenu(
                     onSmartCut(!smartCut)
                 },
             )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.menu_export_folder)) },
-                onClick = {
-                    open = false
-                    chooseExportFolder()
-                },
-            )
+            MenuAction(R.string.menu_export_folder, close = { open = false }, action = chooseExportFolder)
             DropdownMenuItem(
                 text = { Text(stringResource(if (pro.isPro) R.string.menu_pro_unlocked else R.string.menu_pro)) },
                 onClick = {
@@ -84,6 +74,7 @@ fun OverflowMenu(
                 },
             )
             RestoreItem(onDone = { open = false })
+            MenuAction(R.string.menu_tour, close = { open = false }, action = onTour)
             if (DebugFlags.CAN_FAKE_PRO) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.menu_fake_pro)) },
@@ -116,3 +107,17 @@ private fun RestoreItem(onDone: () -> Unit) {
         },
     )
 }
+
+/** A menu entry that closes the menu, then does [action]. */
+@Composable
+private fun MenuAction(
+    @StringRes text: Int,
+    close: () -> Unit,
+    action: () -> Unit,
+) = DropdownMenuItem(
+    text = { Text(stringResource(text)) },
+    onClick = {
+        close()
+        action()
+    },
+)

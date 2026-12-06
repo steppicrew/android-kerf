@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 private val Context.settingsStore by preferencesDataStore("settings")
 private val SMART_CUT = booleanPreferencesKey("smart_cut")
 private val EXPORT_FOLDER = stringPreferencesKey("export_folder")
+private val TOUR_DONE = booleanPreferencesKey("tour_done")
 
 /** The user's choices that hold for every video, kept across restarts. */
 class Settings(
@@ -33,9 +34,12 @@ class Settings(
     /** The folder exports go to (a document tree the user picked), or null for Movies/Kerf. */
     val exportFolder: StateFlow<Uri?> = _exportFolder.asStateFlow()
 
+    private var tourDone = false
+
     private val loaded =
         scope.launch {
             val stored = context.settingsStore.data.first()
+            tourDone = stored[TOUR_DONE] ?: false
             _smartCut.value = stored[SMART_CUT] ?: false
             _exportFolder.value = stored[EXPORT_FOLDER]?.let(Uri::parse)
         }
@@ -59,6 +63,20 @@ class Settings(
         scope.launch {
             loaded.join()
             context.settingsStore.edit { if (tree != null) it[EXPORT_FOLDER] = tree.toString() else it.remove(EXPORT_FOLDER) }
+        }
+    }
+
+    /** Whether the tour was shown to the end or skipped, once the stored value is read. */
+    suspend fun tourDoneNow(): Boolean {
+        loaded.join()
+        return tourDone
+    }
+
+    fun setTourDone() {
+        tourDone = true
+        scope.launch {
+            loaded.join()
+            context.settingsStore.edit { it[TOUR_DONE] = true }
         }
     }
 

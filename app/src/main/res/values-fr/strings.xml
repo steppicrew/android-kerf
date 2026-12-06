@@ -87,4 +87,16 @@
     <string name="export_folder_choose">Choisir un dossier…</string>
     <string name="export_folder_default">Utiliser %1$s</string>
     <string name="export_error_folder">Le dossier d’exportation n’est plus utilisable. Choisissez-en un autre dans le menu, sous Dossier d’exportation.</string>
+    <string name="tour_welcome">Bienvenue dans Kerf ! Cette courte visite montre une coupe simple. Kerf copie la vidéo au lieu de la réencoder, vous ne perdez donc aucune qualité.</string>
+    <string name="tour_timeline">La timeline : faites glisser pour déplacer la tête de lecture. Pincez avec deux doigts pour zoomer. La barre en dessous fait alors défiler la vue, et un appui près de son trait ramène la tête de lecture.</string>
+    <string name="tour_marks">Marquez une partie à la tête de lecture avec Début et Fin. Un nouvel appui sur un bouton à l’endroit de sa marque la supprime.</string>
+    <string name="tour_cut">Supprimer coupe la partie marquée, Garder ne conserve que cette partie. Annuler revient sur chaque étape.</string>
+    <string name="tour_jump">Ce bouton passe d’une marque à l’autre et d’une coupe à l’autre. En mode Points de coupe, vous déplacez le point sélectionné en le faisant glisser ou avec les boutons de pas.</string>
+    <string name="tour_steps">Les boutons extérieurs avancent d’image clé en image clé, ceux de l’intérieur image par image. Maintenez un bouton pour continuer.</string>
+    <string name="tour_save">Résultat lit la vidéo montée. Enregistrer l’écrit dans un nouveau fichier ; l’original reste intact.</string>
+    <string name="tour_pro">Kerf Pro est un achat unique, dans le menu. Il permet de supprimer des parties au milieu, d’assembler des vidéos, la coupe intelligente (coupes à n’importe quelle image) et le choix des pistes audio et de sous-titres.</string>
+    <string name="tour_next">Suivant</string>
+    <string name="tour_skip">Passer</string>
+    <string name="tour_done">Terminé</string>
+    <string name="menu_tour">Voir la visite</string>
 </resources>

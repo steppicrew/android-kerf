@@ -87,4 +87,16 @@
     <string name="export_folder_choose">フォルダを選択…</string>
     <string name="export_folder_default">%1$s を使う</string>
     <string name="export_error_folder">書き出し先フォルダが使えなくなりました。メニューの「書き出し先フォルダ」で別のフォルダを選んでください。</string>
+    <string name="tour_welcome">Kerf へようこそ！この短いツアーで簡単なカットの方法を紹介します。Kerf は動画を再エンコードせずにコピーするので、画質は落ちません。</string>
+    <string name="tour_timeline">タイムライン：ドラッグすると再生位置が動きます。2 本の指でピンチするとズームします。ズーム中は下のバーで表示を動かせ、その線の近くをタップすると再生位置に戻ります。</string>
+    <string name="tour_marks">再生位置で「開始」と「終了」を押して範囲を指定します。マークのある位置でもう一度ボタンを押すと、マークが消えます。</string>
+    <string name="tour_cut">「削除」は指定した範囲を切り取り、「残す」はその範囲だけを残します。「元に戻す」でどの操作も取り消せます。</string>
+    <string name="tour_jump">このボタンでマークからマーク、カットからカットへ移動します。「カットポイント」モードでは、選択したポイントをドラッグやステップボタンで動かせます。</string>
+    <string name="tour_steps">外側のボタンはキーフレームごと、内側のボタンは 1 フレームずつ移動します。長押しすると続けて移動します。</string>
+    <string name="tour_save">「結果」で編集した動画を再生できます。「保存」で新しいファイルとして書き出し、元のファイルはそのままです。</string>
+    <string name="tour_pro">Kerf Pro はメニューから購入できる買い切りのアップグレードです。途中の部分の削除、動画の結合、スマートカット（どのフレームからでもカット）、音声トラックと字幕の選択ができるようになります。</string>
+    <string name="tour_next">次へ</string>
+    <string name="tour_skip">スキップ</string>
+    <string name="tour_done">完了</string>
+    <string name="menu_tour">ツアーを表示</string>
 </resources>

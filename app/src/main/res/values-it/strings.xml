@@ -87,4 +87,16 @@
     <string name="export_folder_choose">Scegli cartella…</string>
     <string name="export_folder_default">Usa %1$s</string>
     <string name="export_error_folder">La cartella di esportazione non è più utilizzabile. Scegline un’altra nel menu, in Cartella di esportazione.</string>
+    <string name="tour_welcome">Benvenuto in Kerf! Questo breve tour mostra un taglio semplice. Kerf copia il video invece di ricodificarlo, quindi non si perde qualità.</string>
+    <string name="tour_timeline">La timeline: trascina per spostare la testina. Pizzica con due dita per ingrandire. Poi la barra sotto scorre la vista, e un tocco vicino alla sua linea riporta la testina.</string>
+    <string name="tour_marks">Segna una parte alla testina con Inizio e Fine. Toccando di nuovo un pulsante dove si trova il suo segno, il segno viene rimosso.</string>
+    <string name="tour_cut">Rimuovi taglia via la parte segnata, Mantieni tiene solo quella parte. Annulla annulla qualsiasi passo.</string>
+    <string name="tour_jump">Questo pulsante salta da segno a segno e da taglio a taglio. Nella modalità Punti di taglio sposti quello selezionato trascinando o con i pulsanti di passo.</string>
+    <string name="tour_steps">I pulsanti esterni vanno da fotogramma chiave a fotogramma chiave, quelli interni fotogramma per fotogramma. Tieni premuto un pulsante per continuare.</string>
+    <string name="tour_save">Risultato riproduce il video modificato. Salva lo scrive come nuovo file; l’originale resta intatto.</string>
+    <string name="tour_pro">Kerf Pro è un acquisto una tantum nel menu. Aggiunge la rimozione di parti dal mezzo, l’unione di video, il taglio intelligente (tagli a qualsiasi fotogramma) e la scelta delle tracce audio e dei sottotitoli.</string>
+    <string name="tour_next">Avanti</string>
+    <string name="tour_skip">Salta</string>
+    <string name="tour_done">Fine</string>
+    <string name="menu_tour">Mostra tour</string>
 </resources>

@@ -270,6 +270,9 @@ class EditorViewModel(
 
     private var openJob: Job? = null
 
+    /** The tour of the editor; it starts by itself on the first video opened. */
+    val tour = Tour(application.settings)
+
     /**
      * The history before the drag in progress: each move of a mark, a cut or a selection is pushed
      * onto it, so a whole drag is one undo step.
@@ -341,6 +344,7 @@ class EditorViewModel(
                         showThumbnails(Thumbnails(app, sequence))
                         val (restored, positionUs) = sequence.restore(saved)
                         val ready = restored.copy(smartCutSupport = support, message = support?.reason())
+                        tour.startIfNew()
                         val (item, itemUs) = sequence.toItem(positionUs)
                         preview.showSequence(sequence, item, itemUs)
                         _positionUs.value = positionUs

@@ -87,4 +87,16 @@
     <string name="export_folder_choose">Pilih folder…</string>
     <string name="export_folder_default">Gunakan %1$s</string>
     <string name="export_error_folder">Folder ekspor tidak dapat digunakan lagi. Pilih folder lain di menu Folder ekspor.</string>
+    <string name="tour_welcome">Selamat datang di Kerf! Tur singkat ini menunjukkan potongan sederhana. Kerf menyalin video alih-alih mengenkodenya ulang, sehingga kualitasnya tidak berkurang.</string>
+    <string name="tour_timeline">Linimasa: seret untuk memindahkan posisi putar. Cubit dengan dua jari untuk memperbesar. Lalu bilah di bawahnya menggulir tampilan, dan ketukan di dekat garisnya membawa posisi putar kembali.</string>
+    <string name="tour_marks">Tandai bagian di posisi putar dengan Awal dan Akhir. Mengetuk tombol lagi di tempat tandanya berada akan menghapus tanda itu.</string>
+    <string name="tour_cut">Hapus memotong bagian yang ditandai, Simpan hanya menyimpan bagian itu. Urungkan membatalkan langkah apa pun.</string>
+    <string name="tour_jump">Tombol ini melompat dari tanda ke tanda dan dari potongan ke potongan. Dalam mode Titik potong, Anda memindahkan titik yang dipilih dengan menyeret atau dengan tombol langkah.</string>
+    <string name="tour_steps">Tombol luar melompat dari keyframe ke keyframe, tombol dalam per frame. Tahan tombol untuk terus bergerak.</string>
+    <string name="tour_save">Hasil memutar video yang sudah diedit. Simpan menuliskannya sebagai file baru; file asli tetap utuh.</string>
+    <string name="tour_pro">Kerf Pro adalah pembelian sekali bayar di menu. Fitur ini menambahkan penghapusan bagian di tengah, penggabungan video, potong pintar (potongan di frame mana pun), dan pemilihan trek audio serta subtitel.</string>
+    <string name="tour_next">Berikutnya</string>
+    <string name="tour_skip">Lewati</string>
+    <string name="tour_done">Selesai</string>
+    <string name="menu_tour">Tampilkan tur</string>
 </resources>

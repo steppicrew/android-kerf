@@ -87,4 +87,16 @@
     <string name="export_folder_choose">폴더 선택…</string>
     <string name="export_folder_default">%1$s 사용</string>
     <string name="export_error_folder">내보내기 폴더를 더 이상 사용할 수 없습니다. 메뉴의 내보내기 폴더에서 다른 폴더를 선택하세요.</string>
+    <string name="tour_welcome">Kerf에 오신 것을 환영합니다! 이 짧은 둘러보기에서 간단한 자르기를 보여 드립니다. Kerf는 동영상을 다시 인코딩하지 않고 복사하므로 화질이 떨어지지 않습니다.</string>
+    <string name="tour_timeline">타임라인: 드래그하면 재생 위치가 움직입니다. 두 손가락으로 오므리거나 벌려 확대합니다. 그러면 아래 막대로 화면을 옮길 수 있고, 그 선 근처를 탭하면 재생 위치로 돌아옵니다.</string>
+    <string name="tour_marks">재생 위치에서 시작과 끝으로 구간을 표시합니다. 표시가 있는 위치에서 버튼을 다시 탭하면 표시가 사라집니다.</string>
+    <string name="tour_cut">삭제는 표시한 구간을 잘라내고, 유지는 그 구간만 남깁니다. 실행 취소로 어떤 단계든 되돌릴 수 있습니다.</string>
+    <string name="tour_jump">이 버튼은 표시에서 표시로, 자른 곳에서 자른 곳으로 이동합니다. 컷 지점 모드에서는 선택한 지점을 드래그하거나 단계 버튼으로 옮길 수 있습니다.</string>
+    <string name="tour_steps">바깥쪽 버튼은 키프레임 단위로, 안쪽 버튼은 한 프레임씩 이동합니다. 버튼을 길게 누르면 계속 이동합니다.</string>
+    <string name="tour_save">결과는 편집한 동영상을 재생합니다. 저장하면 새 파일로 기록되며 원본은 그대로입니다.</string>
+    <string name="tour_pro">Kerf Pro는 메뉴에서 한 번만 구매하면 됩니다. 중간 부분 삭제, 동영상 합치기, 스마트 컷(어느 프레임에서든 자르기), 오디오 및 자막 트랙 선택이 추가됩니다.</string>
+    <string name="tour_next">다음</string>
+    <string name="tour_skip">건너뛰기</string>
+    <string name="tour_done">완료</string>
+    <string name="menu_tour">둘러보기 보기</string>
 </resources>

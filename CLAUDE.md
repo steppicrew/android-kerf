@@ -99,6 +99,10 @@ Public page (linked from Play): https://steppicrew.github.io/android-kerf/
 - Two tools for one finger on the timeline (`Tool`): **Playhead** (tap/drag seeks, hold-drag
   selects) and **Cut points** (tap selects the nearest mark or cut, a drag anywhere moves the selected
   one relatively, the step buttons move it). Never guess from where a finger lands what it meant.
+- A tour (`ui/Tour.kt`) starts on the first video opened and from the menu: coach marks that light up
+  editor parts (`Modifier.tourTarget`) with a short text each. Texts name visible labels exactly
+  (e.g. the Cut points switch); a new editor part worth explaining gets a step. Debug intents hide it
+  (`--ez kerf.debug.tour true` shows it).
 - The screen stays on while playing and exporting (`KeepScreenOn`)
 - What the user sees is what gets cut: the UI shows only cut points the export can produce
 - Never block the UI thread; export runs in the background with progress and cancel
