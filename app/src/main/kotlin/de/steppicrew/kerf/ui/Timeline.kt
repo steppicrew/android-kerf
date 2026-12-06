@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ColorScheme
@@ -21,6 +22,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -63,7 +65,8 @@ import kotlin.math.roundToInt
  * selects a range from where it was held ([onSelect]). Moving cut points: a tap selects the cut
  * point nearest to it ([onBorderSelect]), and a drag anywhere moves the selected one by as much as
  * the finger moves ([onBorderDrag]), so it need not be hit exactly. In both, two fingers zoom and
- * pan; the visible part follows the playhead, and a bar at the bottom shows where it lies while zoomed.
+ * pan, even when the second finger comes late: what the first one started is then undone. The
+ * visible part follows the playhead; while zoomed, a scrollbar below moves it without the playhead.
  */
 @Composable
 fun Timeline(
@@ -92,7 +95,7 @@ fun Timeline(
     val borders =
         marks.map { (mark, us) -> Border.OfMark(mark) to us } + cuts.map { (edge, us) -> Border.OfCut(edge) to us }
     val gestures by rememberUpdatedState(
-        TimelineGestures(tool, borders, selected, onScrub, onScrubEnd, onSelect, onBorderSelect, onBorderDrag),
+        TimelineGestures(tool, positionUs, borders, selected, onScrub, onScrubEnd, onSelect, onBorderSelect, onBorderDrag),
     )
     var window by remember(durationUs) { mutableStateOf(TimeWindow(0, durationUs)) }
     // Playing, stepping or jumping to a mark off screen brings the playhead back into view.
@@ -107,46 +110,41 @@ fun Timeline(
     // The visible slots, the one under the playhead's neighbourhood first: left to right is good enough.
     LaunchedEffect(thumbnails, slots) { thumbnails?.want(slots.map { it.keyframeUs }.distinct()) }
 
-    Canvas(
-        modifier
-            .fillMaxWidth()
-            .height(TIMELINE_HEIGHT.dp)
-            .clipToBounds()
-            .onSizeChanged { widthPx = it.width }
-            .pointerInput(durationUs) {
-                awaitEachGesture {
-                    val width = size.width.toFloat()
-                    val scale = TimeScale(width, window)
-                    val down = awaitFirstDown()
-                    val (gesture, at) = classify(down)
-                    // Read after the touch, not before it: the last gesture may have changed what is selected.
-                    val handler = gestures
-                    when (gesture) {
-                        Gesture.ZOOM ->
-                            pinch {
-                                zoom,
-                                panX,
-                                focusX,
-                                ->
-                                window = window.zoomed(zoom, panX / width, focusX / width, durationUs)
-                            }
-                        Gesture.HOLD -> haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        else -> Unit
+    Column(modifier) {
+        Canvas(
+            Modifier
+                .fillMaxWidth()
+                .height(TIMELINE_HEIGHT.dp)
+                .clipToBounds()
+                .onSizeChanged { widthPx = it.width }
+                .pointerInput(durationUs) {
+                    awaitEachGesture {
+                        val width = size.width.toFloat()
+                        val scale = TimeScale(width, window)
+                        val down = awaitFirstDown()
+                        val (gesture, at) = classify(down)
+                        // Read after the touch, not before it: the last gesture may have changed what is selected.
+                        val handler = gestures
+                        if (gesture == Gesture.HOLD) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        // A second finger at any time zooms; what the first one started is undone.
+                        val zoom = gesture == Gesture.ZOOM || with(handler) { handle(gesture, scale, down, at) }
+                        if (zoom) {
+                            pinch { zoom, panX, focusX -> window = window.zoomed(zoom, panX / width, focusX / width, durationUs) }
+                        }
                     }
-                    if (gesture != Gesture.ZOOM) with(handler) { handle(gesture, scale, down, at) }
-                }
-            },
-    ) {
-        val scale = TimeScale(size.width, window)
-        drawTrack(scale, keptSegments, ticksUs, colors) { top, height ->
-            if (thumbnails != null) drawThumbnails(scale, slots, thumbnails, top, height)
+                },
+        ) {
+            val scale = TimeScale(size.width, window)
+            drawTrack(scale, keptSegments, ticksUs, colors) { top, height ->
+                if (thumbnails != null) drawThumbnails(scale, slots, thumbnails, top, height)
+            }
+            drawCuts(scale, cuts, (selected as? Border.OfCut)?.edge, colors)
+            drawGuides(scale, snapsUs, boundariesUs, colors)
+            drawSelection(scale, selection, marks, (selected as? Border.OfMark)?.mark, colors)
+            val x = scale.x(positionUs)
+            drawMarker(colors.primary, x, colors, width = 2)
         }
-        drawCuts(scale, cuts, (selected as? Border.OfCut)?.edge, colors)
-        drawGuides(scale, snapsUs, boundariesUs, colors)
-        drawSelection(scale, selection, marks, (selected as? Border.OfMark)?.mark, colors)
-        val x = scale.x(positionUs)
-        drawMarker(colors.primary, x, colors, width = 2)
-        if (window.spanUs < durationUs) drawOverview(window, durationUs, colors)
+        Scrollbar(window, durationUs, positionUs) { window = it }
     }
 }
 
@@ -170,6 +168,18 @@ private data class TimeWindow(
         val start = (focusUs - (focus + pan) * span).toLong()
         return TimeWindow(start.coerceIn(0, durationUs - span), span)
     }
+
+    /** One of the same size centred on [us], within the video. */
+    fun centredOn(
+        us: Long,
+        durationUs: Long,
+    ): TimeWindow = TimeWindow((us - spanUs / 2).coerceIn(0, durationUs - spanUs), spanUs)
+
+    /** Moved by [deltaUs], within the video. */
+    fun movedBy(
+        deltaUs: Long,
+        durationUs: Long,
+    ): TimeWindow = copy(startUs = (startUs + deltaUs).coerceIn(0, durationUs - spanUs))
 
     /** This window if it shows [us], else one of the same size centred on it. */
     fun showing(
@@ -218,23 +228,33 @@ private suspend fun AwaitPointerEventScope.classify(down: PointerInputChange): P
     return result ?: (Gesture.HOLD to down.position.x)
 }
 
-/** Follows the pointer until it is lifted, reporting each x; returns the last one. */
+/**
+ * Follows the pointer until it is lifted, reporting each x; returns the last one, or null if a
+ * second finger joined: the gesture is then a zoom, and what the first finger did is undone.
+ */
 private suspend fun AwaitPointerEventScope.follow(
     down: PointerInputChange,
     fromX: Float,
     onMove: (Float) -> Unit,
-): Float {
+): Float? {
     var x = fromX
-    drag(down.id) { change ->
-        x = change.position.x
-        onMove(x)
-        change.consume()
+    while (true) {
+        val event = awaitPointerEvent()
+        if (event.changes.count { it.pressed } > 1) return null
+        val change = event.changes.firstOrNull { it.id == down.id }
+        if (change == null || !change.pressed) return x
+        if (change.positionChanged()) {
+            x = change.position.x
+            onMove(x)
+            change.consume()
+        }
     }
-    return x
 }
 
 private class TimelineGestures(
     val tool: Tool,
+    /** Where the playhead is: a drag that turns into a zoom puts it back here. */
+    val positionUs: Long,
     val borders: List<Pair<Border, Long>>,
     val selected: Border?,
     val onScrub: (Long) -> Unit,
@@ -243,33 +263,44 @@ private class TimelineGestures(
     val onBorderSelect: (Border) -> Unit,
     val onBorderDrag: (Border, Long, Boolean) -> Unit,
 ) {
+    /** Returns true if a second finger joined: the caller goes on with a zoom. */
     suspend fun AwaitPointerEventScope.handle(
         gesture: Gesture,
         scale: TimeScale,
         down: PointerInputChange,
         atX: Float,
-    ) {
-        if (tool == Tool.CUT_POINTS) moveCutPoint(gesture, scale, down, atX) else movePlayhead(gesture, scale, down, atX)
-    }
+    ): Boolean = if (tool == Tool.CUT_POINTS) moveCutPoint(gesture, scale, down, atX) else movePlayhead(gesture, scale, down, atX)
 
     private suspend fun AwaitPointerEventScope.movePlayhead(
         gesture: Gesture,
         scale: TimeScale,
         down: PointerInputChange,
         atX: Float,
-    ) {
+    ): Boolean {
         val select = onSelect
-        when {
-            gesture == Gesture.TAP -> onScrubEnd(scale.us(atX))
+        return when {
+            gesture == Gesture.TAP -> {
+                onScrubEnd(scale.us(atX))
+                false
+            }
             gesture == Gesture.HOLD && select != null -> {
                 val from = scale.us(down.position.x)
+                var lastX = atX
                 select(from, from, false)
-                val last = follow(down, atX) { select(from, scale.us(it), false) }
-                select(from, scale.us(last), true)
+                val last =
+                    follow(down, atX) {
+                        lastX = it
+                        select(from, scale.us(it), false)
+                    }
+                select(from, scale.us(last ?: lastX), true)
+                last == null
             }
             else -> {
                 onScrub(scale.us(atX))
-                onScrubEnd(scale.us(follow(down, atX) { onScrub(scale.us(it)) }))
+                val last = follow(down, atX) { onScrub(scale.us(it)) }
+                // A second finger: a zoom, so the playhead goes back to where it was.
+                onScrubEnd(if (last == null) positionUs else scale.us(last))
+                last == null
             }
         }
     }
@@ -279,18 +310,20 @@ private class TimelineGestures(
         scale: TimeScale,
         down: PointerInputChange,
         atX: Float,
-    ) {
-        val nearest = borders.minByOrNull { abs(scale.x(it.second) - down.position.x) } ?: return
-        if (gesture == Gesture.TAP) {
-            onBorderSelect(nearest.first)
-            return
+    ): Boolean {
+        val nearest = borders.minByOrNull { abs(scale.x(it.second) - down.position.x) }
+        if (nearest == null || gesture == Gesture.TAP) {
+            nearest?.let { onBorderSelect(it.first) }
+            return false
         }
         // A drag moves the selected cut point (or, with none, the nearest) by the finger's movement.
         val (border, fromUs) = borders.firstOrNull { it.first == selected } ?: nearest
         val downUs = scale.us(down.position.x)
         onBorderDrag(border, fromUs + scale.us(atX) - downUs, false)
         val last = follow(down, atX) { onBorderDrag(border, fromUs + scale.us(it) - downUs, false) }
-        onBorderDrag(border, fromUs + scale.us(last) - downUs, true)
+        // A second finger: a zoom, so the cut point goes back to where it was.
+        onBorderDrag(border, if (last == null) fromUs else fromUs + scale.us(last) - downUs, true)
+        return last == null
     }
 }
 
@@ -303,17 +336,63 @@ private class TimeScale(
     fun us(x: Float): Long = window.startUs + ((x.toDouble() / width).coerceIn(0.0, 1.0) * window.spanUs).toLong()
 }
 
-/** While zoomed: a thin bar along the bottom, the visible part highlighted. */
-private fun DrawScope.drawOverview(
+/**
+ * Below the timeline while zoomed: the whole video as a bar, the visible part as a thumb and the
+ * playhead as a tick. Dragging scrolls the view without moving the playhead; a tap elsewhere moves
+ * the view there, onto the playhead if near its tick.
+ */
+@Composable
+private fun Scrollbar(
     window: TimeWindow,
     durationUs: Long,
-    colors: ColorScheme,
+    positionUs: Long,
+    onScroll: (TimeWindow) -> Unit,
 ) {
-    val height = OVERVIEW_HEIGHT.dp.toPx()
-    val top = size.height - height
-    drawRect(colors.outlineVariant, Offset(0f, top), Size(size.width, height))
-    val left = size.width * window.startUs / durationUs
-    drawRect(colors.primary, Offset(left, top), Size(maxOf(size.width * window.spanUs / durationUs, height), height))
+    val colors = MaterialTheme.colorScheme
+    val currentWindow by rememberUpdatedState(window)
+    val currentPosition by rememberUpdatedState(positionUs)
+    Canvas(
+        Modifier
+            .fillMaxWidth()
+            .height(SCROLLBAR_HEIGHT.dp)
+            .pointerInput(durationUs) {
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    val start = currentWindow
+                    if (start.spanUs >= durationUs) return@awaitEachGesture
+                    val usPerPx = durationUs / size.width.toDouble()
+                    val x = down.position.x
+                    val onThumb = x * usPerPx in start.startUs.toDouble()..(start.startUs + start.spanUs).toDouble()
+                    val base =
+                        if (onThumb) {
+                            start
+                        } else {
+                            val nearPlayhead = abs(x - currentPosition / usPerPx) < viewConfiguration.touchSlop * 2
+                            val target = if (nearPlayhead) currentPosition else (x * usPerPx).toLong()
+                            start.centredOn(target, durationUs).also(onScroll)
+                        }
+                    drag(down.id) { change ->
+                        onScroll(base.movedBy(((change.position.x - x) * usPerPx).toLong(), durationUs))
+                        change.consume()
+                    }
+                }
+            },
+    ) {
+        if (window.spanUs >= durationUs) return@Canvas
+        val bar = SCROLLBAR_TRACK.dp.toPx()
+        val thumb = SCROLLBAR_THUMB.dp.toPx()
+        drawRect(colors.outlineVariant, Offset(0f, (size.height - bar) / 2), Size(size.width, bar))
+        val left = size.width * window.startUs / durationUs
+        val width = maxOf(size.width * window.spanUs / durationUs, thumb)
+        drawRoundRect(
+            colors.primary,
+            Offset(left, (size.height - thumb) / 2),
+            Size(width, thumb),
+            CornerRadius(thumb / 2),
+        )
+        val playX = size.width * positionUs / durationUs
+        drawLine(colors.onSurface, Offset(playX, 0f), Offset(playX, size.height), strokeWidth = 2.dp.toPx())
+    }
 }
 
 /** Removed parts tinted over the full height, kept segments as a solid track, then the ticks. */
@@ -527,6 +606,8 @@ private const val SNAP_DASH = 3
 
 // Zooming in stops at half a second across the timeline, a dozen or so frames.
 private const val MIN_SPAN_US = 500_000L
-private const val OVERVIEW_HEIGHT = 3
+private const val SCROLLBAR_HEIGHT = 24
+private const val SCROLLBAR_TRACK = 4
+private const val SCROLLBAR_THUMB = 12
 
 private const val HANDLE_ASPECT = 1.5f
