@@ -25,12 +25,14 @@ import de.steppicrew.kerf.billing.RestoreResult
 import de.steppicrew.kerf.entitlement
 import kotlinx.coroutines.launch
 
-/** Everything beyond the main actions: closing the video, Kerf Pro, restoring it, and debug switches. */
+/** Everything beyond the main actions: closing the video, joining, smart cut, Kerf Pro, restoring it, and debug switches. */
 @Composable
 fun OverflowMenu(
+    smartCut: Boolean,
     onShowPro: () -> Unit,
     onClose: () -> Unit,
     onAppend: () -> Unit,
+    onSmartCut: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val entitlement = context.entitlement
@@ -59,27 +61,22 @@ fun OverflowMenu(
                 },
             )
             DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_smart_cut)) },
+                // Pro: without it, the paywall opens instead of switching it on.
+                trailingIcon = { if (pro.isPro) Checkbox(checked = smartCut, onCheckedChange = null) else ProLabel() },
+                onClick = {
+                    open = false
+                    onSmartCut(!smartCut)
+                },
+            )
+            DropdownMenuItem(
                 text = { Text(stringResource(if (pro.isPro) R.string.menu_pro_unlocked else R.string.menu_pro)) },
                 onClick = {
                     open = false
                     onShowPro()
                 },
             )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.menu_restore)) },
-                onClick = {
-                    open = false
-                    scope.launch {
-                        val message =
-                            when (entitlement.refresh()) {
-                                RestoreResult.RESTORED -> R.string.restore_done
-                                RestoreResult.NOT_FOUND -> R.string.restore_none
-                                RestoreResult.UNAVAILABLE -> R.string.restore_unavailable
-                            }
-                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                    }
-                },
-            )
+            RestoreItem(onDone = { open = false })
             if (DebugFlags.CAN_FAKE_PRO) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.menu_fake_pro)) },
@@ -89,4 +86,26 @@ fun OverflowMenu(
             }
         }
     }
+}
+
+/** "Restore purchase": asks Google Play again and says what it found. */
+@Composable
+private fun RestoreItem(onDone: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.menu_restore)) },
+        onClick = {
+            onDone()
+            scope.launch {
+                val message =
+                    when (context.entitlement.refresh()) {
+                        RestoreResult.RESTORED -> R.string.restore_done
+                        RestoreResult.NOT_FOUND -> R.string.restore_none
+                        RestoreResult.UNAVAILABLE -> R.string.restore_unavailable
+                    }
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            }
+        },
+    )
 }

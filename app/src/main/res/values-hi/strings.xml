@@ -75,4 +75,10 @@
     <string name="track_stereo">स्टीरियो</string>
     <string name="track_channels">%1$d चैनल</string>
     <string name="mark_is_set">सेट है</string>
+    <string name="menu_smart_cut">स्मार्ट कट</string>
+    <string name="smart_cut_on">स्मार्ट कट चालू है: कट किसी भी फ़्रेम से शुरू हो सकते हैं। सिर्फ़ अगले कीफ़्रेम तक के फ़्रेम फिर से एन्कोड होते हैं।</string>
+    <string name="smart_cut_codec">स्मार्ट कट सिर्फ़ H.264 और HEVC वीडियो के साथ काम करता है। कट कीफ़्रेम पर ही रहेंगे।</string>
+    <string name="smart_cut_hdr">स्मार्ट कट अभी HDR या 10-बिट वीडियो के साथ काम नहीं करता। कट कीफ़्रेम पर ही रहेंगे।</string>
+    <string name="smart_cut_device">यह डिवाइस इस वीडियो को फिर से एन्कोड नहीं कर सकता, इसलिए स्मार्ट कट संभव नहीं है। कट कीफ़्रेम पर ही रहेंगे।</string>
+    <string name="export_error_smart_cut">इस वीडियो के लिए स्मार्ट कट नहीं हो पाया। कृपया स्मार्ट कट बंद करके फिर से सेव करें।</string>
 </resources>

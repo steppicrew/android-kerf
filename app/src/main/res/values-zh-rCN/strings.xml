@@ -75,4 +75,10 @@
     <string name="track_stereo">立体声</string>
     <string name="track_channels">%1$d 声道</string>
     <string name="mark_is_set">已设置</string>
+    <string name="menu_smart_cut">智能剪切</string>
+    <string name="smart_cut_on">智能剪切已开启：剪切可以从任意帧开始。只有到下一个关键帧之前的帧会被重新编码。</string>
+    <string name="smart_cut_codec">智能剪切仅适用于 H.264 和 HEVC 视频。剪切仍在关键帧处。</string>
+    <string name="smart_cut_hdr">智能剪切暂不支持 HDR 或 10 位视频。剪切仍在关键帧处。</string>
+    <string name="smart_cut_device">此设备无法重新编码该视频，因此无法使用智能剪切。剪切仍在关键帧处。</string>
+    <string name="export_error_smart_cut">此视频的智能剪切失败。请关闭智能剪切后重新保存。</string>
 </resources>

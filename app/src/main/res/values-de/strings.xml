@@ -75,4 +75,10 @@
     <string name="track_stereo">Stereo</string>
     <string name="track_channels">%1$d Kanäle</string>
     <string name="mark_is_set">Gesetzt</string>
+    <string name="menu_smart_cut">Smart Cut</string>
+    <string name="smart_cut_on">Smart Cut ist an: Schnitte können bei jedem Bild beginnen. Nur die Bilder bis zum nächsten Keyframe werden neu codiert.</string>
+    <string name="smart_cut_codec">Smart Cut geht nur mit H.264- und HEVC-Videos. Schnitte bleiben bei Keyframes.</string>
+    <string name="smart_cut_hdr">Smart Cut geht noch nicht mit HDR- oder 10-Bit-Videos. Schnitte bleiben bei Keyframes.</string>
+    <string name="smart_cut_device">Dieses Gerät kann das Video nicht neu codieren, daher geht Smart Cut nicht. Schnitte bleiben bei Keyframes.</string>
+    <string name="export_error_smart_cut">Smart Cut hat bei diesem Video nicht geklappt. Schalte Smart Cut aus und speichere noch einmal.</string>
 </resources>

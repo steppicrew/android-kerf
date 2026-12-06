@@ -189,4 +189,5 @@ val ExportError.message: Int
             ExportError.UNSUPPORTED -> R.string.export_error_unsupported
             ExportError.INCOMPATIBLE -> R.string.export_error_incompatible
             ExportError.WRITE_FAILED -> R.string.export_error_write
+            ExportError.SMART_CUT -> R.string.export_error_smart_cut
         }

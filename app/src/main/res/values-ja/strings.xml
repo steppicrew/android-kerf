@@ -75,4 +75,10 @@
     <string name="track_stereo">ステレオ</string>
     <string name="track_channels">%1$d チャンネル</string>
     <string name="mark_is_set">設定済み</string>
+    <string name="menu_smart_cut">スマートカット</string>
+    <string name="smart_cut_on">スマートカットがオンです。どのフレームからでもカットを始められます。次のキーフレームまでのフレームだけが再エンコードされます。</string>
+    <string name="smart_cut_codec">スマートカットは H.264 と HEVC の動画でのみ使えます。カットはキーフレームのままです。</string>
+    <string name="smart_cut_hdr">スマートカットは HDR や 10 ビットの動画にはまだ対応していません。カットはキーフレームのままです。</string>
+    <string name="smart_cut_device">この端末ではこの動画を再エンコードできないため、スマートカットは使えません。カットはキーフレームのままです。</string>
+    <string name="export_error_smart_cut">この動画ではスマートカットに失敗しました。スマートカットをオフにして、もう一度保存してください。</string>
 </resources>

@@ -75,4 +75,10 @@
     <string name="track_stereo">Stereo</string>
     <string name="track_channels">%1$d kanal</string>
     <string name="mark_is_set">Ayarlandı</string>
+    <string name="menu_smart_cut">Akıllı kesim</string>
+    <string name="smart_cut_on">Akıllı kesim açık: kesimler herhangi bir karede başlayabilir. Yalnızca bir sonraki anahtar kareye kadar olan kareler yeniden kodlanır.</string>
+    <string name="smart_cut_codec">Akıllı kesim yalnızca H.264 ve HEVC videolarla çalışır. Kesimler anahtar karelerde kalır.</string>
+    <string name="smart_cut_hdr">Akıllı kesim henüz HDR veya 10 bit videolarla çalışmıyor. Kesimler anahtar karelerde kalır.</string>
+    <string name="smart_cut_device">Bu cihaz bu videoyu yeniden kodlayamıyor, bu yüzden akıllı kesim mümkün değil. Kesimler anahtar karelerde kalır.</string>
+    <string name="export_error_smart_cut">Akıllı kesim bu videoda başarısız oldu. Lütfen akıllı kesimi kapatıp yeniden kaydedin.</string>
 </resources>

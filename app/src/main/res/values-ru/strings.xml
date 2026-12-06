@@ -75,4 +75,10 @@
     <string name="track_stereo">Стерео</string>
     <string name="track_channels">Каналов: %1$d</string>
     <string name="mark_is_set">Установлена</string>
+    <string name="menu_smart_cut">Умная обрезка</string>
+    <string name="smart_cut_on">Умная обрезка включена: фрагменты могут начинаться с любого кадра. Перекодируются только кадры до следующего ключевого кадра.</string>
+    <string name="smart_cut_codec">Умная обрезка работает только с видео H.264 и HEVC. Обрезка остаётся по ключевым кадрам.</string>
+    <string name="smart_cut_hdr">Умная обрезка пока не работает с HDR и 10-битными видео. Обрезка остаётся по ключевым кадрам.</string>
+    <string name="smart_cut_device">Это устройство не может перекодировать видео, поэтому умная обрезка невозможна. Обрезка остаётся по ключевым кадрам.</string>
+    <string name="export_error_smart_cut">Умная обрезка не удалась для этого видео. Выключите её и сохраните ещё раз.</string>
 </resources>

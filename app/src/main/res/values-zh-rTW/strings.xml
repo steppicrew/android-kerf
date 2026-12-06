@@ -75,4 +75,10 @@
     <string name="track_stereo">立體聲</string>
     <string name="track_channels">%1$d 聲道</string>
     <string name="mark_is_set">已設定</string>
+    <string name="menu_smart_cut">智慧剪輯</string>
+    <string name="smart_cut_on">智慧剪輯已開啟：剪輯可以從任何影格開始。只有到下一個關鍵影格之前的影格會重新編碼。</string>
+    <string name="smart_cut_codec">智慧剪輯僅適用於 H.264 和 HEVC 影片。剪輯仍在關鍵影格處。</string>
+    <string name="smart_cut_hdr">智慧剪輯暫不支援 HDR 或 10 位元影片。剪輯仍在關鍵影格處。</string>
+    <string name="smart_cut_device">此裝置無法重新編碼這部影片，因此無法使用智慧剪輯。剪輯仍在關鍵影格處。</string>
+    <string name="export_error_smart_cut">這部影片的智慧剪輯失敗。請關閉智慧剪輯後重新儲存。</string>
 </resources>

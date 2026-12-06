@@ -75,4 +75,10 @@
     <string name="track_stereo">Stereo</string>
     <string name="track_channels">%1$d kanalen</string>
     <string name="mark_is_set">Ingesteld</string>
+    <string name="menu_smart_cut">Slim knippen</string>
+    <string name="smart_cut_on">Slim knippen staat aan: knippunten kunnen bij elk beeld beginnen. Alleen de beelden tot het volgende keyframe worden opnieuw gecodeerd.</string>
+    <string name="smart_cut_codec">Slim knippen werkt alleen met H.264- en HEVC-video\'s. Knippunten blijven bij keyframes.</string>
+    <string name="smart_cut_hdr">Slim knippen werkt nog niet met HDR- of 10-bit-video\'s. Knippunten blijven bij keyframes.</string>
+    <string name="smart_cut_device">Dit apparaat kan deze video niet opnieuw coderen, dus slim knippen is niet mogelijk. Knippunten blijven bij keyframes.</string>
+    <string name="export_error_smart_cut">Slim knippen is mislukt voor deze video. Zet slim knippen uit en sla opnieuw op.</string>
 </resources>

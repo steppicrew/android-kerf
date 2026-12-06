@@ -75,4 +75,10 @@
     <string name="track_stereo">Stéréo</string>
     <string name="track_channels">%1$d canaux</string>
     <string name="mark_is_set">Placée</string>
+    <string name="menu_smart_cut">Coupe intelligente</string>
+    <string name="smart_cut_on">La coupe intelligente est activée : les coupes peuvent commencer à n\'importe quelle image. Seules les images jusqu\'à la prochaine image clé sont réencodées.</string>
+    <string name="smart_cut_codec">La coupe intelligente ne fonctionne qu\'avec les vidéos H.264 et HEVC. Les coupes restent sur les images clés.</string>
+    <string name="smart_cut_hdr">La coupe intelligente ne fonctionne pas encore avec les vidéos HDR ou 10 bits. Les coupes restent sur les images clés.</string>
+    <string name="smart_cut_device">Cet appareil ne peut pas réencoder cette vidéo, la coupe intelligente est donc impossible. Les coupes restent sur les images clés.</string>
+    <string name="export_error_smart_cut">La coupe intelligente a échoué pour cette vidéo. Désactive-la et enregistre à nouveau.</string>
 </resources>

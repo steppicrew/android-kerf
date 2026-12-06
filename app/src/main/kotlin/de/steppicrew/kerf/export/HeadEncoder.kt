@@ -32,6 +32,11 @@ class EncodedHead(
     val tookMs: Long,
 )
 
+/** Whether a video can be smart cut here, or why not. */
+enum class SmartCutSupport { SUPPORTED, CODEC, HDR, DEVICE }
+
+private val SMART_MIMES = setOf(MediaFormat.MIMETYPE_VIDEO_AVC, MediaFormat.MIMETYPE_VIDEO_HEVC)
+
 /** The device cannot re-encode this video (codec, size, profile), so the cut stays at a keyframe. */
 class HeadEncodingException(
     message: String,
@@ -52,14 +57,27 @@ object HeadEncoder {
         fromUs: Long,
         toUs: Long,
     ): EncodedHead {
+        try {
+            return encodeOrThrow(context, uri, fromUs, toUs)
+        } catch (e: IllegalStateException) {
+            // MediaCodec reports its failures, CodecException included, as IllegalStateException.
+            throw HeadEncodingException("Re-encoding failed", e)
+        } catch (e: IllegalArgumentException) {
+            throw HeadEncodingException("Re-encoding failed", e)
+        }
+    }
+
+    private fun encodeOrThrow(
+        context: Context,
+        uri: Uri,
+        fromUs: Long,
+        toUs: Long,
+    ): EncodedHead {
         val started = SystemClock.elapsedRealtime()
         val extractor = MediaExtractor()
         try {
             extractor.setDataSource(context, uri, null)
-            val track =
-                (0 until extractor.trackCount).firstOrNull {
-                    extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true
-                } ?: throw HeadEncodingException("No video track")
+            val track = videoTrack(extractor) ?: throw HeadEncodingException("No video track")
             extractor.selectTrack(track)
             val source = extractor.getTrackFormat(track)
             val mime = source.getString(MediaFormat.KEY_MIME)!!
@@ -71,6 +89,63 @@ object HeadEncoder {
         } finally {
             extractor.release()
         }
+    }
+
+    /** Whether the video in [uri] can be smart cut on this device: H.264 or HEVC, 8-bit SDR, an encoder for its size. */
+    fun check(
+        context: Context,
+        uri: Uri,
+    ): SmartCutSupport {
+        val extractor = MediaExtractor()
+        return try {
+            extractor.setDataSource(context, uri, null)
+            val format = videoTrack(extractor)?.let { extractor.getTrackFormat(it) }
+            val mime = format?.getString(MediaFormat.KEY_MIME)
+            when {
+                format == null || mime !in SMART_MIMES -> SmartCutSupport.CODEC
+                isHdr(format) -> SmartCutSupport.HDR
+                encoderInfo(mime!!, format.getInteger(MediaFormat.KEY_WIDTH), format.getInteger(MediaFormat.KEY_HEIGHT)) == null ->
+                    SmartCutSupport.DEVICE
+                else -> SmartCutSupport.SUPPORTED
+            }
+        } catch (e: java.io.IOException) {
+            Log.w(TAG, "Cannot check $uri for smart cut", e)
+            SmartCutSupport.CODEC
+        } finally {
+            extractor.release()
+        }
+    }
+
+    private fun videoTrack(extractor: MediaExtractor): Int? =
+        (0 until extractor.trackCount).firstOrNull {
+            extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true
+        }
+
+    /** HDR (PQ or HLG) or 10-bit: the 8-bit Surface path would lose what makes it so. */
+    private fun isHdr(format: MediaFormat): Boolean {
+        val transfer = if (format.containsKey(MediaFormat.KEY_COLOR_TRANSFER)) format.getInteger(MediaFormat.KEY_COLOR_TRANSFER) else 0
+        val profile = if (format.containsKey(MediaFormat.KEY_PROFILE)) format.getInteger(MediaFormat.KEY_PROFILE) else 0
+        val tenBit =
+            when (format.getString(MediaFormat.KEY_MIME)) {
+                MediaFormat.MIMETYPE_VIDEO_HEVC -> profile != MediaCodecInfo.CodecProfileLevel.HEVCProfileMain && profile != 0
+                else -> profile == MediaCodecInfo.CodecProfileLevel.AVCProfileHigh10
+            }
+        return transfer == MediaFormat.COLOR_TRANSFER_ST2084 || transfer == MediaFormat.COLOR_TRANSFER_HLG || tenBit
+    }
+
+    /** A hardware encoder for [mime] at this size if there is one, else any. */
+    private fun encoderInfo(
+        mime: String,
+        width: Int,
+        height: Int,
+    ): MediaCodecInfo? {
+        val candidates =
+            MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { info ->
+                info.isEncoder &&
+                    mime in info.supportedTypes.map { it.lowercase() } &&
+                    info.getCapabilitiesForType(mime).videoCapabilities?.isSizeSupported(width, height) == true
+            }
+        return candidates.firstOrNull { it.isHardwareAccelerated } ?: candidates.firstOrNull()
     }
 
     /** Twice the bits per second the source spends from the keyframe before [fromUs] to [toUs]. */
@@ -118,17 +193,7 @@ object HeadEncoder {
                 }
             }
         // Chosen by capabilities: findEncoderForFormat refuses a format whose bit rate is out of range.
-        val candidates =
-            MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { info ->
-                info.isEncoder && mime in info.supportedTypes.map { it.lowercase() }
-            }
-        val info =
-            candidates.firstOrNull {
-                it.isHardwareAccelerated &&
-                    it.getCapabilitiesForType(mime).videoCapabilities?.isSizeSupported(width, height) == true
-            }
-                ?: candidates.firstOrNull { it.getCapabilitiesForType(mime).videoCapabilities?.isSizeSupported(width, height) == true }
-                ?: throw HeadEncodingException("No encoder for $mime ${width}x$height")
+        val info = encoderInfo(mime, width, height) ?: throw HeadEncodingException("No encoder for $mime ${width}x$height")
         val caps = info.getCapabilitiesForType(mime)
         val range = caps.videoCapabilities!!.bitrateRange
         format.setInteger(MediaFormat.KEY_BIT_RATE, bitRate.coerceIn(range.lower, range.upper))
@@ -137,10 +202,8 @@ object HeadEncoder {
             format.removeKey(MediaFormat.KEY_PROFILE)
             format.removeKey(MediaFormat.KEY_LEVEL)
         }
-        val profiles = caps.profileLevels.joinToString { "${it.profile}/${it.level}" }
-        Log.i(TAG, "smart cut encoder ${info.name}: bit rate $range, profiles $profiles; asking $format")
-        val name = info.name
-        return MediaCodec.createByCodecName(name) to format
+        Log.i(TAG, "smart cut encoder ${info.name}: $format")
+        return MediaCodec.createByCodecName(info.name) to format
     }
 
     private fun frameRate(source: MediaFormat): Int =

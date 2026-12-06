@@ -106,6 +106,9 @@ class Entitlement(
     /** Appending a video to join it with the open one. */
     val allowsJoining: Boolean get() = state.value.isPro
 
+    /** Smart cut: cuts that start at any frame, re-encoding up to the next keyframe. */
+    val allowsSmartCut: Boolean get() = state.value.isPro
+
     /** Leaving audio or subtitle tracks out when saving; without Pro, all are kept. */
     val allowsTrackSelection: Boolean get() = state.value.isPro
 

@@ -75,4 +75,10 @@
     <string name="track_stereo">Stereo</string>
     <string name="track_channels">%1$d saluran</string>
     <string name="mark_is_set">Ditetapkan</string>
+    <string name="menu_smart_cut">Potong pintar</string>
+    <string name="smart_cut_on">Potong pintar aktif: potongan dapat dimulai di frame mana pun. Hanya frame sampai keyframe berikutnya yang dienkode ulang.</string>
+    <string name="smart_cut_codec">Potong pintar hanya berfungsi dengan video H.264 dan HEVC. Potongan tetap di keyframe.</string>
+    <string name="smart_cut_hdr">Potong pintar belum berfungsi dengan video HDR atau 10-bit. Potongan tetap di keyframe.</string>
+    <string name="smart_cut_device">Perangkat ini tidak dapat mengenkode ulang video ini, jadi potong pintar tidak bisa digunakan. Potongan tetap di keyframe.</string>
+    <string name="export_error_smart_cut">Potong pintar gagal untuk video ini. Matikan potong pintar dan simpan lagi.</string>
 </resources>

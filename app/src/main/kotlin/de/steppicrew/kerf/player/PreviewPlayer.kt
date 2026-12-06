@@ -10,7 +10,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.SeekParameters
-import de.steppicrew.kerf.edit.Segment
+import de.steppicrew.kerf.edit.Edit
 import de.steppicrew.kerf.edit.Sequence
 
 /**
@@ -62,19 +62,19 @@ class PreviewPlayer(
     }
 
     fun showResult(
-        segments: List<Segment>,
+        edit: Edit,
         index: Int,
         offsetUs: Long,
     ) {
         val items =
-            segments.map { segment ->
+            edit.segments.map { segment ->
                 val clipping =
                     MediaItem.ClippingConfiguration
                         .Builder()
                         .setStartPositionUs(segment.startUs)
                         .setEndPositionUs(segment.endUs)
-                        // The edit model guarantees it, which lets ExoPlayer join the clips seamlessly.
-                        .setStartsAtKeyFrame(true)
+                        // At a keyframe ExoPlayer joins the clips seamlessly; a smart cut start is exact.
+                        .setStartsAtKeyFrame(edit.source(segment).keyframes.isKeyframe(segment.startUs))
                         .build()
                 MediaItem
                     .Builder()

@@ -178,7 +178,13 @@ private fun Editor(
             FilledTonalIconButton(onClick = onExport) {
                 Icon(painterResource(R.drawable.ic_export), stringResource(R.string.export))
             }
-            OverflowMenu(onShowPro = { viewModel.showPro(true) }, onClose = viewModel::close, onAppend = appendVideo)
+            OverflowMenu(
+                smartCut = state.sequence.smartCut,
+                onShowPro = { viewModel.showPro(true) },
+                onClose = viewModel::close,
+                onAppend = appendVideo,
+                onSmartCut = viewModel::setSmartCut,
+            )
         }
         VideoView(viewModel.preview.player, Modifier.weight(1f).fillMaxWidth())
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

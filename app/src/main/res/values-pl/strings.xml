@@ -75,4 +75,10 @@
     <string name="track_stereo">Stereo</string>
     <string name="track_channels">Kanały: %1$d</string>
     <string name="mark_is_set">Ustawiony</string>
+    <string name="menu_smart_cut">Inteligentne cięcie</string>
+    <string name="smart_cut_on">Inteligentne cięcie jest włączone: cięcia mogą zaczynać się od dowolnej klatki. Ponownie kodowane są tylko klatki do następnej klatki kluczowej.</string>
+    <string name="smart_cut_codec">Inteligentne cięcie działa tylko z filmami H.264 i HEVC. Cięcia pozostają na klatkach kluczowych.</string>
+    <string name="smart_cut_hdr">Inteligentne cięcie nie działa jeszcze z filmami HDR ani 10-bitowymi. Cięcia pozostają na klatkach kluczowych.</string>
+    <string name="smart_cut_device">To urządzenie nie może ponownie zakodować tego filmu, więc inteligentne cięcie nie jest możliwe. Cięcia pozostają na klatkach kluczowych.</string>
+    <string name="export_error_smart_cut">Inteligentne cięcie nie powiodło się dla tego filmu. Wyłącz je i zapisz ponownie.</string>
 </resources>

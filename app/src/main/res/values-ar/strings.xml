@@ -75,4 +75,10 @@
     <string name="track_stereo">ستيريو</string>
     <string name="track_channels">%1$d قنوات</string>
     <string name="mark_is_set">مُعيَّنة</string>
+    <string name="menu_smart_cut">القص الذكي</string>
+    <string name="smart_cut_on">القص الذكي مفعّل: يمكن أن يبدأ القص من أي إطار. يُعاد ترميز الإطارات حتى الإطار الرئيسي التالي فقط.</string>
+    <string name="smart_cut_codec">يعمل القص الذكي مع فيديوهات H.264 وHEVC فقط. يبقى القص عند الإطارات الرئيسية.</string>
+    <string name="smart_cut_hdr">لا يعمل القص الذكي بعد مع فيديوهات HDR أو 10 بت. يبقى القص عند الإطارات الرئيسية.</string>
+    <string name="smart_cut_device">لا يستطيع هذا الجهاز إعادة ترميز هذا الفيديو، لذا لا يمكن استخدام القص الذكي. يبقى القص عند الإطارات الرئيسية.</string>
+    <string name="export_error_smart_cut">فشل القص الذكي لهذا الفيديو. أوقف القص الذكي واحفظ مرة أخرى.</string>
 </resources>

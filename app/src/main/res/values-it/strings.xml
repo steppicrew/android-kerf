@@ -75,4 +75,10 @@
     <string name="track_stereo">Stereo</string>
     <string name="track_channels">%1$d canali</string>
     <string name="mark_is_set">Impostato</string>
+    <string name="menu_smart_cut">Taglio intelligente</string>
+    <string name="smart_cut_on">Il taglio intelligente è attivo: i tagli possono iniziare da qualsiasi fotogramma. Solo i fotogrammi fino al prossimo fotogramma chiave vengono ricodificati.</string>
+    <string name="smart_cut_codec">Il taglio intelligente funziona solo con video H.264 e HEVC. I tagli restano sui fotogrammi chiave.</string>
+    <string name="smart_cut_hdr">Il taglio intelligente non funziona ancora con video HDR o a 10 bit. I tagli restano sui fotogrammi chiave.</string>
+    <string name="smart_cut_device">Questo dispositivo non può ricodificare questo video, quindi il taglio intelligente non è possibile. I tagli restano sui fotogrammi chiave.</string>
+    <string name="export_error_smart_cut">Il taglio intelligente non è riuscito per questo video. Disattivalo e salva di nuovo.</string>
 </resources>

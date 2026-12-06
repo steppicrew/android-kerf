@@ -81,4 +81,10 @@
     <string name="track_stereo">Stereo</string>
     <string name="track_channels">%1$d channels</string>
     <string name="mark_is_set">Set</string>
+    <string name="menu_smart_cut">Smart cut</string>
+    <string name="smart_cut_on">Smart cut is on: cuts can start at any frame. Only the frames up to the next keyframe are re-encoded.</string>
+    <string name="smart_cut_codec">Smart cut works only with H.264 and HEVC videos. Cuts stay at keyframes.</string>
+    <string name="smart_cut_hdr">Smart cut doesn\'t work with HDR or 10-bit videos yet. Cuts stay at keyframes.</string>
+    <string name="smart_cut_device">This device can\'t re-encode this video, so smart cut isn\'t possible. Cuts stay at keyframes.</string>
+    <string name="export_error_smart_cut">Smart cut failed for this video. Switch smart cut off and save again.</string>
 </resources>

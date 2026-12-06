@@ -75,4 +75,10 @@
     <string name="track_stereo">Estéreo</string>
     <string name="track_channels">%1$d canais</string>
     <string name="mark_is_set">Definida</string>
+    <string name="menu_smart_cut">Corte inteligente</string>
+    <string name="smart_cut_on">O corte inteligente está ativado: os cortes podem começar em qualquer quadro. Só os quadros até o próximo quadro-chave são recodificados.</string>
+    <string name="smart_cut_codec">O corte inteligente só funciona com vídeos H.264 e HEVC. Os cortes continuam nos quadros-chave.</string>
+    <string name="smart_cut_hdr">O corte inteligente ainda não funciona com vídeos HDR ou de 10 bits. Os cortes continuam nos quadros-chave.</string>
+    <string name="smart_cut_device">Este aparelho não consegue recodificar este vídeo, então o corte inteligente não é possível. Os cortes continuam nos quadros-chave.</string>
+    <string name="export_error_smart_cut">O corte inteligente falhou neste vídeo. Desative o corte inteligente e salve de novo.</string>
 </resources>

@@ -75,4 +75,10 @@
     <string name="track_stereo">스테레오</string>
     <string name="track_channels">%1$d채널</string>
     <string name="mark_is_set">설정됨</string>
+    <string name="menu_smart_cut">스마트 컷</string>
+    <string name="smart_cut_on">스마트 컷이 켜져 있습니다. 어느 프레임에서든 자르기를 시작할 수 있습니다. 다음 키프레임까지의 프레임만 다시 인코딩됩니다.</string>
+    <string name="smart_cut_codec">스마트 컷은 H.264 및 HEVC 동영상에서만 작동합니다. 자르기는 키프레임에서 유지됩니다.</string>
+    <string name="smart_cut_hdr">스마트 컷은 아직 HDR 또는 10비트 동영상에서 작동하지 않습니다. 자르기는 키프레임에서 유지됩니다.</string>
+    <string name="smart_cut_device">이 기기에서는 이 동영상을 다시 인코딩할 수 없어 스마트 컷을 사용할 수 없습니다. 자르기는 키프레임에서 유지됩니다.</string>
+    <string name="export_error_smart_cut">이 동영상에서 스마트 컷에 실패했습니다. 스마트 컷을 끄고 다시 저장하세요.</string>
 </resources>

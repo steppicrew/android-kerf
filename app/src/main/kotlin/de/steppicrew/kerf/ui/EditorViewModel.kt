@@ -28,6 +28,8 @@ import de.steppicrew.kerf.edit.remove
 import de.steppicrew.kerf.edit.removeCut
 import de.steppicrew.kerf.edit.selection
 import de.steppicrew.kerf.entitlement
+import de.steppicrew.kerf.export.HeadEncoder
+import de.steppicrew.kerf.export.SmartCutSupport
 import de.steppicrew.kerf.media.Thumbnails
 import de.steppicrew.kerf.media.VideoIndexer
 import de.steppicrew.kerf.media.displayName
@@ -37,6 +39,8 @@ import de.steppicrew.kerf.player.PreviewPlayer
 import de.steppicrew.kerf.project.Project
 import de.steppicrew.kerf.project.ProjectPart
 import de.steppicrew.kerf.projects
+import de.steppicrew.kerf.settings
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,6 +52,7 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import kotlin.math.abs
 
@@ -72,6 +77,8 @@ sealed interface EditorState {
         val selected: Border? = null,
         /** The Kerf Pro dialog is open: asked for from the menu, or a cut needs Pro. */
         val showPro: Boolean = false,
+        /** Whether these videos can be smart cut here; null until checked (when smart cut is first wanted). */
+        val smartCutSupport: SmartCutSupport? = null,
         /** Feedback for the last action, e.g. why a cut was refused. */
         @param:StringRes val message: Int? = null,
     ) : EditorState {
@@ -208,6 +215,16 @@ private fun EditorState.Ready.validated(): EditorState.Ready {
     return if (gone) copy(selected = null) else this
 }
 
+/** Why smart cut is not possible, as a message; null if it is. */
+@StringRes
+private fun SmartCutSupport.reason(): Int? =
+    when (this) {
+        SmartCutSupport.SUPPORTED -> null
+        SmartCutSupport.CODEC -> R.string.smart_cut_codec
+        SmartCutSupport.HDR -> R.string.smart_cut_hdr
+        SmartCutSupport.DEVICE -> R.string.smart_cut_device
+    }
+
 /** Where the step buttons stop: keyframes of the source, or the cuts of the result. */
 private fun EditorState.Ready.stepStops(): Timestamps =
     when (mode) {
@@ -224,7 +241,8 @@ private fun Sequence.restore(project: Project?): Pair<EditorState.Ready, Long> {
     val edit =
         project?.takeIf { complete }?.let { saved ->
             try {
-                Edit.of(source, saved.segments)
+                // Saved with smart cut, its starts may be any frame; without it now, they go back to keyframes.
+                Edit.of(source.withSmartCut(true), saved.segments).on(source)
             } catch (e: IllegalArgumentException) {
                 Log.w(TAG, "Saved edit no longer fits ${saved.uri}", e)
                 null
@@ -318,9 +336,11 @@ class EditorViewModel(
                         val saved = app.projects.find(Project(source.uri, name, source.durationUs, emptyList()))
                         val parts = reopen(app, NamedSource(source, name), saved?.appended.orEmpty())
                         names = parts.map { it.name }
-                        val sequence = Sequence(parts.map { it.source })
+                        val support = if (wantsSmartCut()) smartCutSupport(parts.map { it.source.uri }) else null
+                        val sequence = Sequence(parts.map { it.source }).withSmartCut(support == SmartCutSupport.SUPPORTED)
                         showThumbnails(Thumbnails(app, sequence))
-                        val (ready, positionUs) = sequence.restore(saved)
+                        val (restored, positionUs) = sequence.restore(saved)
+                        val ready = restored.copy(smartCutSupport = support, message = support?.reason())
                         val (item, itemUs) = sequence.toItem(positionUs)
                         preview.showSequence(sequence, item, itemUs)
                         _positionUs.value = positionUs
@@ -340,6 +360,46 @@ class EditorViewModel(
                         EditorState.Failed(OpenError.NO_ACCESS)
                     }
             }
+    }
+
+    /** Smart cut is switched on, and Kerf Pro allows it. */
+    private suspend fun wantsSmartCut(): Boolean {
+        val app = getApplication<Application>()
+        return app.settings.smartCutNow() && app.entitlement.allowsSmartCut
+    }
+
+    /** Whether all of [uris] can be smart cut on this device; the first reason why not otherwise. */
+    private suspend fun smartCutSupport(uris: List<String>): SmartCutSupport =
+        withContext(Dispatchers.IO) {
+            val app = getApplication<Application>()
+            uris.asSequence().map { HeadEncoder.check(app, Uri.parse(it)) }.firstOrNull { it != SmartCutSupport.SUPPORTED }
+                ?: SmartCutSupport.SUPPORTED
+        }
+
+    /**
+     * Switches smart cut [on] or off: cuts may then start at any frame, or only at keyframes, where
+     * the edit's starts (in the whole undo history) move back to. Needs Kerf Pro and videos that
+     * allow it; if they do not, it stays off and the message says why.
+     */
+    fun setSmartCut(on: Boolean) {
+        val app = getApplication<Application>()
+        val before = _state.value as? EditorState.Ready ?: return
+        if (on && !app.entitlement.allowsSmartCut) return showPro(true)
+        viewModelScope.launch {
+            val support = if (on) before.smartCutSupport ?: smartCutSupport(before.sequence.parts.map { it.uri }) else null
+            val ready = (_state.value as? EditorState.Ready)?.takeIf { it.sequence === before.sequence } ?: return@launch
+            if (on && support != SmartCutSupport.SUPPORTED) {
+                _state.value = ready.copy(smartCutSupport = support, message = support?.reason())
+                return@launch
+            }
+            app.settings.setSmartCut(on)
+            val sequence = ready.sequence.withSmartCut(on)
+            val history = ready.history.map { it.copy(edit = it.edit.on(sequence.source)) }
+            dragBase = null
+            stepRun = null
+            val switched = ready.copy(sequence = sequence, history = history, smartCutSupport = support ?: ready.smartCutSupport)
+            _state.value = switched.copy(message = if (on) R.string.smart_cut_on else null).validated()
+        }
     }
 
     /**
@@ -441,7 +501,7 @@ class EditorViewModel(
         preview.pause()
         val (index, itemUs) = next.playerTarget(us)
         when (mode) {
-            ViewMode.RESULT -> preview.showResult(next.realEdit.segments, index, itemUs)
+            ViewMode.RESULT -> preview.showResult(next.realEdit, index, itemUs)
             ViewMode.EDIT -> preview.showSequence(ready.sequence, index, itemUs)
         }
         _positionUs.value = us

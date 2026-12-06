@@ -5,7 +5,9 @@ import android.content.Context
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
+import android.util.Log
 import de.steppicrew.kerf.edit.Edit
+import de.steppicrew.kerf.edit.Segment
 import de.steppicrew.kerf.media.displayName
 import de.steppicrew.kerf.mkv.MkvParser
 import de.steppicrew.kerf.mkv.MkvRemuxer
@@ -14,6 +16,7 @@ import de.steppicrew.kerf.mp4.FileChannelSource
 import de.steppicrew.kerf.mp4.IncompatibleSourcesException
 import de.steppicrew.kerf.mp4.Mp4Parser
 import de.steppicrew.kerf.mp4.Mp4WriteCancelledException
+import de.steppicrew.kerf.mp4.ReencodedHead
 import de.steppicrew.kerf.mp4.RemuxSegment
 import de.steppicrew.kerf.mp4.Remuxer
 import de.steppicrew.kerf.mp4.StreamInfo
@@ -22,6 +25,7 @@ import de.steppicrew.kerf.mp4.streams
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import java.io.FileInputStream
@@ -48,12 +52,32 @@ class Exporter(
         onProgress: (Float) -> Unit,
     ): Uri {
         val uris = edit.segments.map { it.sourceUri }.distinct()
-        val segments = edit.segments.map { RemuxSegment(uris.indexOf(it.sourceUri), it.startUs, it.endUs) }
+        val segments =
+            withContext(
+                Dispatchers.IO,
+            ) { edit.segments.map { RemuxSegment(uris.indexOf(it.sourceUri), it.startUs, it.endUs, head(edit, it)) } }
         return export(uris, segments, drop, onProgress)
     }
 
-    /** Exports [segments] of [uris] as planned, e.g. with smart cut heads (spike: debug only so far). */
-    suspend fun export(
+    /**
+     * Smart cut: the frames from [segment]'s start to its next keyframe (or its end, if that comes
+     * first) encoded anew; null if it starts at a keyframe.
+     */
+    private suspend fun head(
+        edit: Edit,
+        segment: Segment,
+    ): ReencodedHead? {
+        val keyframes = edit.source(segment).keyframes
+        if (keyframes.isKeyframe(segment.startUs)) return null
+        currentCoroutineContext().ensureActive()
+        val toUs = minOf(keyframes.ceil(segment.startUs + 1) ?: segment.endUs, segment.endUs)
+        val head = HeadEncoder.encode(context, Uri.parse(segment.sourceUri), segment.startUs, toUs)
+        Log.i("Kerf", "Smart cut: ${head.frames.size} frames re-encoded by ${head.encoder} in ${head.tookMs} ms")
+        return ReencodedHead(head.frames.map { it.data }, head.parameterSets)
+    }
+
+    /** Exports [segments] of [uris] as planned, smart cut heads included. */
+    private suspend fun export(
         uris: List<String>,
         segments: List<RemuxSegment>,
         drop: Set<Int>,
