@@ -17,10 +17,10 @@ no quality loss, export runs in seconds.
 - Export via stream copy (no re-encode), in the source's container: MP4/MOV → MP4, MKV → MKV,
   WebM → WebM
 
-### Later
-- **Smart cut**: if a start point is not a keyframe, re-encode only the frames
-  up to the next keyframe, stream-copy the rest
-- Track handling (remove audio, keep selected tracks)
+### Since v1
+- **Smart cut** (Pro, off by default): a start point need not be a keyframe; only the frames up
+  to the next keyframe are re-encoded, the rest is stream-copied
+- Track handling (choose audio and subtitle tracks when saving)
 
 ### Non-goals
 - Effects, filters, transitions, text, music – Kerf is a cutter, not a creative editor
@@ -51,7 +51,7 @@ The free version must be genuinely useful – a crippled free tier leads to bad 
 | Export via stream copy, no length limit    |  ✓   |  ✓  |
 | Remove multiple parts (multi-segment edit) |  –   |  ✓  |
 | Concatenate videos                         |  –   |  ✓  |
-| Smart cut (once implemented)               |  –   |  ✓  |
+| Smart cut                                  |  –   |  ✓  |
 | Track handling (choose audio/subtitles)    |  –   |  ✓  |
 | Future: batch processing, presets          |  –   |  ✓  |
 
@@ -112,7 +112,8 @@ Public page (linked from Play): https://steppicrew.github.io/android-kerf/
 - Coroutines + Flow; ViewModel per screen
 - minSdk 29, targetSdk latest stable
 - No FFmpeg in v1 (APK size, licensing). Revisit only if platform APIs can't cover a case.
-- For smart cut later: evaluate Media3 Transformer's trim optimization before building a custom pipeline
+- Smart cut re-encodes with plain MediaCodec (decoder → Surface → encoder), not Media3 Transformer:
+  the frames must be spliced into Kerf's own remuxers
 
 ## Architecture
 
@@ -149,7 +150,9 @@ app/           Android app, package de.steppicrew.kerf (debug: de.steppicrew.ker
 
 ### Edit model
 - An edit is an ordered list of segments: `Segment(sourceUri, startUs, endUs)`
-- `startUs` must always be a keyframe timestamp (until smart cut exists)
+- `startUs` must be one of `Source.starts`: the keyframes, or with smart cut every frame from the
+  first keyframe on (`Source.withSmartCut`, `Sequence.withSmartCut`); `Edit.on(source)` moves starts
+  back to keyframes when smart cut is switched off (the whole undo history is mapped)
 - Removing a range splits a segment; concatenating appends segments
 - Undo/redo works on immutable snapshots of the segment list
 - Joining (Pro): "Append video…" adds a file to a `Sequence` (core:edit), one virtual source whose
@@ -167,8 +170,27 @@ app/           Android app, package de.steppicrew.kerf (debug: de.steppicrew.ker
   opens the paywall and all are kept (`Entitlement.allowsTrackSelection`, checked in `ExportViewModel`).
 - Debug: `--es kerf.debug.drop 3,4` with `kerf.debug.keep`; `--ez kerf.debug.save true` opens the sheet.
 
+### Smart cut (Pro)
+- A setting (`settings/Settings`, DataStore), switched in the menu; in effect only with Pro and if
+  `HeadEncoder.check` passes for every part (H.264/HEVC, not HDR or 10-bit, an encoder for the size),
+  checked on open and when switched on; otherwise the message says why and cuts stay at keyframes.
+- Export: `Exporter` re-encodes each segment that starts off a keyframe up to its next keyframe (or
+  its end) with `HeadEncoder` (MediaCodec, decoder → Surface → encoder; the source's profile, no
+  B-frames, twice the stretch's bit rate) and hands it as `RemuxSegment.head` (`ReencodedHead`).
+- Splicing (core:mp4 `SmartCut.kt`, `Remux.kt`; core:mkv `MkvRemux.kt`): the new frames take the
+  source frames' exact times (their count must match, else the planner refuses) and the keyframe's
+  decode delay. The sample entry / CodecPrivate stays the source's; the encoder's parameter sets go
+  in-band before the first new frame, the source's again before the next copied keyframe (also after
+  a segment that is all new frames). `avc3`/`hev1` are not an option: Android's MediaExtractor finds
+  no video track in them. Bytes of new frames live in in-memory sources after the real ones.
+- Checked: the copied part is bit-identical (`ffmpeg -f framemd5` against the original); new frames
+  ≈ 45 dB PSNR from the phone's hardware encoder. ffmpeg's `-ss` is imprecise in MKV and with
+  B-frames, so compare by frame hashes, not PSNR pairs.
+- Debug: `--ez kerf.debug.smartcut true` (with `kerf.debug.pro true`) before `keep` / `remove`.
+
 ### Result preview
-- ExoPlayer playlist of `MediaItem`s with `ClippingConfiguration`, one per segment
+- ExoPlayer playlist of `MediaItem`s with `ClippingConfiguration`, one per segment;
+  `startsAtKeyFrame` only where the segment starts at a keyframe (a smart cut start clips exactly)
 
 ### Export
 - `Remuxer.plan` picks samples, `Mp4Writer` writes ftyp + moov (faststart) + kept metadata + one
