@@ -64,7 +64,7 @@ fun Edit.keepStartUs(
     if (segmentAt(source.uri, selection.startUs) == null) {
         selection.startUs
     } else {
-        source.keyframes.floor(selection.startUs) ?: source.keyframes.first
+        source.starts.floor(selection.startUs) ?: source.starts.first
     }
 
 /**
@@ -78,7 +78,7 @@ fun Edit.removeEndUs(
     if (segmentAt(source.uri, selection.endUs) == null) {
         selection.endUs
     } else {
-        source.keyframes.floor(selection.endUs)?.takeIf { it > selection.startUs }
+        source.starts.floor(selection.endUs)?.takeIf { it > selection.startUs }
     }
 
 /** The segment of [sourceUri] that contains [us], or `null` if [us] lies in a removed part. */

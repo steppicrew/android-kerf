@@ -35,6 +35,7 @@ class Sequence(
                 durationUs = offsets.last() + length(parts.lastIndex),
                 keyframes = combined { it.keyframes },
                 frames = combined { it.frames },
+                smartCut = parts.first().smartCut,
             )
         }
 
@@ -77,7 +78,13 @@ class Sequence(
     }
 
     /** This sequence with [next] appended. */
-    fun append(next: Source): Sequence = Sequence(parts + next)
+    fun append(next: Source): Sequence = Sequence(parts + next.withSmartCut(parts.first().smartCut))
+
+    /** Whether segments may start at any frame (smart cut) or at keyframes only. */
+    val smartCut: Boolean get() = parts.first().smartCut
+
+    /** This sequence with smart cut switched [on] or off in every part. */
+    fun withSmartCut(on: Boolean): Sequence = if (on == smartCut) this else Sequence(parts.map { it.withSmartCut(on) })
 
     /**
      * [edit] of this sequence on [longer], which begins with the same parts: the times stay. Throws
@@ -87,7 +94,7 @@ class Sequence(
         edit: Edit,
         longer: Sequence,
     ): Edit {
-        require(longer.parts.take(parts.size) == parts) { "Not a continuation of this sequence" }
+        require(longer.parts.take(parts.size).map { it.uri } == parts.map { it.uri }) { "Not a continuation of this sequence" }
         return Edit.of(longer.source, edit.segments.map { it.startUs to it.endUs })
     }
 

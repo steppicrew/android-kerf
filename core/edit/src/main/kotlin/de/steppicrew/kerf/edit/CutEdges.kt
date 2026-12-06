@@ -17,7 +17,7 @@ fun Edit.cutEdges(source: Source): List<Pair<CutEdge, Long>> =
     segments.flatMapIndexed { index, segment ->
         if (segment.sourceUri != source.uri) return@flatMapIndexed emptyList()
         listOfNotNull(
-            (CutEdge(index, isStart = true) to segment.startUs).takeIf { segment.startUs > source.keyframes.first },
+            (CutEdge(index, isStart = true) to segment.startUs).takeIf { segment.startUs > source.starts.first },
             (CutEdge(index, isStart = false) to segment.endUs).takeIf { segment.endUs < source.durationUs },
         )
     }
@@ -43,7 +43,7 @@ private fun Edit.moveStart(
     segment: Segment,
     toUs: Long,
 ): CutMove {
-    val start = source.keyframes.floor(minOf(toUs, segment.endUs - 1)) ?: source.keyframes.first
+    val start = source.starts.floor(minOf(toUs, segment.endUs - 1)) ?: source.starts.first
     val previous = neighbour(index, -1)?.takeIf { start <= it.endUs }
     return if (previous != null) {
         CutMove(trim(index - 1, previous.startUs, segment.endUs).removeSegment(index), previous.endUs)
@@ -83,7 +83,7 @@ fun Edit.removeCut(
         if (previous != null) {
             trim(index - 1, previous.startUs, segment.endUs).removeSegment(index)
         } else {
-            trim(index, source.keyframes.first, segment.endUs)
+            trim(index, source.starts.first, segment.endUs)
         }
     } else {
         val next = neighbour(index, 1)

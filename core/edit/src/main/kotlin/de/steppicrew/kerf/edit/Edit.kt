@@ -1,15 +1,27 @@
 package de.steppicrew.kerf.edit
 
-/** An opened video. [keyframes] decide where segments of it may start; [frames] are what stepping visits. */
+/**
+ * An opened video. [starts] decide where segments of it may start: its [keyframes], or with smart
+ * cut ([withSmartCut]) every frame from the first keyframe on. [frames] are what stepping visits.
+ */
 class Source(
     val uri: String,
     val durationUs: Long,
     val keyframes: Timestamps,
     val frames: Timestamps = keyframes,
+    /** Whether segments may start at any frame: smart cut re-encodes up to the next keyframe. */
+    val smartCut: Boolean = false,
 ) {
     init {
         require(durationUs > 0) { "Source $uri has no duration" }
     }
+
+    val starts: Timestamps by lazy {
+        if (smartCut) Timestamps(frames.toLongArray().filter { it >= keyframes.first }.toLongArray()) else keyframes
+    }
+
+    /** This video with segments starting at keyframes only, or with [on] at any frame. */
+    fun withSmartCut(on: Boolean): Source = if (on == smartCut) this else Source(uri, durationUs, keyframes, frames, on)
 }
 
 /** A range `[startUs, endUs)` of one source, in source presentation time. */
@@ -50,6 +62,28 @@ class Edit private constructor(
         startUs: Long,
         endUs: Long,
     ): Edit = replace(index, listOf(validSegment(segments[index].sourceUri, startUs, endUs)))
+
+    /**
+     * This edit on [source] (the same video, e.g. with smart cut switched): each segment starts where
+     * [source] allows, at or before where it did; a segment that then reaches its predecessor joins it.
+     */
+    fun on(source: Source): Edit {
+        val snapped = mutableListOf<Segment>()
+        for (segment in segments) {
+            if (segment.sourceUri != source.uri) {
+                snapped += segment
+                continue
+            }
+            val start = source.starts.floor(segment.startUs) ?: source.starts.first
+            val previous = snapped.lastOrNull()?.takeIf { it.sourceUri == source.uri && start <= it.endUs }
+            if (previous != null) {
+                snapped[snapped.lastIndex] = Segment(source.uri, previous.startUs, maxOf(previous.endUs, segment.endUs))
+            } else {
+                snapped += Segment(source.uri, start, segment.endUs)
+            }
+        }
+        return Edit(snapped, sources + (source.uri to source))
+    }
 
     /** Removes segment [index] completely. */
     fun removeSegment(index: Int): Edit {
@@ -124,7 +158,7 @@ class Edit private constructor(
         endUs: Long,
     ): Segment {
         val source = sources.getValue(uri)
-        require(source.keyframes.isKeyframe(startUs)) { "Segment start $startUs is not a keyframe" }
+        require(source.starts.isKeyframe(startUs)) { "Segment start $startUs is not a keyframe" }
         require(endUs <= source.durationUs) { "Segment end $endUs is beyond the source (${source.durationUs})" }
         return Segment(uri, startUs, endUs)
     }
