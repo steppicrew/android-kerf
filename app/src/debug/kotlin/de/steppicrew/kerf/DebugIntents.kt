@@ -7,14 +7,18 @@ import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import de.steppicrew.kerf.edit.Edit
 import de.steppicrew.kerf.export.ExportViewModel
+import de.steppicrew.kerf.export.HeadEncoder
 import de.steppicrew.kerf.ui.EditorState
 import de.steppicrew.kerf.ui.EditorViewModel
 import de.steppicrew.kerf.ui.Mark
 import de.steppicrew.kerf.ui.Tool
 import de.steppicrew.kerf.ui.ViewMode
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 
 /**
  * Debug builds only (the release twin does nothing): test hooks driven by `am start`, since input
@@ -34,6 +38,8 @@ import kotlinx.coroutines.launch
  * - `kerf.debug.keep a:b,…`    keeps those ranges (starts snapped back to keyframes) and exports
  * - `kerf.debug.drop i,…`      with `keep`: leaves out those tracks of the first video (indices in its track list)
  * - `--ez kerf.debug.save true` taps Save: opens the track sheet if the video has tracks to choose
+ * - `kerf.debug.smarthead us`  smart cut spike: re-encodes from that frame to the next keyframe into
+ *   `cache/smarthead.h264` (Annex B, parameter sets first) and logs what the encoder did
  */
 object DebugIntents {
     fun handle(
@@ -61,6 +67,7 @@ object DebugIntents {
                     ?.toSet()
                     .orEmpty()
             intent.getStringExtra("kerf.debug.keep")?.let { keepAndExport(editor, export, it, drop) }
+            intent.getStringExtra("kerf.debug.smarthead")?.let { smartHead(activity, editor, it.toLong()) }
             if (intent.getBooleanExtra("kerf.debug.save", false)) export.save((editor.state.value as EditorState.Ready).realEdit)
             Log.i("Kerf", "debug scene ready") // scripts/store-screenshots.sh waits for this line
         }
@@ -86,6 +93,35 @@ object DebugIntents {
         intent.getStringExtra("kerf.debug.position")?.let { editor.seekTo(it.toLong()) }
         if (intent.getStringExtra("kerf.debug.tool") == "cut_points") editor.setTool(Tool.CUT_POINTS)
         if (intent.getStringExtra("kerf.debug.mode") == "result") editor.setMode(ViewMode.RESULT)
+    }
+
+    private suspend fun smartHead(
+        activity: ComponentActivity,
+        editor: EditorViewModel,
+        fromUs: Long,
+    ) {
+        val source = (editor.state.value as EditorState.Ready).source
+        val toUs = source.keyframes.ceil(fromUs + 1)
+        if (toUs == null) {
+            Log.w("Kerf", "smart head: no keyframe after $fromUs")
+            return
+        }
+        val result = withContext(Dispatchers.IO) { runCatching { HeadEncoder.encode(activity, Uri.parse(source.uri), fromUs, toUs) } }
+        val head = result.getOrNull()
+        if (head == null) {
+            Log.w("Kerf", "smart head failed", result.exceptionOrNull())
+            return
+        }
+        File(activity.cacheDir, "smarthead.h264").outputStream().use { out ->
+            head.parameterSets.forEach(out::write)
+            head.frames.forEach { out.write(it.data) }
+        }
+        val frames = head.frames.joinToString(" ") { "${it.ptsUs}${if (it.isKey) "K" else ""}/${it.data.size}" }
+        Log.i(
+            "Kerf",
+            "smart head ${head.encoder} ${head.mime} $fromUs..$toUs: ${head.frames.size} frames in ${head.tookMs} ms, " +
+                "${head.bitRate} bit/s, parameter sets ${head.parameterSets.map { it.size }}; $frames",
+        )
     }
 
     private fun mark(
