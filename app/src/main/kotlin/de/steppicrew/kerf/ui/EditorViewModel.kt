@@ -2,6 +2,7 @@ package de.steppicrew.kerf.ui
 
 import android.app.Application
 import android.net.Uri
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
@@ -145,28 +146,25 @@ private fun EditorState.Ready.markUs(mark: Mark): Long? =
         Mark.OUT -> markOutUs
     }
 
-/**
- * With other marks. Setting or moving them changes the present undo step; deleting one is
- * [undoable], a step of its own.
- */
+private fun Snapshot.withMark(
+    mark: Mark,
+    us: Long?,
+): Snapshot =
+    when (mark) {
+        Mark.IN -> copy(markInUs = us)
+        Mark.OUT -> copy(markOutUs = us)
+    }
+
+/** With other marks, as an undo step of its own: setting, moving or deleting a mark can be undone. */
 private fun EditorState.Ready.withMarks(
     inUs: Long?,
     outUs: Long?,
-    undoable: Boolean = false,
-): EditorState.Ready {
-    val snapshot = history.present.copy(markInUs = inUs, markOutUs = outUs)
-    return copy(history = if (undoable) history.push(snapshot) else history.replace(snapshot))
-}
+): EditorState.Ready = copy(history = history.push(history.present.copy(markInUs = inUs, markOutUs = outUs)))
 
 private fun EditorState.Ready.withMark(
     mark: Mark,
     us: Long?,
-    undoable: Boolean = false,
-): EditorState.Ready =
-    when (mark) {
-        Mark.IN -> withMarks(us, markOutUs, undoable)
-        Mark.OUT -> withMarks(markInUs, us, undoable)
-    }
+): EditorState.Ready = copy(history = history.push(history.present.withMark(mark, us)))
 
 /** Every cut point with its time, in time order. */
 internal fun EditorState.Ready.borders(): List<Pair<Border, Long>> {
@@ -244,8 +242,20 @@ class EditorViewModel(
 
     private var openJob: Job? = null
 
-    // The history before the cut being dragged was moved; null when no cut is dragged.
-    private var cutDragBase: History<Snapshot>? = null
+    /**
+     * The history before the drag in progress: each move of a mark, a cut or a selection is pushed
+     * onto it, so a whole drag is one undo step.
+     */
+    private var dragBase: History<Snapshot>? = null
+
+    /** Steps of one cut point in quick succession, e.g. a held step button: one undo step. */
+    private class StepRun(
+        val border: Border,
+        val base: History<Snapshot>,
+        var at: Long,
+    )
+
+    private var stepRun: StepRun? = null
 
     // While dragging, the UI's position leads; polling the lagging player would make the playhead jump back.
     private var scrubbing = false
@@ -469,6 +479,11 @@ class EditorViewModel(
         steps: Int,
     ) {
         val from = ready.shownUs(border) ?: return
+        val now = SystemClock.uptimeMillis()
+        val run = stepRun?.takeIf { it.border == border && now - it.at < STEP_RUN_MS } ?: StepRun(border, ready.history, now)
+        run.at = now
+        stepRun = run
+        dragBase = run.base
         dragBorder(border, stops.step(from, steps), done = true)
     }
 
@@ -509,18 +524,20 @@ class EditorViewModel(
         when (border) {
             is Border.OfMark -> {
                 val frame = ready.source.frameAt(us)
-                _state.value = ready.withMark(border.mark, frame).copy(selected = border, message = null)
+                val base = dragBase ?: ready.history.also { dragBase = it }
+                _state.value = ready.copy(history = base.push(base.present.withMark(border.mark, frame)), selected = border, message = null)
+                if (done) dragBase = null
                 seek(frame, exact = done)
             }
             is Border.OfCut -> {
-                val base = cutDragBase ?: ready.history.also { cutDragBase = it }
+                val base = dragBase ?: ready.history.also { dragBase = it }
                 val move = base.present.edit.moveCut(ready.source, border.edge, us)
                 // Moved onto its neighbour, the cut is gone: the two segments became one.
                 val merged = move.edit.segments.size != base.present.edit.segments.size
                 val history = base.push(base.present.copy(edit = move.edit))
                 val moved = ready.copy(history = history, selected = if (merged) null else border, message = null)
                 _state.value = moved.validated()
-                if (done) cutDragBase = null
+                if (done) dragBase = null
                 seek(move.shownUs, exact = done)
             }
         }
@@ -535,7 +552,10 @@ class EditorViewModel(
         val ready = editing() ?: return
         val from = ready.source.frameAt(fromUs)
         val to = ready.source.frameAt(toUs)
-        _state.value = ready.withMarks(minOf(from, to), maxOf(from, to)).copy(message = null)
+        val base = dragBase ?: ready.history.also { dragBase = it }
+        val marks = base.present.copy(markInUs = minOf(from, to), markOutUs = maxOf(from, to))
+        _state.value = ready.copy(history = base.push(marks), message = null)
+        if (done) dragBase = null
         seek(to, exact = done)
     }
 
@@ -563,12 +583,12 @@ class EditorViewModel(
     fun deleteBorder() =
         updateEditing {
             when (val selected = it.selected) {
-                is Border.OfMark -> it.withMark(selected.mark, null, undoable = true)
+                is Border.OfMark -> it.withMark(selected.mark, null)
                 is Border.OfCut ->
                     it.copy(
                         history = it.history.push(it.history.present.copy(edit = it.edit.removeCut(it.source, selected.edge))),
                     )
-                null -> it.withMarks(null, null, undoable = true)
+                null -> it.withMarks(null, null)
             }.copy(selected = null, message = null)
         }
 
@@ -627,6 +647,9 @@ class EditorViewModel(
 
     private companion object {
         const val POSITION_POLL_MS = 33L
+
+        /** Steps of the same cut point this close together count as one, e.g. while a step button is held. */
+        const val STEP_RUN_MS = 1000L
         const val SAVE_DELAY_MS = 500L
     }
 }
