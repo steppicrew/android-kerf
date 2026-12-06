@@ -1,4 +1,6 @@
-Nowość: wybieraj przy zapisie, które ścieżki dźwiękowe i napisy zachować (Kerf Pro). Kerf pyta tylko, gdy film ma więcej niż jedną ścieżkę dźwiękową lub napisy.
-Naprawiono: długie filmy MKV z dźwiękiem TrueHD zawieszały aplikację przy otwieraniu lub zapisie.
-Naprawiono: długość filmu MKV kończy się teraz wraz z obrazem, jak w zapisanym filmie.
-Naprawiono: jedno dotknięcie Odtwórz na końcu odtwarza od samego początku.
+Kerf 1.0
+Nowość: inteligentne cięcie (Kerf Pro) – cięcia mogą zaczynać się od dowolnej klatki; ponownie kodowane są tylko klatki do następnej klatki kluczowej. Włącz w menu.
+Nowość: wybór folderu zapisu filmów.
+Nowość: krótka prezentacja edytora.
+Oś czasu: powiększanie nie przesuwa znacznika, pasek przewijania, przyciski kroku powtarzają się po przytrzymaniu.
+Znaczniki: można cofnąć i usunąć ponownym dotknięciem.

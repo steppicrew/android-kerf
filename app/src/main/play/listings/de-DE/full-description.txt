@@ -7,13 +7,14 @@ WAS DU TUN KANNST
 • Einen Teil markieren und nur ihn behalten oder ihn entfernen; beliebig viele Teile entfernen
 • Videos aneinanderhängen und wie eines schneiden (Kerf Pro)
 • Beim Speichern auswählen, welche Tonspuren und Untertitel bleiben (Kerf Pro)
+• Smart Cut: einen Schnitt an jedem Bild beginnen – nur die wenigen Bilder bis zum nächsten Keyframe werden neu kodiert (Kerf Pro)
 • Jeden Schritt rückgängig machen und wiederholen
 • Das Ergebnis genau so ansehen, wie es gespeichert wird
-• Den Schnitt als neues Video in Movies/Kerf speichern – das Original bleibt unverändert
+• Den Schnitt als neues Video in Movies/Kerf oder einem Ordner deiner Wahl speichern – das Original bleibt unverändert
 • Das Speichern läuft im Hintergrund weiter, mit Fortschritt und Abbrechen in einer Benachrichtigung
 
 VERLUSTFREI – UND EHRLICH DABEI
-Ein verlustfreier Schnitt kann nur an einem Keyframe beginnen. Kerf zeigt dir, wo diese liegen, und schneidet nie etwas weg, das du behalten wolltest: Muss ein Schnitt zu einem Keyframe rücken, behält Kerf lieber etwas mehr als weniger. Das Ende eines Schnitts kann auf jedem Bild liegen.
+Ein verlustfreier Schnitt kann nur an einem Keyframe beginnen. Kerf zeigt dir, wo diese liegen, und schneidet nie etwas weg, das du behalten wolltest: Muss ein Schnitt zu einem Keyframe rücken, behält Kerf lieber etwas mehr als weniger. Das Ende eines Schnitts kann auf jedem Bild liegen. Mit Smart Cut (Kerf Pro) kann ein Schnitt an jedem Bild beginnen: Kerf kodiert nur die Bilder bis zum nächsten Keyframe neu und kopiert den Rest.
 
 BEHÄLT, WAS ZÄHLT
 Das neue Video behält die Codec-Einstellungen, HDR-Informationen, die Drehung und Metadaten des Originals wie Aufnahmedatum und -ort.
@@ -23,6 +24,6 @@ Kerf hat überhaupt keine Internet-Berechtigung. Deine Videos verlassen nie dein
 
 Kerf verarbeitet MP4- und MOV-Videos, auch H.264- und HEVC-Aufnahmen von Smartphones, sowie MKV- und WebM-Dateien mit allen Tonspuren, Untertiteln und Kapiteln. Ein geschnittenes Video bleibt in seinem ursprünglichen Format.
 
-Ein Video kürzen – Anfang und Ende abschneiden – ist kostenlos und ohne Längenbegrenzung. Kerf Pro, ein einmaliger Kauf ohne Abo, entfernt zusätzlich Teile aus der Mitte, verbindet Videos und lässt dich Tonspuren und Untertitel auswählen.
+Ein Video kürzen – Anfang und Ende abschneiden – ist kostenlos und ohne Längenbegrenzung. Kerf Pro, ein einmaliger Kauf ohne Abo, entfernt zusätzlich Teile aus der Mitte, verbindet Videos, bringt Smart Cut und lässt dich Tonspuren und Untertitel auswählen.
 
 Die Screenshots zeigen „Big Buck Bunny“ © 2008 Blender Foundation | www.bigbuckbunny.org, lizenziert unter CC BY 3.0.

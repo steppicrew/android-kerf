@@ -1,4 +1,6 @@
-Novità: scegli quali tracce audio e sottotitoli tenere quando salvi (Kerf Pro). Kerf chiede solo se un video ha più tracce audio o sottotitoli.
-Corretto: i video MKV lunghi con audio TrueHD si bloccavano all’apertura o al salvataggio.
-Corretto: la durata di un video MKV ora finisce con l’immagine, come il video salvato.
-Corretto: un tocco su Riproduci alla fine riparte dall’inizio.
+Kerf 1.0
+Novità: taglio intelligente (Kerf Pro) – i tagli possono iniziare da qualsiasi fotogramma; solo i fotogrammi fino al prossimo fotogramma chiave vengono ricodificati. Attivalo nel menu.
+Novità: scegli la cartella in cui salvare i video.
+Novità: un breve tour dell’editor.
+Timeline: lo zoom non sposta più la testina, barra di scorrimento, i pulsanti di passo si ripetono tenendoli premuti.
+Segni: annullabili e rimovibili toccando di nuovo.

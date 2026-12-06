@@ -1,4 +1,6 @@
-Nieuw: kies bij het opslaan welke audiosporen en ondertitels blijven (Kerf Pro). Kerf vraagt het alleen als een video meer dan één audiospoor of ondertitels heeft.
-Opgelost: lange MKV-video’s met TrueHD-audio crashten bij openen of opslaan.
-Opgelost: de lengte van een MKV-video eindigt nu bij het beeld, net als de opgeslagen video.
-Opgelost: één tik op Afspelen aan het eind speelt weer vanaf het begin.
+Kerf 1.0
+Nieuw: slim knippen (Kerf Pro) – knippen kan bij elk beeld beginnen; alleen de beelden tot het volgende keyframe worden opnieuw gecodeerd. Zet het aan in het menu.
+Nieuw: kies de map waarin je video’s worden opgeslagen.
+Nieuw: een korte rondleiding door de editor.
+Tijdlijn: zoomen verplaatst de afspeelpositie nooit, schuifbalk bij zoomen, stapknoppen herhalen bij vasthouden.
+Markeringen: ongedaan te maken en weg te tikken.

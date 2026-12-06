@@ -60,8 +60,8 @@ android {
         applicationId = "de.steppicrew.kerf"
         minSdk = 29
         targetSdk = 37
-        versionCode = 10
-        versionName = "0.10.0"
+        versionCode = 11
+        versionName = "1.0.0"
         // The languages Kerf is translated into (res/xml/locales_config.xml lists the same).
         // Without this the APK also carries some eighty AndroidX translations it never shows.
         androidResources.localeFilters +=

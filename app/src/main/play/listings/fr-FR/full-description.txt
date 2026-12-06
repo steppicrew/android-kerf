@@ -7,13 +7,14 @@ CE QUE VOUS POUVEZ FAIRE
 • Marquer un passage et ne garder que lui, ou le supprimer ; supprimez autant de passages que vous voulez
 • Assemblez des vidéos à la suite et coupez-les comme une seule (Kerf Pro)
 • Choisissez les pistes audio et les sous-titres à conserver à l’enregistrement (Kerf Pro)
+• Coupe intelligente : commencez une coupe à n’importe quelle image – seules les quelques images jusqu’à la prochaine image clé sont réencodées (Kerf Pro)
 • Annuler et rétablir chaque étape
 • Prévisualiser le résultat exactement tel qu’il sera enregistré
-• Enregistrer la coupe comme nouvelle vidéo dans Movies/Kerf : l’original reste intact
+• Enregistrer la coupe comme nouvelle vidéo dans Movies/Kerf ou dans le dossier de votre choix – l’original reste intact
 • L’enregistrement continue en arrière-plan, avec la progression et Annuler dans une notification
 
 SANS PERTE, ET EN TOUTE TRANSPARENCE
-Une coupe sans perte ne peut commencer que sur une image clé. Kerf vous montre où elles se trouvent et ne supprime jamais ce que vous avez choisi de garder : quand une coupe doit se caler sur une image clé, Kerf garde un peu plus plutôt que moins. La fin d’une coupe peut se trouver sur n’importe quelle image.
+Une coupe sans perte ne peut commencer que sur une image clé. Kerf vous montre où elles se trouvent et ne supprime jamais ce que vous avez choisi de garder : quand une coupe doit se caler sur une image clé, Kerf garde un peu plus plutôt que moins. La fin d’une coupe peut se trouver sur n’importe quelle image. Avec la coupe intelligente (Kerf Pro), une coupe peut commencer à n’importe quelle image : Kerf réencode seulement les images jusqu’à la prochaine image clé et copie le reste.
 
 CONSERVE L’ESSENTIEL
 La nouvelle vidéo conserve les réglages du codec de l’original, les informations HDR, la rotation et les métadonnées comme la date et le lieu d’enregistrement.
@@ -23,6 +24,6 @@ Kerf n’a aucune autorisation d’accès à Internet. Vos vidéos ne quittent j
 
 Kerf fonctionne avec les vidéos MP4 et MOV, y compris les enregistrements H.264 et HEVC des téléphones, ainsi qu’avec les fichiers MKV et WebM, en conservant toutes leurs pistes audio, sous-titres et chapitres. Une vidéo coupée garde son format d’origine.
 
-Raccourcir une vidéo – couper le début et la fin – est gratuit, sans limite de durée. Kerf Pro, un achat unique sans abonnement, permet en plus de retirer des passages au milieu, d’assembler des vidéos et de choisir les pistes audio et les sous-titres.
+Raccourcir une vidéo – en couper le début et la fin – est gratuit, sans limite de durée. Kerf Pro, un achat unique sans abonnement, supprime aussi des parties au milieu, assemble des vidéos, ajoute la coupe intelligente et vous laisse choisir les pistes audio et les sous-titres.
 
 Les captures d’écran montrent « Big Buck Bunny » © 2008 Blender Foundation | www.bigbuckbunny.org, sous licence CC BY 3.0.

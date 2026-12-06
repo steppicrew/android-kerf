@@ -1,4 +1,6 @@
-Baru: pilih trek audio dan subtitel yang disimpan saat menyimpan (Kerf Pro). Kerf hanya bertanya jika video punya lebih dari satu trek audio atau subtitel.
-Diperbaiki: video MKV panjang dengan audio TrueHD mogok saat dibuka atau disimpan.
-Diperbaiki: durasi video MKV kini berakhir bersama gambarnya, seperti video yang disimpan.
-Diperbaiki: satu ketukan Putar di akhir memutar lagi dari paling awal.
+Kerf 1.0
+Baru: potong pintar (Kerf Pro) – potongan dapat dimulai di frame mana pun; hanya frame sampai keyframe berikutnya yang dienkode ulang. Aktifkan di menu.
+Baru: pilih folder tempat video disimpan.
+Baru: tur singkat editor.
+Linimasa: memperbesar tidak lagi memindahkan posisi putar, ada bilah gulir saat diperbesar, tombol langkah berulang saat ditahan.
+Tanda: bisa diurungkan dan dihapus dengan ketukan ulang.

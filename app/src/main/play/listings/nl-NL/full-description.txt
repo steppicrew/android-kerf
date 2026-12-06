@@ -7,13 +7,14 @@ WAT JE KUNT DOEN
 • Een deel markeren en alleen dat behouden, of het verwijderen; verwijder zoveel delen als je wilt
 • Voeg video’s achter elkaar samen en knip ze als één (Kerf Pro)
 • Kies bij het opslaan welke audiosporen en ondertitels blijven (Kerf Pro)
+• Slim knippen: begin een knip bij elk beeld – alleen de paar beelden tot het volgende keyframe worden opnieuw gecodeerd (Kerf Pro)
 • Elke stap ongedaan maken en opnieuw doen
 • Het resultaat bekijken precies zoals het wordt opgeslagen
-• De knip opslaan als nieuwe video in Movies/Kerf – het origineel blijft onaangeroerd
+• De knip opslaan als nieuwe video in Movies/Kerf of een map naar keuze – het origineel blijft ongewijzigd
 • Opslaan gaat op de achtergrond door, met voortgang en Annuleren in een melding
 
 VERLIESVRIJ, EN EERLIJK DAAROVER
-Een verliesvrije knip kan alleen bij een keyframe beginnen. Kerf laat zien waar die zitten en verwijdert nooit iets wat je wilde behouden: als een knip naar een keyframe moet schuiven, behoudt Kerf liever iets meer dan minder. Het einde van een knip kan op elk frame liggen.
+Een verliesvrije knip kan alleen bij een keyframe beginnen. Kerf laat zien waar die zitten en verwijdert nooit iets wat je wilde behouden: als een knip naar een keyframe moet schuiven, behoudt Kerf liever iets meer dan minder. Het einde van een knip kan op elk frame liggen. Met slim knippen (Kerf Pro) kan een knip bij elk beeld beginnen: Kerf codeert alleen de beelden tot het volgende keyframe opnieuw en kopieert de rest.
 
 BEHOUDT WAT ERTOE DOET
 De nieuwe video behoudt de codecinstellingen van het origineel, HDR-informatie, rotatie en metadata zoals de opnamedatum en -locatie.
@@ -23,6 +24,6 @@ Kerf heeft helemaal geen internettoestemming. Je video’s verlaten nooit je app
 
 Kerf werkt met MP4- en MOV-video’s, waaronder H.264- en HEVC-opnamen van telefoons, en met MKV- en WebM-bestanden, waarbij alle audiosporen, ondertitels en hoofdstukken behouden blijven. Een geknipte video blijft in zijn oorspronkelijke formaat.
 
-Een video inkorten – begin en eind wegknippen – is gratis en zonder lengtelimiet. Kerf Pro, een eenmalige aankoop zonder abonnement, knipt ook delen uit het midden, voegt video’s samen en laat je audiosporen en ondertitels kiezen.
+Een video inkorten – begin en eind eraf knippen – is gratis, zonder lengtelimiet. Kerf Pro, een eenmalige aankoop zonder abonnement, verwijdert ook delen uit het midden, voegt video’s samen, voegt slim knippen toe en laat je audiosporen en ondertitels kiezen.
 
 De screenshots tonen ‘Big Buck Bunny’ © 2008 Blender Foundation | www.bigbuckbunny.org, gelicentieerd onder CC BY 3.0.

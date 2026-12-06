@@ -1,4 +1,6 @@
-Yeni: Kaydederken hangi ses parçalarının ve altyazıların kalacağını seçin (Kerf Pro). Kerf yalnızca videoda birden fazla ses parçası veya altyazı varsa sorar.
-Düzeltildi: TrueHD sesli uzun MKV videolar açılırken veya kaydedilirken çöküyordu.
-Düzeltildi: Bir MKV videonun süresi artık kaydedilen video gibi görüntüyle bitiyor.
-Düzeltildi: Sondayken Oynat'a bir dokunuş videoyu en baştan oynatır.
+Kerf 1.0
+Yeni: akıllı kesim (Kerf Pro) – kesimler herhangi bir karede başlayabilir; yalnızca bir sonraki anahtar kareye kadar olan kareler yeniden kodlanır. Menüden açın.
+Yeni: videoların kaydedileceği klasörü seçin.
+Yeni: düzenleyicide kısa bir tur.
+Zaman çizelgesi: yakınlaştırma oynatma konumunu hiç kaydırmaz, kaydırma çubuğu, adım düğmeleri basılı tutunca tekrarlar.
+İşaretler: geri alınabilir ve yeniden dokunarak kaldırılabilir.

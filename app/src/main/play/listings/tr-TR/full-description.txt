@@ -7,13 +7,14 @@ NELER YAPABİLİRSİNİZ
 • Bir kısmı işaretleyip yalnızca onu koruyun veya kaldırın; istediğiniz kadar kısım kaldırın
 • Videoları art arda birleştirin ve tek video gibi kesin (Kerf Pro)
 • Kaydederken hangi ses parçalarının ve altyazıların kalacağını seçin (Kerf Pro)
+• Akıllı kesim: kesimi herhangi bir karede başlatın – yalnızca bir sonraki anahtar kareye kadar olan birkaç kare yeniden kodlanır (Kerf Pro)
 • Her adımı geri alın ve yineleyin
 • Sonucu tam olarak kaydedileceği gibi önizleyin
-• Kesimi Movies/Kerf klasörüne yeni bir video olarak kaydedin; orijinal olduğu gibi kalır
+• Kesimi Movies/Kerf klasörüne veya seçtiğiniz bir klasöre yeni bir video olarak kaydedin – orijinal değişmez
 • Kaydetme arka planda sürer; ilerleme ve İptal bir bildirimde görünür
 
 KAYIPSIZ VE DÜRÜST
-Kayıpsız bir kesim yalnızca bir anahtar karede başlayabilir. Kerf bunların nerede olduğunu gösterir ve korumayı seçtiğiniz hiçbir şeyi kaldırmaz: Bir kesimin anahtar kareye kayması gerektiğinde Kerf daha azını değil, biraz fazlasını korur. Bir kesimin sonu herhangi bir karede olabilir.
+Kayıpsız bir kesim yalnızca bir anahtar karede başlayabilir. Kerf bunların nerede olduğunu gösterir ve korumayı seçtiğiniz hiçbir şeyi kaldırmaz: Bir kesimin anahtar kareye kayması gerektiğinde Kerf daha azını değil, biraz fazlasını korur. Bir kesimin sonu herhangi bir karede olabilir. Akıllı kesimle (Kerf Pro) bir kesim herhangi bir karede başlayabilir: Kerf yalnızca bir sonraki anahtar kareye kadar olan kareleri yeniden kodlar ve gerisini kopyalar.
 
 ÖNEMLİ OLANI KORUR
 Yeni video, orijinalin codec ayarlarını, HDR bilgilerini, döndürmesini ve kayıt tarihi ile konumu gibi meta verilerini korur.
@@ -23,6 +24,6 @@ Kerf'in hiçbir internet izni yoktur. Videolarınız cihazınızdan asla çıkma
 
 Kerf, telefonlardaki H.264 ve HEVC kayıtları dahil MP4 ve MOV videolarla ve MKV ile WebM dosyalarıyla çalışır; tüm ses kanallarını, altyazıları ve bölümleri korur. Kesilen video orijinal biçiminde kalır.
 
-Bir videoyu kısaltmak – başını ve sonunu kesmek – ücretsizdir ve süre sınırı yoktur. Abonelik olmadan tek seferlik bir satın alma olan Kerf Pro, ayrıca ortadan kısımlar çıkarır, videoları birleştirir ve ses parçalarıyla altyazıları seçmenizi sağlar.
+Bir videoyu kısaltmak – başını ve sonunu kesmek – ücretsizdir ve süre sınırı yoktur. Abonelik içermeyen tek seferlik bir satın alım olan Kerf Pro ayrıca ortadan bölüm kaldırır, videoları birleştirir, akıllı kesim ekler ve ses parçalarını ve altyazıları seçmenize olanak tanır.
 
 Ekran görüntülerinde “Big Buck Bunny” © 2008 Blender Foundation | www.bigbuckbunny.org, CC BY 3.0 lisansıyla gösterilmektedir.

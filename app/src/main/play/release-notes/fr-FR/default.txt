@@ -1,4 +1,6 @@
-Nouveau : choisissez les pistes audio et les sous-titres à conserver à l’enregistrement (Kerf Pro). Kerf ne demande que si une vidéo a plusieurs pistes audio ou des sous-titres.
-Corrigé : les longues vidéos MKV avec audio TrueHD plantaient à l’ouverture ou à l’enregistrement.
-Corrigé : la durée d’une vidéo MKV s’arrête désormais avec l’image, comme la vidéo enregistrée.
-Corrigé : un appui sur Lecture à la fin relit depuis le tout début.
+Kerf 1.0
+Nouveau : coupe intelligente (Kerf Pro) – les coupes peuvent commencer à n’importe quelle image ; seules les images jusqu’à la prochaine image clé sont réencodées. À activer dans le menu.
+Nouveau : choisissez le dossier d’enregistrement.
+Nouveau : une courte visite de l’éditeur.
+Timeline : le zoom ne déplace plus la tête de lecture, barre de défilement, boutons de pas répétés en maintenant.
+Marques : annulables, retirées par un nouvel appui.

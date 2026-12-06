@@ -7,13 +7,14 @@ WHAT YOU CAN DO
 • Mark a part and keep only it, or remove it; remove as many parts as you like
 • Join videos one after another and cut them as one (Kerf Pro)
 • Choose which audio tracks and subtitles to keep when saving (Kerf Pro)
+• Smart cut: start a cut at any frame – only the few frames up to the next keyframe are re-encoded (Kerf Pro)
 • Undo and redo every step
 • Preview the result exactly as it will be saved
-• Save the cut as a new video in Movies/Kerf – the original stays untouched
+• Save the cut as a new video in Movies/Kerf or a folder you choose – the original stays untouched
 • Saving keeps running in the background, with progress and Cancel in a notification
 
 LOSSLESS, AND HONEST ABOUT IT
-A lossless cut can only start at a keyframe. Kerf shows you where those are and never cuts away anything you selected to keep: when a cut has to move to a keyframe, Kerf keeps a little more rather than less. The end of a cut can be at any frame.
+A lossless cut can only start at a keyframe. Kerf shows you where those are and never cuts away anything you selected to keep: when a cut has to move to a keyframe, Kerf keeps a little more rather than less. The end of a cut can be at any frame. With smart cut (Kerf Pro), a cut can start at any frame: Kerf re-encodes only the frames up to the next keyframe and copies the rest.
 
 KEEPS WHAT MATTERS
 The new video keeps the original's codec settings, HDR information, rotation and metadata such as the recording date and location.
@@ -23,6 +24,6 @@ Kerf has no internet permission at all. Your videos never leave your device, and
 
 Kerf works with MP4 and MOV videos, including H.264 and HEVC recordings from phones, and with MKV and WebM files, keeping all their audio tracks, subtitles and chapters. A cut video stays in its original format.
 
-Trimming a video – cutting away its start and end – is free, with no length limit. Kerf Pro, a one-time purchase with no subscription, also removes parts from the middle, joins videos and lets you choose audio tracks and subtitles.
+Trimming a video – cutting away its start and end – is free, with no length limit. Kerf Pro, a one-time purchase with no subscription, also removes parts from the middle, joins videos, adds smart cut and lets you choose audio tracks and subtitles.
 
 Screenshots show "Big Buck Bunny" © 2008 Blender Foundation | www.bigbuckbunny.org, licensed under CC BY 3.0.

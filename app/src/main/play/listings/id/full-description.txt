@@ -7,13 +7,14 @@ YANG DAPAT ANDA LAKUKAN
 • Tandai bagian lalu pertahankan bagian itu saja, atau hapus; hapus bagian sebanyak yang Anda mau
 • Gabungkan video secara berurutan dan potong seperti satu video (Kerf Pro)
 • Pilih trek audio dan subtitel yang disimpan saat menyimpan (Kerf Pro)
+• Potong pintar: mulai potongan di frame mana pun – hanya beberapa frame sampai keyframe berikutnya yang dienkode ulang (Kerf Pro)
 • Urungkan dan ulangi setiap langkah
 • Lihat pratinjau hasil persis seperti yang akan disimpan
-• Simpan potongan sebagai video baru di Movies/Kerf – video asli tetap utuh
+• Simpan hasil potongan sebagai video baru di Movies/Kerf atau folder pilihan Anda – file asli tetap utuh
 • Penyimpanan tetap berjalan di latar belakang, dengan progres dan Batal di notifikasi
 
 TANPA KEHILANGAN KUALITAS, DAN JUJUR
-Potongan tanpa kehilangan kualitas hanya dapat dimulai di keyframe. Kerf menunjukkan letaknya dan tidak pernah menghapus apa pun yang Anda pilih untuk dipertahankan: jika potongan harus bergeser ke keyframe, Kerf mempertahankan sedikit lebih banyak, bukan lebih sedikit. Akhir potongan dapat berada di frame mana pun.
+Potongan tanpa kehilangan kualitas hanya dapat dimulai di keyframe. Kerf menunjukkan letaknya dan tidak pernah menghapus apa pun yang Anda pilih untuk dipertahankan: jika potongan harus bergeser ke keyframe, Kerf mempertahankan sedikit lebih banyak, bukan lebih sedikit. Akhir potongan dapat berada di frame mana pun. Dengan potong pintar (Kerf Pro), potongan dapat dimulai di frame mana pun: Kerf hanya mengenkode ulang frame sampai keyframe berikutnya dan menyalin sisanya.
 
 MEMPERTAHANKAN YANG PENTING
 Video baru mempertahankan pengaturan codec video asli, informasi HDR, rotasi, dan metadata seperti tanggal dan lokasi rekaman.
@@ -23,6 +24,6 @@ Kerf sama sekali tidak memiliki izin internet. Video Anda tidak pernah meninggal
 
 Kerf mendukung video MP4 dan MOV, termasuk rekaman H.264 dan HEVC dari ponsel, serta file MKV dan WebM, dengan mempertahankan semua trek audio, subtitel, dan bab. Video hasil potongan tetap dalam format aslinya.
 
-Memangkas video – memotong awal dan akhirnya – gratis, tanpa batas durasi. Kerf Pro, pembelian sekali tanpa langganan, juga bisa membuang bagian di tengah, menggabungkan video, dan memilih trek audio serta subtitel.
+Memangkas video – memotong awal dan akhirnya – gratis, tanpa batas durasi. Kerf Pro, pembelian sekali tanpa langganan, juga bisa membuang bagian di tengah, menggabungkan video, memakai potong pintar, dan memilih trek audio serta subtitel.
 
 Screenshot menampilkan “Big Buck Bunny” © 2008 Blender Foundation | www.bigbuckbunny.org, dilisensikan di bawah CC BY 3.0.

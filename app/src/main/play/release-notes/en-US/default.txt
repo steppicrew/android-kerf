@@ -1,4 +1,6 @@
-New: choose which audio tracks and subtitles to keep when saving (Kerf Pro). Kerf only asks when a video has more than one audio track or subtitles.
-Fixed: long MKV videos with TrueHD audio crashed when opened or saved.
-Fixed: an MKV video's length now ends with its picture, like the saved video.
-Fixed: one tap on Play at the end plays again from the very start.
+Kerf 1.0
+New: smart cut (Kerf Pro) – cuts can start at any frame; only the frames up to the next keyframe are re-encoded. Switch it on in the menu.
+New: choose the folder your videos are saved to.
+New: a short tour of the editor.
+Timeline: zooming never moves the playhead, a scrollbar while zoomed, step buttons repeat when held.
+Marks: undo, tap again to remove, and it is clear which one is set.

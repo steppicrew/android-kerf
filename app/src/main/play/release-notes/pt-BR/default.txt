@@ -1,4 +1,6 @@
-Novo: escolha quais faixas de áudio e legendas manter ao salvar (Kerf Pro). O Kerf só pergunta se um vídeo tem mais de uma faixa de áudio ou legendas.
-Corrigido: vídeos MKV longos com áudio TrueHD travavam ao abrir ou salvar.
-Corrigido: a duração de um vídeo MKV agora termina com a imagem, como no vídeo salvo.
-Corrigido: um toque em Reproduzir no final volta a tocar desde o início.
+Kerf 1.0
+Novo: corte inteligente (Kerf Pro) – os cortes podem começar em qualquer quadro; só os quadros até o próximo quadro-chave são recodificados. Ative no menu.
+Novo: escolha a pasta onde seus vídeos são salvos.
+Novo: um tour rápido pelo editor.
+Linha do tempo: o zoom não move mais o cursor, barra de rolagem ao ampliar, botões de passo repetem ao segurar.
+Marcas: dá para desfazer e remover tocando de novo.

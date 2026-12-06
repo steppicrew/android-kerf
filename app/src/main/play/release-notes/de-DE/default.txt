@@ -1,4 +1,6 @@
-Neu: Beim Speichern auswählen, welche Tonspuren und Untertitel bleiben (Kerf Pro). Kerf fragt nur, wenn ein Video mehr als eine Tonspur oder Untertitel hat.
-Behoben: Lange MKV-Videos mit TrueHD-Ton stürzten beim Öffnen oder Speichern ab.
-Behoben: Die Länge eines MKV-Videos endet jetzt mit dem Bild, wie beim gespeicherten Video.
-Behoben: Ein Tipp auf Abspielen am Ende spielt wieder von ganz vorn.
+Kerf 1.0
+Neu: Smart Cut (Kerf Pro) – Schnitte können an jedem Bild beginnen; nur die Bilder bis zum nächsten Keyframe werden neu kodiert. Im Menü einschalten.
+Neu: Ordner zum Speichern wählen.
+Neu: eine kurze Tour durch den Editor.
+Zeitleiste: Zoomen verschiebt nie die Abspielposition, Bildlaufleiste beim Zoomen, Schrittknöpfe wiederholen beim Halten.
+Markierungen: rückgängig machen, erneut tippen zum Entfernen, klar erkennbar, welche gesetzt ist.
