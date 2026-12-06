@@ -496,11 +496,20 @@ class EditorViewModel(
         selected?.let { selectBorder(it) }
     }
 
-    /** Sets a mark on the frame shown; while moving cut points, it becomes the selected one. */
+    /**
+     * Sets a mark on the frame shown; while moving cut points, it becomes the selected one. Already
+     * on that frame, the mark goes again: a misplaced one is taken back with the same button.
+     */
     fun mark(mark: Mark) =
         updateEditing {
-            val selected = if (it.tool == Tool.CUT_POINTS) Border.OfMark(mark) else it.selected
-            it.withMark(mark, it.source.frameAt(_positionUs.value)).copy(selected = selected, message = null)
+            val frame = it.source.frameAt(_positionUs.value)
+            if (it.markUs(mark) == frame) {
+                val selected = it.selected.takeUnless { s -> s == Border.OfMark(mark) }
+                it.withMark(mark, null).copy(selected = selected, message = null)
+            } else {
+                val selected = if (it.tool == Tool.CUT_POINTS) Border.OfMark(mark) else it.selected
+                it.withMark(mark, frame).copy(selected = selected, message = null)
+            }
         }
 
     /** Selects [border] and shows its frame, so the steps move it and [deleteBorder] deletes it. */
