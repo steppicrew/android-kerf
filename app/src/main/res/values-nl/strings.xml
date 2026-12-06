@@ -81,4 +81,10 @@
     <string name="smart_cut_hdr">Slim knippen werkt nog niet met HDR- of 10-bit-video\'s. Knippunten blijven bij keyframes.</string>
     <string name="smart_cut_device">Dit apparaat kan deze video niet opnieuw coderen, dus slim knippen is niet mogelijk. Knippunten blijven bij keyframes.</string>
     <string name="export_error_smart_cut">Slim knippen is mislukt voor deze video. Zet slim knippen uit en sla opnieuw op.</string>
+    <string name="menu_export_folder">Exportmap…</string>
+    <string name="export_folder_title">Exportmap</string>
+    <string name="export_folder_current">Opgeslagen video’s gaan naar:</string>
+    <string name="export_folder_choose">Map kiezen…</string>
+    <string name="export_folder_default">%1$s gebruiken</string>
+    <string name="export_error_folder">De exportmap is niet meer bruikbaar. Kies een andere in het menu onder Exportmap.</string>
 </resources>

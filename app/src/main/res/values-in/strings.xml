@@ -81,4 +81,10 @@
     <string name="smart_cut_hdr">Potong pintar belum berfungsi dengan video HDR atau 10-bit. Potongan tetap di keyframe.</string>
     <string name="smart_cut_device">Perangkat ini tidak dapat mengenkode ulang video ini, jadi potong pintar tidak bisa digunakan. Potongan tetap di keyframe.</string>
     <string name="export_error_smart_cut">Potong pintar gagal untuk video ini. Matikan potong pintar dan simpan lagi.</string>
+    <string name="menu_export_folder">Folder ekspor…</string>
+    <string name="export_folder_title">Folder ekspor</string>
+    <string name="export_folder_current">Video yang disimpan masuk ke:</string>
+    <string name="export_folder_choose">Pilih folder…</string>
+    <string name="export_folder_default">Gunakan %1$s</string>
+    <string name="export_error_folder">Folder ekspor tidak dapat digunakan lagi. Pilih folder lain di menu Folder ekspor.</string>
 </resources>

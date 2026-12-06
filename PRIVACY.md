@@ -2,7 +2,7 @@
 
 # Kerf · Privacy policy
 
-*Last updated: 2026-12-02*
+*Last updated: 2026-12-06*
 
 Kerf is a video cutter that works entirely on your device. Your videos are never uploaded, and Kerf collects no data about you.
 
@@ -20,7 +20,7 @@ So that you can continue where you left off, Kerf remembers your 20 most recent 
 
 ## Saving your cut
 
-When you export, Kerf saves the cut video as a new file in the Movies/Kerf folder on your device. It copies the original's metadata, such as the recording date and, if the original has one, the location, so the new file is described like the original. The original file is never changed.
+When you export, Kerf saves the cut video as a new file in the Movies/Kerf folder on your device, or in another folder you choose in the menu. It copies the original's metadata, such as the recording date and, if the original has one, the location, so the new file is described like the original. The original file is never changed.
 
 ## Buying Kerf Pro
 

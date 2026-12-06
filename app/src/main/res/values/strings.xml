@@ -87,4 +87,10 @@
     <string name="smart_cut_hdr">Smart cut doesn\'t work with HDR or 10-bit videos yet. Cuts stay at keyframes.</string>
     <string name="smart_cut_device">This device can\'t re-encode this video, so smart cut isn\'t possible. Cuts stay at keyframes.</string>
     <string name="export_error_smart_cut">Smart cut failed for this video. Switch smart cut off and save again.</string>
+    <string name="menu_export_folder">Export folder…</string>
+    <string name="export_folder_title">Export folder</string>
+    <string name="export_folder_current">Saved videos go to:</string>
+    <string name="export_folder_choose">Choose folder…</string>
+    <string name="export_folder_default">Use %1$s</string>
+    <string name="export_error_folder">The export folder can\'t be used any more. Choose another one in the menu under Export folder.</string>
 </resources>

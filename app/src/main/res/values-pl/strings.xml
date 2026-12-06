@@ -81,4 +81,10 @@
     <string name="smart_cut_hdr">Inteligentne cięcie nie działa jeszcze z filmami HDR ani 10-bitowymi. Cięcia pozostają na klatkach kluczowych.</string>
     <string name="smart_cut_device">To urządzenie nie może ponownie zakodować tego filmu, więc inteligentne cięcie nie jest możliwe. Cięcia pozostają na klatkach kluczowych.</string>
     <string name="export_error_smart_cut">Inteligentne cięcie nie powiodło się dla tego filmu. Wyłącz je i zapisz ponownie.</string>
+    <string name="menu_export_folder">Folder eksportu…</string>
+    <string name="export_folder_title">Folder eksportu</string>
+    <string name="export_folder_current">Zapisane filmy trafiają do:</string>
+    <string name="export_folder_choose">Wybierz folder…</string>
+    <string name="export_folder_default">Użyj %1$s</string>
+    <string name="export_error_folder">Folderu eksportu nie można już używać. Wybierz inny w menu, w pozycji Folder eksportu.</string>
 </resources>

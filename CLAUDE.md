@@ -88,7 +88,7 @@ Public page (linked from Play): https://steppicrew.github.io/android-kerf/
   `ACCESS_NETWORK_STATE`), no analytics/crash reporting/ads, no media permission (videos only
   via picker/share/open-with), only the 20 recent projects persisted (link, name, length, cuts;
   picker URIs keep their read permission while listed), `allowBackup="false"`, exports go to
-  Movies/Kerf with the original's metadata (incl. location) and never change the original.
+  Movies/Kerf (or a folder the user picks) with the original's metadata (incl. location) and never change the original.
 - Play Billing pulls in Google's datatransport (diagnostics upload, adds `INTERNET`): the app manifest
   removes the permission and the CCT backend. Check the release APK's permissions after dependency
   updates (`aapt2 dump xmltree ... AndroidManifest.xml`). The policy has a Kerf Pro section.
@@ -210,8 +210,11 @@ app/           Android app, package de.steppicrew.kerf (debug: de.steppicrew.ker
   Kerf screen in front, the result comes as a notification (tap opens the video). A service Android
   restarts after killing the process has no export and stops at once. Notification permission is
   asked at each export start (Android stops asking after two denials); the export runs without it.
-- Written straight into a pending MediaStore entry (`IS_PENDING`, Movies/Kerf), deleted on cancel
-  or failure: no half-written file is ever visible, and no temp copy doubles the disk usage.
+- Written straight into the target (`export/ExportTarget`), deleted on cancel or failure: by default
+  a pending MediaStore entry (`IS_PENDING`, Movies/Kerf), invisible until complete; or, if the user
+  chose an export folder in the menu (`Settings.exportFolder`, a persisted SAF tree URI), a hidden
+  `.name.part` document renamed to a free name at the end. No temp copy doubles the disk usage. A
+  folder that is gone or no longer writable fails with `ExportError.FOLDER` (no silent fallback).
 - Debug builds: `--es kerf.debug.keep startUs:endUs,...` on the `am start` VIEW intent keeps those
   ranges and exports (`src/debug/.../DebugIntents.kt`; the `src/release` twin is a no-op). Use it
   to test exports on the phone, check with ffprobe, then delete the file from Movies/Kerf.

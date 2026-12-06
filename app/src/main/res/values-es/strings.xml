@@ -81,4 +81,10 @@
     <string name="smart_cut_hdr">El corte inteligente aún no funciona con vídeos HDR o de 10 bits. Los cortes siguen en fotogramas clave.</string>
     <string name="smart_cut_device">Este dispositivo no puede recodificar este vídeo, así que el corte inteligente no es posible. Los cortes siguen en fotogramas clave.</string>
     <string name="export_error_smart_cut">El corte inteligente falló con este vídeo. Desactiva el corte inteligente y vuelve a guardar.</string>
+    <string name="menu_export_folder">Carpeta de exportación…</string>
+    <string name="export_folder_title">Carpeta de exportación</string>
+    <string name="export_folder_current">Los vídeos guardados van a:</string>
+    <string name="export_folder_choose">Elegir carpeta…</string>
+    <string name="export_folder_default">Usar %1$s</string>
+    <string name="export_error_folder">La carpeta de exportación ya no se puede usar. Elige otra en el menú, en Carpeta de exportación.</string>
 </resources>

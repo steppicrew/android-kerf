@@ -81,4 +81,10 @@
     <string name="smart_cut_hdr">スマートカットは HDR や 10 ビットの動画にはまだ対応していません。カットはキーフレームのままです。</string>
     <string name="smart_cut_device">この端末ではこの動画を再エンコードできないため、スマートカットは使えません。カットはキーフレームのままです。</string>
     <string name="export_error_smart_cut">この動画ではスマートカットに失敗しました。スマートカットをオフにして、もう一度保存してください。</string>
+    <string name="menu_export_folder">書き出し先フォルダ…</string>
+    <string name="export_folder_title">書き出し先フォルダ</string>
+    <string name="export_folder_current">保存した動画の保存先:</string>
+    <string name="export_folder_choose">フォルダを選択…</string>
+    <string name="export_folder_default">%1$s を使う</string>
+    <string name="export_error_folder">書き出し先フォルダが使えなくなりました。メニューの「書き出し先フォルダ」で別のフォルダを選んでください。</string>
 </resources>

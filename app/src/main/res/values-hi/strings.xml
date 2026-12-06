@@ -81,4 +81,10 @@
     <string name="smart_cut_hdr">स्मार्ट कट अभी HDR या 10-बिट वीडियो के साथ काम नहीं करता। कट कीफ़्रेम पर ही रहेंगे।</string>
     <string name="smart_cut_device">यह डिवाइस इस वीडियो को फिर से एन्कोड नहीं कर सकता, इसलिए स्मार्ट कट संभव नहीं है। कट कीफ़्रेम पर ही रहेंगे।</string>
     <string name="export_error_smart_cut">इस वीडियो के लिए स्मार्ट कट नहीं हो पाया। कृपया स्मार्ट कट बंद करके फिर से सेव करें।</string>
+    <string name="menu_export_folder">एक्सपोर्ट फ़ोल्डर…</string>
+    <string name="export_folder_title">एक्सपोर्ट फ़ोल्डर</string>
+    <string name="export_folder_current">सेव किए गए वीडियो यहाँ जाते हैं:</string>
+    <string name="export_folder_choose">फ़ोल्डर चुनें…</string>
+    <string name="export_folder_default">%1$s इस्तेमाल करें</string>
+    <string name="export_error_folder">एक्सपोर्ट फ़ोल्डर अब इस्तेमाल नहीं किया जा सकता। कृपया मेनू में एक्सपोर्ट फ़ोल्डर से कोई दूसरा फ़ोल्डर चुनें।</string>
 </resources>

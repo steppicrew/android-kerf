@@ -37,8 +37,8 @@ fun OverflowMenu(
     val context = LocalContext.current
     val entitlement = context.entitlement
     val pro by entitlement.state.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
     var open by remember { mutableStateOf(false) }
+    val chooseExportFolder = rememberExportFolderChooser()
     Box {
         IconButton(onClick = { open = true }) {
             Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more))
@@ -67,6 +67,13 @@ fun OverflowMenu(
                 onClick = {
                     open = false
                     onSmartCut(!smartCut)
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_export_folder)) },
+                onClick = {
+                    open = false
+                    chooseExportFolder()
                 },
             )
             DropdownMenuItem(

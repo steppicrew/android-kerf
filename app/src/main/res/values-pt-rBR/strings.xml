@@ -81,4 +81,10 @@
     <string name="smart_cut_hdr">O corte inteligente ainda não funciona com vídeos HDR ou de 10 bits. Os cortes continuam nos quadros-chave.</string>
     <string name="smart_cut_device">Este aparelho não consegue recodificar este vídeo, então o corte inteligente não é possível. Os cortes continuam nos quadros-chave.</string>
     <string name="export_error_smart_cut">O corte inteligente falhou neste vídeo. Desative o corte inteligente e salve de novo.</string>
+    <string name="menu_export_folder">Pasta de exportação…</string>
+    <string name="export_folder_title">Pasta de exportação</string>
+    <string name="export_folder_current">Os vídeos salvos vão para:</string>
+    <string name="export_folder_choose">Escolher pasta…</string>
+    <string name="export_folder_default">Usar %1$s</string>
+    <string name="export_error_folder">A pasta de exportação não pode mais ser usada. Escolha outra no menu, em Pasta de exportação.</string>
 </resources>

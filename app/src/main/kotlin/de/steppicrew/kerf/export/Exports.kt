@@ -33,7 +33,7 @@ sealed interface ExportState {
     ) : ExportState
 }
 
-enum class ExportError { UNSUPPORTED, INCOMPATIBLE, WRITE_FAILED, SMART_CUT }
+enum class ExportError { UNSUPPORTED, INCOMPATIBLE, WRITE_FAILED, SMART_CUT, FOLDER }
 
 /**
  * The one export that may run, for the whole process: it outlives the screen. While it runs,
@@ -79,6 +79,9 @@ class Exports(
                     } catch (e: IncompatibleSourcesException) {
                         Log.w(TAG, "Sources cannot be joined", e)
                         ExportState.Failed(ExportError.INCOMPATIBLE)
+                    } catch (e: ExportFolderException) {
+                        Log.w(TAG, "Export folder unusable", e)
+                        ExportState.Failed(ExportError.FOLDER)
                     } catch (e: HeadEncodingException) {
                         Log.w(TAG, "Smart cut failed", e)
                         ExportState.Failed(ExportError.SMART_CUT)

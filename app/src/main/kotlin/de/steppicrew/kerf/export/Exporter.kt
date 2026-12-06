@@ -1,10 +1,8 @@
 package de.steppicrew.kerf.export
 
-import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.os.ParcelFileDescriptor
-import android.provider.MediaStore
 import android.util.Log
 import de.steppicrew.kerf.edit.Edit
 import de.steppicrew.kerf.edit.Segment
@@ -22,6 +20,7 @@ import de.steppicrew.kerf.mp4.Remuxer
 import de.steppicrew.kerf.mp4.StreamInfo
 import de.steppicrew.kerf.mp4.StreamKind
 import de.steppicrew.kerf.mp4.streams
+import de.steppicrew.kerf.settings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -34,10 +33,10 @@ import java.io.FileOutputStream
 import java.nio.channels.WritableByteChannel
 
 /**
- * Saves an edit as a new video in Movies/Kerf by stream copy, in the source's container; the
- * source is never changed. The file
- * is written as a pending MediaStore entry, invisible to other apps until it is complete, and
- * deleted if the export fails or is cancelled, so no half-written video is ever left behind.
+ * Saves an edit as a new video by stream copy, in the source's container; the source is never
+ * changed. It goes to Movies/Kerf as a pending MediaStore entry, invisible to other apps until it is
+ * complete, or to the folder the user chose under a hidden temporary name ([ExportTarget]); either
+ * is deleted if the export fails or is cancelled, so no half-written video is ever left behind.
  */
 class Exporter(
     private val context: Context,
@@ -88,12 +87,14 @@ class Exporter(
             try {
                 val sources = descriptors.map { FileChannelSource(FileInputStream(it.fileDescriptor).channel) }
                 val plan = plan(sources, segments, drop)
-                val target = createPending(displayName(Uri.parse(uris.first()), plan.extension), plan.mimeType)
-                var published = false
+                val name = displayName(Uri.parse(uris.first()), plan.extension)
+                val folder = context.settings.exportFolder.value
+                val target = if (folder != null) FolderTarget(context, folder, name) else MediaStoreTarget(context, name, plan.mimeType)
+                var published: Uri? = null
                 try {
                     val coroutine = currentCoroutineContext()
                     var reported = -1f
-                    open(target, "w").use { out ->
+                    open(target.uri, "w").use { out ->
                         FileOutputStream(out.fileDescriptor).channel.use { channel ->
                             plan.write(channel) { written, total ->
                                 // Per sample is hundreds of thousands of calls; the UI needs a few hundred.
@@ -106,14 +107,12 @@ class Exporter(
                             }
                         }
                     }
-                    publish(target)
-                    published = true
-                    target
+                    target.finish().also { published = it }
                 } catch (_: Mp4WriteCancelledException) {
                     throw CancellationException("Export cancelled")
                 } finally {
-                    // Failed or cancelled: remove the pending entry, never leave a half-written video.
-                    if (!published) context.contentResolver.delete(target, null, null)
+                    // Failed or cancelled: remove the unfinished file, never leave a half-written video.
+                    if (published == null) target.discard()
                 }
             } finally {
                 descriptors.forEach { it.close() }
@@ -201,27 +200,7 @@ class Exporter(
         }
     }
 
-    private fun createPending(
-        name: String,
-        mimeType: String,
-    ): Uri {
-        val values =
-            ContentValues().apply {
-                put(MediaStore.Video.Media.DISPLAY_NAME, name)
-                put(MediaStore.Video.Media.MIME_TYPE, mimeType)
-                put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/Kerf")
-                put(MediaStore.Video.Media.IS_PENDING, 1)
-            }
-        val collection = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-        return context.contentResolver.insert(collection, values) ?: throw FileNotFoundException("Cannot create the video")
-    }
-
-    private fun publish(uri: Uri) {
-        val values = ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }
-        context.contentResolver.update(uri, values, null, null)
-    }
-
-    /** "<source name> (Kerf).<extension>"; MediaStore adds a number if that name is taken. */
+    /** "<source name> (Kerf).<extension>"; a number is added if that name is taken. */
     private fun displayName(
         source: Uri,
         extension: String,

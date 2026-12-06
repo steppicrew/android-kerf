@@ -81,4 +81,10 @@
     <string name="smart_cut_hdr">لا يعمل القص الذكي بعد مع فيديوهات HDR أو 10 بت. يبقى القص عند الإطارات الرئيسية.</string>
     <string name="smart_cut_device">لا يستطيع هذا الجهاز إعادة ترميز هذا الفيديو، لذا لا يمكن استخدام القص الذكي. يبقى القص عند الإطارات الرئيسية.</string>
     <string name="export_error_smart_cut">فشل القص الذكي لهذا الفيديو. أوقف القص الذكي واحفظ مرة أخرى.</string>
+    <string name="menu_export_folder">مجلد التصدير…</string>
+    <string name="export_folder_title">مجلد التصدير</string>
+    <string name="export_folder_current">تُحفظ الفيديوهات في:</string>
+    <string name="export_folder_choose">اختيار مجلد…</string>
+    <string name="export_folder_default">استخدام %1$s</string>
+    <string name="export_error_folder">لم يعد من الممكن استخدام مجلد التصدير. اختر مجلدًا آخر من القائمة ضمن مجلد التصدير.</string>
 </resources>

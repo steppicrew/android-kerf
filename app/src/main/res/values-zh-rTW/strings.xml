@@ -81,4 +81,10 @@
     <string name="smart_cut_hdr">智慧剪輯暫不支援 HDR 或 10 位元影片。剪輯仍在關鍵影格處。</string>
     <string name="smart_cut_device">此裝置無法重新編碼這部影片，因此無法使用智慧剪輯。剪輯仍在關鍵影格處。</string>
     <string name="export_error_smart_cut">這部影片的智慧剪輯失敗。請關閉智慧剪輯後重新儲存。</string>
+    <string name="menu_export_folder">匯出資料夾…</string>
+    <string name="export_folder_title">匯出資料夾</string>
+    <string name="export_folder_current">儲存的影片位於：</string>
+    <string name="export_folder_choose">選擇資料夾…</string>
+    <string name="export_folder_default">使用 %1$s</string>
+    <string name="export_error_folder">匯出資料夾已無法使用。請在選單的「匯出資料夾」中選擇其他資料夾。</string>
 </resources>

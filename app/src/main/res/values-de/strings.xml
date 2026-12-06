@@ -81,4 +81,10 @@
     <string name="smart_cut_hdr">Smart Cut geht noch nicht mit HDR- oder 10-Bit-Videos. Schnitte bleiben bei Keyframes.</string>
     <string name="smart_cut_device">Dieses Gerät kann das Video nicht neu codieren, daher geht Smart Cut nicht. Schnitte bleiben bei Keyframes.</string>
     <string name="export_error_smart_cut">Smart Cut hat bei diesem Video nicht geklappt. Schalte Smart Cut aus und speichere noch einmal.</string>
+    <string name="menu_export_folder">Exportordner…</string>
+    <string name="export_folder_title">Exportordner</string>
+    <string name="export_folder_current">Gespeicherte Videos landen in:</string>
+    <string name="export_folder_choose">Ordner wählen…</string>
+    <string name="export_folder_default">%1$s verwenden</string>
+    <string name="export_error_folder">Der Exportordner ist nicht mehr nutzbar. Wähle im Menü unter Exportordner einen anderen.</string>
 </resources>

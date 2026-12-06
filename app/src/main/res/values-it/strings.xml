@@ -81,4 +81,10 @@
     <string name="smart_cut_hdr">Il taglio intelligente non funziona ancora con video HDR o a 10 bit. I tagli restano sui fotogrammi chiave.</string>
     <string name="smart_cut_device">Questo dispositivo non può ricodificare questo video, quindi il taglio intelligente non è possibile. I tagli restano sui fotogrammi chiave.</string>
     <string name="export_error_smart_cut">Il taglio intelligente non è riuscito per questo video. Disattivalo e salva di nuovo.</string>
+    <string name="menu_export_folder">Cartella di esportazione…</string>
+    <string name="export_folder_title">Cartella di esportazione</string>
+    <string name="export_folder_current">I video salvati vanno in:</string>
+    <string name="export_folder_choose">Scegli cartella…</string>
+    <string name="export_folder_default">Usa %1$s</string>
+    <string name="export_error_folder">La cartella di esportazione non è più utilizzabile. Scegline un’altra nel menu, in Cartella di esportazione.</string>
 </resources>

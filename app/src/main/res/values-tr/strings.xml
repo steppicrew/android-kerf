@@ -81,4 +81,10 @@
     <string name="smart_cut_hdr">Akıllı kesim henüz HDR veya 10 bit videolarla çalışmıyor. Kesimler anahtar karelerde kalır.</string>
     <string name="smart_cut_device">Bu cihaz bu videoyu yeniden kodlayamıyor, bu yüzden akıllı kesim mümkün değil. Kesimler anahtar karelerde kalır.</string>
     <string name="export_error_smart_cut">Akıllı kesim bu videoda başarısız oldu. Lütfen akıllı kesimi kapatıp yeniden kaydedin.</string>
+    <string name="menu_export_folder">Dışa aktarma klasörü…</string>
+    <string name="export_folder_title">Dışa aktarma klasörü</string>
+    <string name="export_folder_current">Kaydedilen videoların gittiği yer:</string>
+    <string name="export_folder_choose">Klasör seç…</string>
+    <string name="export_folder_default">%1$s kullan</string>
+    <string name="export_error_folder">Dışa aktarma klasörü artık kullanılamıyor. Lütfen menüdeki Dışa aktarma klasörü bölümünden başka bir klasör seçin.</string>
 </resources>

@@ -12,7 +12,7 @@
     <string name="privacy_storage_title">기기에 남는 정보</string>
     <string name="privacy_storage_body">중단한 곳에서 이어서 작업할 수 있도록 Kerf는 최근 동영상 20개를 기억합니다. 각 파일의 링크, 이름과 길이, 그리고 컷 내용입니다. 이어 붙인 동영상은 각 동영상마다 같은 정보를 기억합니다. 이 정보는 기기의 앱 전용 저장공간에 보관되며 다른 앱은 읽을 수 없습니다. 목록에서 동영상을 삭제하거나 Kerf를 제거하면 해당 동영상에 관해 저장된 정보가 삭제되고 Kerf의 읽기 권한도 종료됩니다. 또한 Pro를 오프라인에서도 사용할 수 있도록 Kerf Pro 보유 여부를 기억합니다. 이 앱은 Android의 클라우드 백업이 꺼져 있어 온라인 백업으로 복사되는 것이 없습니다.</string>
     <string name="privacy_export_title">자른 동영상 저장</string>
-    <string name="privacy_export_body">내보내기를 하면 Kerf는 자른 동영상을 기기의 Movies/Kerf 폴더에 새 파일로 저장합니다. 새 파일이 원본과 같은 정보를 갖도록 촬영 날짜와 (원본에 있는 경우) 위치 등 원본의 메타데이터를 복사합니다. 원본 파일은 절대 변경되지 않습니다.</string>
+    <string name="privacy_export_body">내보내기를 하면 Kerf는 자른 동영상을 기기의 Movies/Kerf 폴더 또는 메뉴에서 선택한 다른 폴더에 새 파일로 저장합니다. 새 파일이 원본과 같은 정보를 갖도록 촬영 날짜와 (원본에 있는 경우) 위치 등 원본의 메타데이터를 복사합니다. 원본 파일은 절대 변경되지 않습니다.</string>
     <string name="privacy_pro_title">Kerf Pro 구매</string>
     <string name="privacy_pro_body">Kerf Pro는 Google Play를 통한 일회성 구매입니다. 결제 정보를 포함한 구매 과정은 Google의 개인정보처리방침에 따라 전적으로 Google Play 앱이 처리하며, Kerf는 결제 정보, 이름, 이메일 주소를 절대 볼 수 없습니다. Kerf는 기기의 Google Play 앱에 계정이 Kerf Pro를 보유하고 있는지만 확인합니다. Google의 결제 라이브러리는 자체 진단 데이터도 Google에 보내려 하지만, Kerf는 인터넷 권한과 함께 그 부분을 제거하므로 아무것도 보낼 수 없습니다.</string>
     <string name="privacy_sharing_title">공유하지 않습니다</string>
