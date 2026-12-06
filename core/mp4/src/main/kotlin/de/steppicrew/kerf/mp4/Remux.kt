@@ -371,14 +371,8 @@ private class TrackTimeline(
         val shown = (0 until n).map { pts(it) }.filter { it >= showStart && it < pts(keyframe) }.sorted()
         mp4Require(shown.size == head.frames.size) { "Re-encoded ${head.frames.size} frames, the source shows ${shown.size}" }
         val config = codecConfig(track.boxes.stsd) ?: throw Mp4FormatException("Smart cut needs an avcC or hvcC sample entry")
-        val encoderSets = head.parameterSets.flatMap { annexBNals(it) }
-        val samples =
-            head.frames.mapIndexed { i, frame ->
-                val nals = annexBNals(frame)
-                lengthPrefixed(if (i == 0) encoderSets + nals else nals, config.nalLengthSize)
-            }
-        val original = heads.read(segment.sourceIndex, offset(keyframe), size(keyframe))
-        val keyframeBytes = lengthPrefixed(config.parameterSets, config.nalLengthSize) + original
+        val samples = config.samples(head)
+        val keyframeBytes = config.withParameterSets(heads.read(segment.sourceIndex, offset(keyframe), size(keyframe)))
         val (source, offsets) = heads.addSamples(samples + listOf(keyframeBytes))
         val cts = cts[keyframe]
         val decode = LongArray(shown.size) { shown[it] - cts }

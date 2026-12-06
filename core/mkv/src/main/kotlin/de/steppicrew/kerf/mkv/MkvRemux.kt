@@ -1,6 +1,9 @@
 package de.steppicrew.kerf.mkv
 
+import de.steppicrew.kerf.mp4.ByteArraySource
+import de.steppicrew.kerf.mp4.CodecConfig
 import de.steppicrew.kerf.mp4.IncompatibleSourcesException
+import de.steppicrew.kerf.mp4.ReencodedHead
 import de.steppicrew.kerf.mp4.RemuxSegment
 import de.steppicrew.kerf.mp4.SeekableSource
 
@@ -106,7 +109,8 @@ object MkvRemuxer {
                 .filter { it === video || it.isAudio || it.type == TrackType.SUBTITLE || it.type == TrackType.METADATA }
         val tracksOf = movies.map { movie -> matchTracks(first, movie, layout) }
 
-        val pieces = planVideo(segments, movies, tracksOf, layout.indexOf(video))
+        val extras = mutableListOf<SeekableSource>()
+        val pieces = planVideo(segments, movies, tracksOf, layout.indexOf(video), HeadBytes(sources, extras))
         val tracks =
             layout
                 .mapIndexed { t, template ->
@@ -128,7 +132,7 @@ object MkvRemuxer {
                 )
             }
         val header = MkvHeader(first, durationTicks, chapters, Tags.withoutStatistics(first.tags))
-        return MkvPlan(MkvWriter(header, tracks, sources), first.ticksToUs(durationTicks))
+        return MkvPlan(MkvWriter(header, tracks, sources + extras), first.ticksToUs(durationTicks))
     }
 
     /** [movie]'s tracks in [layout]'s order: the same type by ordinal, with the same codec. */
@@ -175,11 +179,13 @@ object MkvRemuxer {
                 .map { Chapters.Range(showStarts[it], showEnds[it], outStarts[it]) }
     }
 
+    @Suppress("LongMethod") // spike: smart cut heads inline
     private fun planVideo(
         segments: List<RemuxSegment>,
         movies: List<MkvMovie>,
         tracksOf: List<List<MkvTrack>>,
         t: Int,
+        heads: HeadBytes,
     ): VideoPieces {
         val frames = mutableListOf<OutFrame>()
         val showStarts = LongArray(segments.size)
@@ -188,29 +194,39 @@ object MkvRemuxer {
         var lastOrder = Long.MIN_VALUE
         segments.forEachIndexed { i, segment ->
             val movie = movies[segment.sourceIndex]
-            val timeline = VideoTimeline(tracksOf[segment.sourceIndex][t].frames)
-            val piece = timeline.piece(movie.usToTicks(segment.startUs), movie.usToTicks(segment.endUs))
+            val track = tracksOf[segment.sourceIndex][t]
+            val timeline = VideoTimeline(track.frames)
+            val cut = movie.usToTicks(segment.endUs)
+            val head = segment.head?.let { timeline.headFor(it, track, segment, movie.usToTicks(segment.startUs) to cut, heads) }
+            val piece = head?.piece ?: timeline.piece(movie.usToTicks(segment.startUs), cut)
+            val showStart = head?.shown?.first() ?: piece.showStart
             val outStart = outStarts[i]
             val src = timeline.frames
+            head?.let {
+                // The new frames decode in presentation order.
+                for (h in it.shown.indices) {
+                    val pts = outStart + it.shown[h] - showStart
+                    lastOrder = maxOf(pts, lastOrder)
+                    frames += OutFrame(it.source, it.offsets[h], it.sizes[h], pts, h == 0, -1, lastOrder)
+                }
+            }
             for (s in piece.first..piece.last) {
                 // An open GOP's leading frames are shown before the keyframe and need the GOP before it.
                 if (s != piece.first && !src.key[s] && src.pts[s] < piece.showStart) continue
-                val order = maxOf(outStart + timeline.suffixMin(s) - piece.showStart, lastOrder)
+                val order = maxOf(outStart + timeline.suffixMin(s) - showStart, lastOrder)
                 lastOrder = order
+                val pts = outStart + src.pts[s] - showStart
                 frames +=
-                    OutFrame(
-                        segment.sourceIndex,
-                        src.offsets[s],
-                        src.sizes[s],
-                        outStart + src.pts[s] - piece.showStart,
-                        src.key[s],
-                        -1,
-                        order,
-                    )
+                    if (head != null && s == piece.first) {
+                        // The keyframe after the head, with the source's parameter sets in front.
+                        OutFrame(head.source, head.keyframe.first, head.keyframe.second, pts, true, -1, order)
+                    } else {
+                        OutFrame(segment.sourceIndex, src.offsets[s], src.sizes[s], pts, src.key[s], -1, order)
+                    }
             }
-            showStarts[i] = piece.showStart
+            showStarts[i] = showStart
             showEnds[i] = piece.showEnd
-            outStarts[i + 1] = outStart + piece.showEnd - piece.showStart
+            outStarts[i + 1] = outStart + piece.showEnd - showStart
         }
         return VideoPieces(frames, showStarts, showEnds, outStarts)
     }
@@ -301,6 +317,46 @@ object MkvRemuxer {
     }
 }
 
+/** Re-encoded heads' bytes, and the keyframes after them with parameter sets, as in-memory sources after the real ones. */
+private class HeadBytes(
+    val sources: List<SeekableSource>,
+    val extras: MutableList<SeekableSource>,
+) {
+    fun read(
+        sourceIndex: Int,
+        position: Long,
+        length: Int,
+    ): ByteArray {
+        val buffer = sources[sourceIndex].read(position, length)
+        return ByteArray(buffer.remaining()).also { buffer.get(it) }
+    }
+
+    /** Adds [samples] back to back as a new source; returns its index and each sample's offset. */
+    fun add(samples: List<ByteArray>): Pair<Int, LongArray> {
+        val offsets = LongArray(samples.size)
+        var at = 0
+        samples.forEachIndexed { i, sample ->
+            offsets[i] = at.toLong()
+            at += sample.size
+        }
+        val bytes = ByteArray(at)
+        samples.forEachIndexed { i, sample -> sample.copyInto(bytes, offsets[i].toInt()) }
+        extras += ByteArraySource(bytes)
+        return sources.size + extras.size - 1 to offsets
+    }
+}
+
+/** The track's H.264 or HEVC parameter sets and NAL length size, from its CodecPrivate. */
+private fun MkvTrack.codecConfig(): CodecConfig {
+    val record = codecPrivate ?: ByteArray(0)
+    mkvRequire(record.isNotEmpty()) { "Smart cut needs CodecPrivate" }
+    return when (codecId) {
+        "V_MPEG4/ISO/AVC" -> CodecConfig.fromAvcC(record)
+        "V_MPEGH/ISO/HEVC" -> CodecConfig.fromHvcC(record)
+        else -> throw MkvFormatException("Smart cut needs H.264 or HEVC, not $codecId")
+    }
+}
+
 /** A video track in decode order, with what is needed to find clean segment ends. */
 private class VideoTimeline(
     val frames: MkvFrames,
@@ -331,6 +387,47 @@ private class VideoTimeline(
         val showEnd: Long,
     )
 
+    /** A re-encoded head placed in this track: the new frames' times and bytes, then [piece] from the next keyframe. */
+    class Head(
+        val source: Int,
+        val offsets: LongArray,
+        val sizes: IntArray,
+        /** Presentation times (ticks) of the source frames the new ones replace. */
+        val shown: LongArray,
+        /** Offset and size of the keyframe after the head, parameter sets in front, in [source]. */
+        val keyframe: Pair<Long, Int>,
+        val piece: Piece,
+    )
+
+    /** Places [head]: it replaces the frames shown from [showStart] up to the next keyframe, which must be as many. */
+    fun headFor(
+        head: ReencodedHead,
+        track: MkvTrack,
+        segment: RemuxSegment,
+        range: Pair<Long, Long>,
+        bytes: HeadBytes,
+    ): Head {
+        val (showStart, cut) = range
+        val keyframe =
+            (0 until n).filter { frames.key[it] && frames.pts[it] >= showStart }.minByOrNull { frames.pts[it] }
+                ?: throw MkvFormatException("Smart cut needs a keyframe after the segment start")
+        mkvRequire(frames.pts[keyframe] < cut) { "Smart cut needs a keyframe inside the segment" }
+        val shown = (0 until n).map { frames.pts[it] }.filter { it >= showStart && it < frames.pts[keyframe] }.sorted()
+        mkvRequire(shown.size == head.frames.size) { "Re-encoded ${head.frames.size} frames, the source shows ${shown.size}" }
+        val config = track.codecConfig()
+        val samples = config.samples(head)
+        val keyframeBytes = config.withParameterSets(bytes.read(segment.sourceIndex, frames.offsets[keyframe], frames.sizes[keyframe]))
+        val (source, offsets) = bytes.add(samples + listOf(keyframeBytes))
+        return Head(
+            source,
+            offsets.copyOf(samples.size),
+            IntArray(samples.size) { samples[it].size },
+            shown.toLongArray(),
+            offsets.last() to keyframeBytes.size,
+            piece(keyframe, cut),
+        )
+    }
+
     /** The frames that show `[showStart, cut)`, from its keyframe to the first clean end at or after the cut. */
     fun piece(
         showStart: Long,
@@ -338,6 +435,14 @@ private class VideoTimeline(
     ): Piece {
         val first = (0 until n).filter { frames.key[it] && frames.pts[it] <= showStart }.maxByOrNull { frames.pts[it] } ?: -1
         mkvRequire(first >= 0) { "No keyframe at or before $showStart" }
+        return piece(first, cut)
+    }
+
+    /** From keyframe [first] to the first clean end at or after [cut]. */
+    private fun piece(
+        first: Int,
+        cut: Long,
+    ): Piece {
         var last = first
         var i = first
         // After a later keyframe shown at or after the cut, nothing else is shown before it.

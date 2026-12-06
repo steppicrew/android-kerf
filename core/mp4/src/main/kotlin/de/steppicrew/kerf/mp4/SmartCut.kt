@@ -14,11 +14,34 @@ class ReencodedHead(
     val parameterSets: List<ByteArray>,
 )
 
-/** An H.264 or HEVC sample entry's NAL unit length size and its parameter sets (raw NAL units). */
-internal class CodecConfig(
+/**
+ * An H.264 or HEVC stream's NAL unit length size and its parameter sets (raw NAL units), from an
+ * `avcC` / `hvcC` record: in MP4 inside the sample entry, in Matroska the track's CodecPrivate.
+ */
+class CodecConfig(
     val nalLengthSize: Int,
     val parameterSets: List<ByteArray>,
-)
+) {
+    /** [head]'s frames as samples: length-prefixed, the encoder's parameter sets in front of the first. */
+    fun samples(head: ReencodedHead): List<ByteArray> {
+        val encoderSets = head.parameterSets.flatMap { annexBNals(it) }
+        return head.frames.mapIndexed { i, frame ->
+            val nals = annexBNals(frame)
+            lengthPrefixed(if (i == 0) encoderSets + nals else nals, nalLengthSize)
+        }
+    }
+
+    /** [sample] (length-prefixed) with this stream's own parameter sets in front: the keyframe after a head. */
+    fun withParameterSets(sample: ByteArray): ByteArray = lengthPrefixed(parameterSets, nalLengthSize) + sample
+
+    companion object {
+        /** From an `avcC` record's payload (no box header), e.g. a Matroska `V_MPEG4/ISO/AVC` CodecPrivate. */
+        fun fromAvcC(record: ByteArray): CodecConfig = avcConfig(record, 0, record.size)
+
+        /** From an `hvcC` record's payload, e.g. a Matroska `V_MPEGH/ISO/HEVC` CodecPrivate. */
+        fun fromHvcC(record: ByteArray): CodecConfig = hevcConfig(record, 0, record.size)
+    }
+}
 
 /** The `avcC` or `hvcC` inside the first sample entry of [stsd] (a whole `stsd` box), or null. */
 internal fun codecConfig(stsd: ByteArray): CodecConfig? {
