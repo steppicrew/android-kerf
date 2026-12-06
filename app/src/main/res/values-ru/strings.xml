@@ -74,4 +74,5 @@
     <string name="track_mono">Моно</string>
     <string name="track_stereo">Стерео</string>
     <string name="track_channels">Каналов: %1$d</string>
+    <string name="mark_is_set">Установлена</string>
 </resources>

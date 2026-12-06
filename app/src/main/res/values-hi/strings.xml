@@ -74,4 +74,5 @@
     <string name="track_mono">मोनो</string>
     <string name="track_stereo">स्टीरियो</string>
     <string name="track_channels">%1$d चैनल</string>
+    <string name="mark_is_set">सेट है</string>
 </resources>

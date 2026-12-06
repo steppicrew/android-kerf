@@ -25,6 +25,7 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.SegmentedButton
@@ -42,6 +43,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -346,10 +349,10 @@ private fun EditActions(
     val editing = state.mode == ViewMode.EDIT
     val canCut = editing && state.selection != null
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-        OutlinedIconButton(onClick = { viewModel.mark(Mark.IN) }, enabled = editing) {
+        MarkButton(isSet = state.markInUs != null, enabled = editing, onClick = { viewModel.mark(Mark.IN) }) {
             Icon(painterResource(R.drawable.ic_mark_in), stringResource(R.string.mark_in))
         }
-        OutlinedIconButton(onClick = { viewModel.mark(Mark.OUT) }, enabled = editing) {
+        MarkButton(isSet = state.markOutUs != null, enabled = editing, onClick = { viewModel.mark(Mark.OUT) }) {
             Icon(painterResource(R.drawable.ic_mark_out), stringResource(R.string.mark_out))
         }
         val hasMarks = editing && (state.markInUs != null || state.markOutUs != null)
@@ -417,5 +420,27 @@ private fun Transport(
         IconButton(onClick = viewModel::redo, enabled = editing && state.history.canRedo) {
             Icon(painterResource(R.drawable.ic_redo), stringResource(R.string.redo))
         }
+    }
+}
+
+/** In or Out: filled in the marks' colour once that mark is set, so it shows even when it is off screen. */
+@Composable
+private fun MarkButton(
+    isSet: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    icon: @Composable () -> Unit,
+) {
+    val setLabel = stringResource(R.string.mark_is_set)
+    val modifier = Modifier.semantics { if (isSet) stateDescription = setLabel }
+    if (isSet) {
+        val colors =
+            IconButtonDefaults.filledTonalIconButtonColors(
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+            )
+        FilledTonalIconButton(onClick = onClick, modifier = modifier, enabled = enabled, colors = colors) { icon() }
+    } else {
+        OutlinedIconButton(onClick = onClick, modifier = modifier, enabled = enabled) { icon() }
     }
 }

@@ -74,4 +74,5 @@
     <string name="track_mono">モノラル</string>
     <string name="track_stereo">ステレオ</string>
     <string name="track_channels">%1$d チャンネル</string>
+    <string name="mark_is_set">設定済み</string>
 </resources>

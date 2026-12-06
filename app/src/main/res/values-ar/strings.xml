@@ -74,4 +74,5 @@
     <string name="track_mono">أحادي</string>
     <string name="track_stereo">ستيريو</string>
     <string name="track_channels">%1$d قنوات</string>
+    <string name="mark_is_set">مُعيَّنة</string>
 </resources>

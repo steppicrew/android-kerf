@@ -74,4 +74,5 @@
     <string name="track_mono">Mono</string>
     <string name="track_stereo">Estéreo</string>
     <string name="track_channels">%1$d canales</string>
+    <string name="mark_is_set">Fijada</string>
 </resources>

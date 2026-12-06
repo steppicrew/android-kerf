@@ -74,4 +74,5 @@
     <string name="track_mono">單聲道</string>
     <string name="track_stereo">立體聲</string>
     <string name="track_channels">%1$d 聲道</string>
+    <string name="mark_is_set">已設定</string>
 </resources>

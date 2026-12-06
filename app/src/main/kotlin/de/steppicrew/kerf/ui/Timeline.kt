@@ -576,16 +576,18 @@ private fun DrawScope.drawSelection(
         val x = scale.x(us)
         val attached = mark == selectedMark
         drawMarker(colors.tertiary, x, colors, width = if (attached) 3 else 2)
-        // A handle on top shows marks can be grabbed; the selected one, which the steps move, is larger.
-        val half = (if (attached) HANDLE_HALF_WIDTH else HANDLE_HALF_WIDTH_SMALL).dp.toPx()
-        val handle =
+        // A flag on top pointing into the block tells start (▶) from end (◀) even when unzoomed;
+        // the selected mark, which the steps move, has a larger one.
+        val reach = (if (attached) FLAG_LENGTH_LARGE else FLAG_LENGTH).dp.toPx() * if (mark == Mark.IN) 1 else -1
+        val height = abs(reach) * FLAG_ASPECT
+        val flag =
             Path().apply {
-                moveTo(x - half, 0f)
-                lineTo(x + half, 0f)
-                lineTo(x, half * HANDLE_ASPECT)
+                moveTo(x, 0f)
+                lineTo(x + reach, height / 2)
+                lineTo(x, height)
                 close()
             }
-        drawHandle(handle, colors.tertiary, colors)
+        drawHandle(flag, colors.tertiary, colors)
     }
 }
 
@@ -600,7 +602,6 @@ private const val SELECTION_ALPHA = 0.2f
 private const val SELECTION_ALPHA_ACTIVE = 0.4f
 private const val SELECTION_FRAME = 2
 private const val HANDLE_HALF_WIDTH = 7
-private const val HANDLE_HALF_WIDTH_SMALL = 4
 private const val HANDLE_HALF_WIDTH_LARGE = 10
 private const val SNAP_DASH = 3
 
@@ -611,3 +612,6 @@ private const val SCROLLBAR_TRACK = 4
 private const val SCROLLBAR_THUMB = 12
 
 private const val HANDLE_ASPECT = 1.5f
+private const val FLAG_LENGTH = 10
+private const val FLAG_LENGTH_LARGE = 14
+private const val FLAG_ASPECT = 1.4f
