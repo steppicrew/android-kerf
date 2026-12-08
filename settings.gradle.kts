@@ -14,7 +14,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "android-kerf"
+rootProject.name = "kerf"
 
 include(":app")
 include(":core:edit")

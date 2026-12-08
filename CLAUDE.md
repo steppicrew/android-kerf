@@ -78,7 +78,7 @@ cap (e.g. 3 exports per day) as a trial. Decide after first user feedback.
 
 ## Privacy policy
 
-Public page (linked from Play): https://steppicrew.github.io/android-kerf/
+Public page (linked from Play): https://steppicrew.github.io/kerf/
 - Only source: `app/src/main/res/values*/privacy.xml` (all 17 languages). `scripts/privacy-page.py`
   builds `index.html` / `index.<tag>.html` (Arabic right to left); `.github/workflows/pages.yml` publishes them on every push
   to `main` that touches them. `PRIVACY.md` is generated: `./scripts/privacy-page.py --markdown PRIVACY.md`.

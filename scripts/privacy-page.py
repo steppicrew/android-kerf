@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "app/src/main/res"
-SOURCE = "https://github.com/steppicrew/android-kerf"
+SOURCE = "https://github.com/steppicrew/kerf"
 APP_NAME = "Kerf"
 
 # Android resource folder suffix → (BCP 47 tag, the language's own name, the hint that offers
